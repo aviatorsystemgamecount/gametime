@@ -1203,7 +1203,7 @@ var App = (function () {
     Promise.all([Api.sessions([id]), pics, scr]).then(function (both) {
       if (seq !== loadSeq) return;
       var rows = both[0], art = both[1], own = !watching && SCREEN_ON;
-      offline(false);
+      offline(false); freshSig['stats:' + id] = sigOf(rows, art);
       if (!watching) {
         var same = shown && JSON.stringify(rows) === JSON.stringify(saved.v.rows) && JSON.stringify(art) === JSON.stringify(saved.v.art || {});
         cachePut('stats', { rows: rows, art: art });
@@ -1427,6 +1427,7 @@ var App = (function () {
       if (seq !== loadSeq) return;
       offline(false);
       if (both[1]) cachePut('libart', both[1]);
+      freshSig.library = sigOf(both[0], both[1]);
       libData = buildLib(both[0], both[1] || (savedArt && savedArt.v) || {}); drawLibrary();
     }).catch(function (e) {
       if (seq !== loadSeq) return;
@@ -1530,8 +1531,50 @@ var App = (function () {
       var ids = [me.id].concat(friendIds());
       // pictures are an extra: without them the table still shows
       var pics = Api.get('game_art?select=user_id,game,steam_app&user_id=in.(' + ids.join(',') + ')').then(function (r) { var m = {}; (r || []).forEach(function (a) { (m[a.user_id] = m[a.user_id] || {})[a.game] = a.steam_app; }); return m; }, function () { return {}; });
-      return Promise.all([Api.sessions(ids), pics]).then(function (both) { if (seq === loadSeq) { var all = toSessions(both[0]); lastSoc = { S: all, art: both[1] }; drawCompare(all, both[1]); drawSocial(all, both[1]); buildNotes(); } });
+      return Promise.all([Api.sessions(ids), pics]).then(function (both) { if (seq === loadSeq) { freshSig.friends = sigOf(both[0], both[1]); var all = toSessions(both[0]); lastSoc = { S: all, art: both[1] }; drawCompare(all, both[1]); drawSocial(all, both[1]); buildNotes(); } });
     }).catch(function (e) { if (seq === loadSeq) $('cmp').innerHTML = '<div class="empty">' + L('Не удалось загрузить: ', 'Could not load: ', 'Impossible de charger : ') + esc(e.message) + '</div>'; });
+  }
+  // ----- the open page keeps itself up to date: once a minute, and on coming back to the tab, the data of the section on
+  // screen is read again and drawn only if something changed (a friend started another game, a session ended) -----
+  var FRESH_MS = 60000, freshSig = {}, freshBusy = false, freshAt = Date.now();
+  function sigOf(rows, extra) {
+    return JSON.stringify((rows || []).map(function (r) { return [r.user_id, r.game, r.started_at, r.ended_at, r.focus_seconds]; })) + '|' +
+      toSessions(rows || []).map(function (x) { return x.live ? 1 : 0; }).join('') + '|' + JSON.stringify(extra || null);
+  }
+  function freshen() {
+    var a = document.activeElement, tag = a && a.tagName, typing = tag === 'TEXTAREA' || (tag === 'INPUT' && !/^(checkbox|radio|button|submit)$/i.test(a.type || ''));
+    if (!me || freshBusy || document.hidden || view === 'settings' || typing) return;
+    var seq = loadSeq, v = view, id = watching || me.id, job;
+    function still() { return me && seq === loadSeq && v === view; }
+    if (v === 'stats') {
+      job = Promise.all([Api.sessions([id]), Api.get('game_art?select=game,steam_app&user_id=eq.' + id).then(function (r) { var m = {}; (r || []).forEach(function (x) { m[x.game] = x.steam_app; }); return m; }, function () { return {}; })]).then(function (both) {
+        var rows = both[0], art = both[1], s = sigOf(rows, art), k = 'stats:' + id;
+        if (!still() || freshSig[k] === s) return;
+        freshSig[k] = s; offline(false);
+        if (id === me.id) cachePut('stats', { rows: rows, art: art });
+        var S = toSessions(rows); if (!S.length) return;
+        $('startCard').hidden = true; $('report').hidden = false;
+        Report.show(S, art, [], false); drawBadges(S, id === me.id ? null : (people[id] || {}));
+      });
+    } else if (v === 'library') {
+      var art = function (cols) { return Api.get('game_art?select=' + cols + '&user_id=eq.' + me.id); };
+      job = Promise.all([Api.sessions([me.id]), art('game,steam_app,steam_minutes').then(null, function () { return art('game,steam_app'); }).then(function (r) { var m = {}; (r || []).forEach(function (x) { m[x.game] = x; }); return m; }, function () { return null; })]).then(function (both) {
+        var s = sigOf(both[0], both[1]);
+        if (!still() || freshSig.library === s) return;
+        freshSig.library = s; offline(false);
+        var old = cacheGet('libart'); if (both[1]) cachePut('libart', both[1]);
+        libData = buildLib(both[0], both[1] || (old && old.v) || {}); drawLibrary();
+      });
+    } else {
+      var ids = [me.id].concat(friendIds());
+      job = Promise.all([Api.sessions(ids), Api.get('game_art?select=user_id,game,steam_app&user_id=in.(' + ids.join(',') + ')').then(function (r) { var m = {}; (r || []).forEach(function (x) { (m[x.user_id] = m[x.user_id] || {})[x.game] = x.steam_app; }); return m; }, function () { return {}; })]).then(function (both) {
+        var s = sigOf(both[0], both[1]);
+        if (!still() || freshSig.friends === s) return;
+        freshSig.friends = s; var all = toSessions(both[0]); lastSoc = { S: all, art: both[1] }; drawCompare(all, both[1]); drawSocial(all, both[1]); buildNotes();
+      });
+    }
+    freshBusy = true; freshAt = Date.now();
+    job.then(null, function () {}).then(function () { freshBusy = false; });
   }
   function pair(other) { return 'friendships?or=(and(requester.eq.' + me.id + ',addressee.eq.' + other + '),and(requester.eq.' + other + ',addressee.eq.' + me.id + '))'; }
   function addFriend(nameRaw) {
@@ -2165,6 +2208,8 @@ var App = (function () {
       lastCheck = Date.now();
       Api.alive().then(function (ok) { if (!ok && me) { showAuth(); $('authErr').textContent = L('Вы вышли из учётной записи — войдите снова', 'You have signed out — sign in again', 'Vous êtes déconnecté — reconnectez-vous'); } });
     });
+    setInterval(freshen, FRESH_MS);                  // the section on screen is read again once a minute
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && Date.now() - freshAt > 20000) freshen(); });
     if (location.hash === '#logout') {               // …/#logout signs this browser out and shows the sign-in form
       Api.signOut(); try { history.replaceState(null, '', location.pathname); } catch (e) {}
     }
