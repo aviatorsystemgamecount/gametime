@@ -98,6 +98,7 @@
   .check input { width: 17px; height: 17px; flex: none; margin: 2px 0 0; accent-color: var(--gold); }
   .form label.l { display: block; color: var(--ink2); font-size: 12.5px; margin: 12px 0 5px; }
   ol.steps { margin: 6px 0 0; padding-left: 20px; } ol.steps li { margin: 4px 0; }
+  img.shot { display: block; width: 100%; max-width: 560px; height: auto; margin: 8px 0 6px; border-radius: 8px; border: 1px solid var(--border); }
   @media (max-width: 860px) { .tiles { grid-template-columns: repeat(2, 1fr); } .grid2 { grid-template-columns: 1fr; } }
   @media (max-width: 560px) {
     .wrap { padding: 18px max(12px, env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
@@ -219,7 +220,8 @@
       <div class="h2s">Она считает время в играх на вашем компьютере и отправляет его сюда.</div>
       <div class="row"><a class="btn" href="GameTime.exe" download style="text-decoration:none">Скачать для Windows</a><span class="muted">GameTime.exe · один файл, установка не нужна</span></div>
       <ol class="steps" style="margin-top:12px">
-        <li>Запустите скачанный файл. Браузер и Windows могут предупредить о неизвестном издателе — программа пока не подписана. В окне «Система Windows защитила ваш компьютер» нажмите «Подробнее», затем «Выполнить в любом случае».</li>
+        <li>Запустите скачанный файл. Браузер и Windows могут предупредить о неизвестном издателе — программа пока не подписана. В синем окне «Система Windows защитила ваш компьютер» кнопка запуска спрятана: сначала нажмите «Подробнее», затем «Выполнить в любом случае».
+          <a href="first-run.jpg" target="_blank" rel="noopener"><img class="shot" src="first-run.jpg" width="1096" height="498" loading="lazy" alt="Окно «Система Windows защитила ваш компьютер»: шаг 1 — ссылка «Подробнее», шаг 2 — кнопка «Выполнить в любом случае»"></a></li>
         <li>В появившемся окне войдите с той же почтой или именем пользователя и паролем, что и на сайте. Там же две галочки: запускать программу вместе с Windows и добавить на рабочий стол ярлык AGAMECOUNT, который открывает вашу статистику.</li>
         <li>Готово. Программа работает в области уведомлений (значок возле часов) и запускается вместе с Windows. Игры из Steam она находит сама; статистика появляется здесь примерно через минуту после начала игры.</li>
       </ol>
@@ -504,7 +506,7 @@ var App = (function () {
         card.hidden = false;
         if (watching) card.innerHTML = '<h2>Пока пусто</h2><div class="h2s" style="margin-bottom:0">' + (who && who.share_with_friends === false ? 'Этот пользователь не показывает свою статистику друзьям.' : 'У этого пользователя ещё нет записанных игровых сессий.') + '</div>';
         else card.innerHTML = '<h2>Здесь появится ваша статистика</h2><div class="h2s">Пока у вас нет ни одной записанной игровой сессии.</div>' +
-          '<ol class="steps"><li>Установите программу учёта — она считает время в играх на вашем компьютере и отправляет его сюда: <a class="link" href="GameTime.exe" download>скачать для Windows</a>. Как её запустить, написано в разделе «Настройки».</li>' +
+          '<ol class="steps"><li>Установите программу учёта — она считает время в играх на вашем компьютере и отправляет его сюда: <a class="link" href="GameTime.exe" download>скачать для Windows</a>. При первом запуске Windows покажет синее окно с предупреждением — как его пройти, показано в разделе «Настройки».</li>' +
           '<li>А пока можно добавить друзей в разделе «Друзья» — ваше имя пользователя: <b>@' + esc(me.username) + '</b>.</li></ol>';
         return;
       }
