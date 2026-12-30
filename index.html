@@ -129,6 +129,28 @@
   .game .gi { padding: 10px 12px 12px; } .game .gi b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-bottom: 4px; }
   .game .row { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--ink2); margin-top: 2px; } .game .row span:last-child { color: var(--ink); text-align: right; white-space: nowrap; }
   #reload b { font-weight: 400; }
+  #bell { position: relative; padding-left: 9px; padding-right: 9px; } #bell .badge { position: absolute; right: -6px; top: -7px; font-style: normal; margin: 0; }
+  .notes { position: fixed; z-index: 15; top: 66px; right: max(16px, calc((100vw - 1120px) / 2 + 24px)); width: min(380px, calc(100vw - 32px)); max-height: min(70vh, 520px); overflow: auto;
+           background: var(--raise); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 10px 40px var(--shadow); padding: 6px; }
+  .note { display: flex; align-items: center; gap: 2px; width: 100%; text-align: left; font: inherit; color: var(--ink2); background: transparent; border: 0; border-radius: 8px; padding: 8px 10px; cursor: pointer; }
+  .note:hover { background: var(--hover); } .note b { color: var(--ink); font-weight: 600; } .note.new { color: var(--ink); } .note .dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--gold); margin-left: auto; }
+  .note .i { font-size: 20px; width: 22px; text-align: center; margin-right: 8px; flex: none; }
+  .grp { padding: 10px 0; border-bottom: 1px solid var(--grid); } .grp:last-of-type { border-bottom: 0; } .grp .m { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; }
+  .grp .m label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; } .grp .m input { accent-color: var(--gold); }
+  .ava { display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; flex: none; vertical-align: middle; object-fit: cover; color: #fff; font-weight: 600; line-height: 1; margin-right: 8px; overflow: hidden; }
+  .form div.l { display: block; color: var(--ink2); font-size: 12.5px; margin: 12px 0 5px; }
+  .avabox { display: flex; gap: 14px; align-items: flex-start; } .avabox .ava { margin: 0; }
+  .avapick { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .avapick button { width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--border); background: transparent; font-size: 18px; line-height: 1; cursor: pointer; padding: 0; }
+  .avapick button:hover { background: var(--hover); } .avapick button.on { border-color: var(--gold); box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold) 35%, transparent); }
+  #avaColor button { border-radius: 50%; width: 26px; height: 26px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); border-radius: 999px; padding: 3px 6px 3px 12px; font-size: 13px; }
+  .chip button { border: 0; background: transparent; color: var(--ink2); cursor: pointer; font-size: 15px; line-height: 1; padding: 2px 5px; border-radius: 50%; } .chip button:hover { color: var(--ink); background: var(--hover); }
+  .badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+  .bdg { display: flex; gap: 10px; align-items: center; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; min-width: 0; }
+  .bdg .i { font-size: 22px; line-height: 1; flex: none; } .bdg b { display: block; font-weight: 600; } .bdg span { display: block; color: var(--ink2); font-size: 12px; }
+  .bdg.no { opacity: .5; } .bdg.no .i { filter: grayscale(1); }
+  .bdgs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; } .bdgs span { font-size: 18px; line-height: 1; cursor: default; }
   .flame { width: 20px; height: 20px; vertical-align: -3px; margin-left: 2px; } .flame.f7 { color: #f0503c; } .flame.f14 { color: #3b9cff; } .flame.f30 { color: #a66bff; }
   #inviteMsg:empty { display: none; }
   .ghost.danger { color: var(--bad); } .btn.danger { background: var(--bad); color: var(--ongood); }
@@ -236,9 +258,16 @@
   </form>
 </div>
 
+<!-- ============ a public profile page: …/?u=<user name>, opens without signing in ============ -->
+<div class="wrap" id="pub" hidden>
+  <div class="head"><h1>AGCOUNT</h1><div class="who"><select class="ghost langsel" aria-label="Язык / Language / Langue"></select></div></div>
+  <div class="rule"></div>
+  <div id="pubBody"></div>
+</div>
+
 <!-- ============ the service ============ -->
 <div class="wrap" id="main" hidden>
-  <div class="head"><h1 data-en="Screen Time" data-fr="Temps d’écran">Экранное время</h1><div class="who"><span id="whoName"></span><button type="button" class="ghost" id="reload" aria-label="Обновить страницу / Reload / Actualiser"><b>&#8635;</b><span data-en=" Reload" data-fr=" Actualiser"> Обновить</span></button><select class="ghost langsel" aria-label="Язык / Language / Langue"></select><button type="button" class="ghost" id="logout" data-en="Sign out" data-fr="Déconnexion">Выйти</button></div></div>
+  <div class="head"><h1 data-en="Screen Time" data-fr="Temps d’écran">Экранное время</h1><div class="who"><span id="whoName"></span><button type="button" class="ghost" id="bell" aria-label="Уведомления / Notifications">&#128276;<i class="badge" id="bellN" hidden></i></button><button type="button" class="ghost" id="reload" aria-label="Обновить страницу / Reload / Actualiser"><b>&#8635;</b><span data-en=" Reload" data-fr=" Actualiser"> Обновить</span></button><select class="ghost langsel" aria-label="Язык / Language / Langue"></select><button type="button" class="ghost" id="logout" data-en="Sign out" data-fr="Déconnexion">Выйти</button></div></div>
   <div class="rule"></div>
   <div class="nav" id="nav">
     <button type="button" data-v="stats" data-en="Statistics" data-fr="Statistiques">Статистика</button>
@@ -293,6 +322,7 @@
 </div>
       <div class="card gap" id="cmpPCard" hidden><h2 data-en="Compared with the period before" data-fr="Par rapport à la période précédente">Сравнение с прошлым периодом</h2><div class="h2s" id="cmpPSub"></div><div id="cmpP"></div></div>
       <div class="card gap" id="recCard"><h2 data-en="Records and streaks" data-fr="Records et séries">Рекорды и серии</h2><div class="h2s" data-en="Over all the recorded time · a streak is days in a row in one and the same game" data-fr="Sur toute la durée enregistrée · une série, ce sont des jours d’affilée dans un seul et même jeu">За всё записанное время · серия — это дни подряд в одной и той же игре</div><div class="recs" id="recs"></div><div class="h2s" style="margin:10px 0 0" data-en="The flame marks a long streak: red from 7 days, blue from 14, violet from 30." data-fr="La flamme signale une longue série : rouge à partir de 7 jours, bleue à partir de 14, violette à partir de 30.">Огонёк отмечает длинную серию: красный — от 7 дней, синий — от 14, фиолетовый — от 30.</div></div>
+      <div class="card gap" id="badgeCard" hidden><h2 data-en="Badges" data-fr="Badges">Достижения</h2><div class="h2s" id="badgeSub"></div><div class="badges" id="badges"></div></div>
       <details class="fold">
         <summary><b data-en="Sessions" data-fr="Sessions">Сессии</b> <span class="muted" data-en="· click to expand" data-fr="· cliquez pour développer">· нажмите, чтобы развернуть</span></summary>
         <div class="card gap"><div class="h2s" id="sessSub"></div><div id="sessions"></div></div>
@@ -325,6 +355,8 @@
     </div>
     <div class="card" id="inCard" hidden><h2 data-en="Requests to you" data-fr="Demandes reçues">Заявки вам</h2><div class="people" id="inList"></div></div>
     <div class="card" id="outCard" hidden><h2 data-en="Your requests" data-fr="Vos demandes">Ваши заявки</h2><div class="h2s" data-en="Waiting for an answer" data-fr="En attente de réponse">Ждут ответа</div><div class="people" id="outList"></div></div>
+    <div class="filters wrapf" id="grpRow" hidden></div>
+    <div class="card" id="grpPanel" hidden></div>
     <div class="card"><h2 data-en="Comparison" data-fr="Comparaison">Сравнение</h2><div class="h2s" id="cmpSub" data-en="You and your friends · click a name to open that friend’s statistics" data-fr="Vous et vos amis · cliquez sur un nom pour ouvrir les statistiques de cet ami">Вы и ваши друзья · нажмите на имя, чтобы открыть статистику друга</div><div id="cmp"></div></div>
     <div class="card" id="weekCard" hidden><h2 data-en="Leaderboard of the week" data-fr="Classement de la semaine">Таблица недели</h2><div class="h2s" id="weekSub"></div><div id="weekTbl"></div></div>
     <div class="card" id="feedCard" hidden><h2 data-en="Feed" data-fr="Fil d’activité">Лента</h2><div class="h2s" data-en="Who is playing now and what your friends played lately" data-fr="Qui joue en ce moment et à quoi vos amis ont joué récemment">Кто играет сейчас и во что друзья играли недавно</div><div class="people" id="feed"></div></div>
@@ -337,9 +369,29 @@
       <div class="h2s" id="setUser"></div>
       <label class="l" for="setName" data-en="Display name (optional)" data-fr="Nom affiché (facultatif)">Отображаемое имя (необязательно)</label>
       <input class="field" id="setName" type="text" maxlength="40" autocomplete="nickname" style="width:100%;max-width:340px">
-      <label class="check" for="setShare"><input id="setShare" type="checkbox"><span data-en="Show my statistics to friends<br><span class='muted'>If you turn this off, friends stay in your list but will not see your hours.</span>" data-fr="Montrer mes statistiques à mes amis<br><span class='muted'>Si vous désactivez cette option, vos amis restent dans votre liste mais ne voient pas vos heures.</span>">Показывать мою статистику друзьям<br><span class="muted">Если выключить, друзья останутся в списке, но ваших часов не увидят.</span></span></label>
+      <label class="l" for="setBio" data-en="About me (optional, up to 160 characters)" data-fr="À propos de moi (facultatif, 160 caractères max.)">О себе (необязательно, до 160 знаков)</label>
+      <input class="field" id="setBio" type="text" maxlength="160" style="width:100%;max-width:560px">
+      <div class="l" data-en="Avatar" data-fr="Avatar">Аватар</div>
+      <div class="avabox"><span id="avaPrev"></span><div style="min-width:0">
+        <div class="avapick" id="avaEmoji"></div>
+        <div class="avapick" id="avaColor"></div>
+        <div class="row"><button type="button" class="ghost" id="avaUp" data-en="Upload a picture" data-fr="Importer une image">Загрузить картинку</button><button type="button" class="ghost" id="avaLetter" data-en="First letter of the name" data-fr="Première lettre du nom">Первая буква имени</button><input type="file" id="avaFile" accept="image/png,image/jpeg,image/webp" hidden></div>
+      </div></div>
       <div class="row" style="margin-top:16px"><button class="btn" type="button" id="setSave" data-en="Save" data-fr="Enregistrer">Сохранить</button></div>
       <div class="msg" id="setMsg" role="status"></div>
+    </div>
+    <div class="card form" id="privCard">
+      <h2 data-en="Privacy" data-fr="Confidentialité">Приватность</h2>
+      <div class="h2s" data-en="What your friends and strangers can see" data-fr="Ce que vos amis et les inconnus peuvent voir">Что видят друзья и посторонние</div>
+      <label class="check" for="setShare"><input id="setShare" type="checkbox"><span data-en="Show my statistics to friends<br><span class='muted'>If you turn this off, friends stay in your list but will not see your hours.</span>" data-fr="Montrer mes statistiques à mes amis<br><span class='muted'>Si vous désactivez cette option, vos amis restent dans votre liste mais ne voient pas vos heures.</span>">Показывать мою статистику друзьям<br><span class="muted">Если выключить, друзья останутся в списке, но ваших часов не увидят.</span></span></label>
+      <label class="check" for="pvLive"><input id="pvLive" type="checkbox"><span data-en="Show friends what I am playing right now<br><span class='muted'>If you turn this off, a session appears at your friends only after you leave the game.</span>" data-fr="Montrer à mes amis à quoi je joue en ce moment<br><span class='muted'>Si vous désactivez cette option, une session n’apparaît chez vos amis qu’après la sortie du jeu.</span>">Показывать друзьям, во что я играю прямо сейчас<br><span class="muted">Если выключить, сессия появится у друзей только после выхода из игры.</span></span></label>
+      <label class="check" for="pvPublic"><input id="pvPublic" type="checkbox"><span data-en="Public profile page<br><span class='muted'>Anyone with the link can open it without signing in: name, avatar, total time, most played games and badges. Hidden games never appear there.</span>" data-fr="Page de profil publique<br><span class='muted'>Toute personne ayant le lien peut l’ouvrir sans se connecter : nom, avatar, temps total, jeux les plus joués et badges. Les jeux masqués n’y figurent jamais.</span>">Открытая страница профиля<br><span class="muted">Её откроет любой, у кого есть ссылка, без входа: имя, аватар, общее время, любимые игры и достижения. Скрытые игры туда не попадают.</span></span></label>
+      <div class="row" id="pvLinkRow" style="margin:8px 0 0 26px" hidden><input class="field" id="pvLink" type="text" readonly style="flex:1 1 260px;font-size:14px" aria-label="Ссылка на профиль / Profile link / Lien du profil"><button class="ghost" type="button" id="pvCopy" data-en="Copy" data-fr="Copier">Скопировать</button><a class="ghost" id="pvOpen" target="_blank" rel="noopener" style="text-decoration:none" data-en="Open" data-fr="Ouvrir">Открыть</a></div>
+      <div class="l" style="margin-top:16px" data-en="Games hidden from friends and from the public page" data-fr="Jeux masqués aux amis et à la page publique">Игры, скрытые от друзей и от открытой страницы</div>
+      <div class="row" id="pvGames"></div>
+      <div class="row" style="margin-top:8px"><select class="field" id="pvAdd" style="flex:0 1 300px;font-size:14px"></select><button class="ghost" type="button" id="pvAddBtn" data-en="Hide this game" data-fr="Masquer ce jeu">Скрыть эту игру</button></div>
+      <div class="row" style="margin-top:16px"><button class="btn" type="button" id="pvSave" data-en="Save" data-fr="Enregistrer">Сохранить</button></div>
+      <div class="msg" id="pvMsg" role="status"></div>
     </div>
     <div class="card">
       <h2 data-en="Language" data-fr="Langue">Язык</h2>
@@ -365,6 +417,12 @@
       <div class="h2s" style="margin:12px 0 0" data-en="Only the game’s name, the start and end time of each session, the time in focus and the computer’s name are sent to the server. Programs that are not games are not tracked. The program does not store your password. Sessions shorter than a minute are not counted. A game that is not from Steam can also be added to the file games.txt in the folder %LOCALAPPDATA%\GameTime as a line like “program.exe=Game name”." data-fr="Seuls le nom du jeu, l’heure de début et de fin de chaque session, le temps au premier plan et le nom de l’ordinateur sont envoyés au serveur. Les programmes qui ne sont pas des jeux ne sont pas suivis. Le programme ne conserve pas votre mot de passe. Les sessions de moins d’une minute ne sont pas comptées. Un jeu hors Steam peut aussi être ajouté au fichier games.txt du dossier %LOCALAPPDATA%\GameTime, par une ligne du type « program.exe=Nom du jeu ».">На сервер уходит только название игры, время начала и конца сессии, время в фокусе и имя компьютера. Программы, которые не являются играми, не отслеживаются. Пароль программа не хранит. Сессии короче минуты не считаются. Игру не из Steam можно добавить в файл games.txt в папке %LOCALAPPDATA%\GameTime строкой вида «program.exe=Название игры».</div>
       <div class="h2s" style="margin:8px 0 0" data-en="From version 3.1 on the program updates itself: every hour it checks this site, downloads a newer version and restarts when you are not in a game. Only a file signed by the publisher is installed." data-fr="À partir de la version 3.1, le programme se met à jour tout seul : toutes les heures, il consulte ce site, télécharge la nouvelle version et redémarre quand vous n’êtes pas en jeu. Seul un fichier signé par l’éditeur est installé.">Начиная с версии 3.1 программа обновляется сама: раз в час проверяет этот сайт, скачивает новую версию и перезапускается, когда вы не в игре. Устанавливается только файл с подписью издателя.</div>
       <div class="h2s" style="margin:8px 0 0" data-en="This site also keeps itself up to date: an open tab or app window notices a new version within a few minutes and reloads by itself." data-fr="Ce site se met lui aussi à jour tout seul : un onglet ou une fenêtre d’application ouverts remarquent une nouvelle version en quelques minutes et se rechargent d’eux-mêmes.">Сайт тоже обновляется сам: открытая вкладка или окно приложения замечают новую версию в течение нескольких минут и перезагружаются.</div>
+    </div>
+    <div class="card form">
+      <h2 data-en="Notifications" data-fr="Notifications">Уведомления</h2>
+      <div class="h2s" data-en="The bell in the header shows friend requests, accepted requests, new badges and which friends are playing right now." data-fr="La cloche de l’en-tête affiche les demandes d’ami, les demandes acceptées, les nouveaux badges et les amis en train de jouer.">Колокольчик в шапке показывает заявки в друзья, принятые заявки, новые достижения и кто из друзей сейчас играет.</div>
+      <label class="check" for="bnOn" style="margin-top:0"><input id="bnOn" type="checkbox"><span data-en="Also show system notifications<br><span class='muted'>When a friend starts playing or a request arrives — while the site or the app window is open, even minimised.</span>" data-fr="Afficher aussi des notifications système<br><span class='muted'>Quand un ami commence à jouer ou qu’une demande arrive — tant que le site ou la fenêtre de l’application est ouverte, même réduite.</span>">Показывать ещё и системные уведомления<br><span class="muted">Когда друг начал играть или пришла заявка — пока сайт или окно приложения открыты, даже свёрнутые.</span></span></label>
+      <div class="msg" id="bnMsg" role="status"></div>
     </div>
     <div class="card form" id="dataCard">
       <h2 data-en="My data" data-fr="Mes données">Мои данные</h2>
@@ -398,6 +456,7 @@
   <div class="foot"><button type="button" class="link" id="footNews" data-en="What’s new" data-fr="Nouveautés">Что нового</button><span>·</span><button type="button" class="link" id="footFb" data-en="Feedback" data-fr="Votre avis">Обратная связь</button></div>
 </div>
 <div class="tip" id="tip"></div>
+<div class="notes" id="notes" hidden></div>
 <div class="tour" id="tour" hidden><div class="tourbox" role="dialog" aria-modal="true" aria-labelledby="tourT">
   <div class="muted" id="tourN" style="font-size:12.5px"></div><h2 id="tourT"></h2><div class="b" id="tourB"></div>
   <div class="row"><button type="button" class="ghost" id="tourSkip" data-en="Skip" data-fr="Passer">Пропустить</button><span style="flex:1"></span><button type="button" class="ghost" id="tourBack" data-en="Back" data-fr="Retour">Назад</button><button type="button" class="btn" id="tourNext"></button></div>
@@ -534,6 +593,7 @@ var Api = (function () {
     loginEmail: function (name) { return raw('POST', '/rest/v1/rpc/login_email', { name: name }); },
     get: function (path) { return rest('GET', path); },
     rpc: function (name, body) { return rest('POST', 'rpc/' + name, body || {}); },
+    pub: function (name) { return raw('POST', '/rest/v1/rpc/public_profile', { name: name }); },      // answers without signing in
     forget: function () { keep(null); },                 // drops the sign-in kept in this browser without asking the server
     upsert: function (path, body) { return rest('POST', path, body, 'resolution=merge-duplicates,return=minimal'); },
     post: function (path, body) { return rest('POST', path, body, 'return=representation'); },
@@ -1001,8 +1061,89 @@ var App = (function () {
   var view = 'stats', watching = null;               // watching = id of the friend whose statistics are open (null = mine)
   var loadSeq = 0;
 
+  // ----- how a person looks: avatar (a small picture, an emoji, or the first letter on a colour) -----
+  var PCOLS = 'id,username,display_name,share_with_friends,avatar,color,bio,badges';
+  function ava(p, size) {
+    size = size || 24;
+    var a = p && p.avatar, st = 'width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size * 0.54) + 'px;';
+    if (a && a.indexOf('data:image/') === 0) return '<img class="ava" style="' + st + '" src="' + esc(a) + '" alt="">';
+    return '<span class="ava" style="' + st + 'background:' + (p && /^#[0-9a-fA-F]{6}$/.test(p.color || '') ? p.color : '#5a5f68') + '">' + esc(a || (p ? label(p).charAt(0).toUpperCase() : '?')) + '</span>';
+  }
+  function showWho() { $('whoName').innerHTML = ava(me, 22) + esc(label(me)); }
+
+  // ----- badges: earned from one's own recorded sessions; the list of earned ones is kept in the profile for others to see -----
+  var H = 3600, BADGES = [
+    { id: 'first',    i: '🎬', n: ['Первый запуск', 'First launch', 'Premier lancement'], d: ['первая записанная сессия', 'the first recorded session', 'la première session enregistrée'] },
+    { id: 'h10',      i: '⏱️', n: ['10 часов', '10 hours', '10 heures'], d: ['наиграно всего', 'played in total', 'jouées au total'] },
+    { id: 'h100',     i: '⌛', n: ['100 часов', '100 hours', '100 heures'], d: ['наиграно всего', 'played in total', 'jouées au total'] },
+    { id: 'h500',     i: '🕰️', n: ['500 часов', '500 hours', '500 heures'], d: ['наиграно всего', 'played in total', 'jouées au total'] },
+    { id: 'h1000',    i: '👑', n: ['1000 часов', '1000 hours', '1000 heures'], d: ['наиграно всего', 'played in total', 'jouées au total'] },
+    { id: 'loyal',    i: '💎', n: ['Преданность', 'Devotion', 'Fidélité'], d: ['100 часов в одной игре', '100 hours in one game', '100 heures dans un seul jeu'] },
+    { id: 'marathon', i: '🏃', n: ['Марафон', 'Marathon', 'Marathon'], d: ['сессия от 5 часов', 'a session of 5 hours or more', 'une session de 5 heures ou plus'] },
+    { id: 'week20',   i: '📅', n: ['Насыщенная неделя', 'A busy week', 'Semaine chargée'], d: ['20 часов за одну неделю', '20 hours in one week', '20 heures en une semaine'] },
+    { id: 'streak7',  i: '🔥', n: ['Серия 7 дней', '7-day streak', 'Série de 7 jours'], d: ['неделя подряд в одной игре', 'a week in a row in one game', 'une semaine d’affilée dans un jeu'] },
+    { id: 'streak14', i: '💧', n: ['Серия 14 дней', '14-day streak', 'Série de 14 jours'], d: ['две недели подряд в одной игре', 'two weeks in a row in one game', 'deux semaines d’affilée dans un jeu'] },
+    { id: 'streak30', i: '🔮', n: ['Серия 30 дней', '30-day streak', 'Série de 30 jours'], d: ['месяц подряд в одной игре', 'a month in a row in one game', 'un mois d’affilée dans un jeu'] },
+    { id: 'games5',   i: '🎮', n: ['Пять игр', 'Five games', 'Cinq jeux'], d: ['5 разных игр', '5 different games', '5 jeux différents'] },
+    { id: 'games10',  i: '🗂️', n: ['Коллекция', 'Collection', 'Collection'], d: ['10 разных игр', '10 different games', '10 jeux différents'] },
+    { id: 'owl',      i: '🦉', n: ['Сова', 'Night owl', 'Oiseau de nuit'], d: ['сессия до трёх ночи или позже', 'a session until 3 a.m. or later', 'une session jusqu’à 3 h du matin ou plus'] },
+    { id: 'lark',     i: '🌅', n: ['Жаворонок', 'Early bird', 'Lève-tôt'], d: ['сессия, начатая с 5 до 8 утра', 'a session started between 5 and 8 a.m.', 'une session commencée entre 5 h et 8 h'] }
+  ];
+  function T3(a) { return L(a[0], a[1], a[2]); }
+  // S = sessions -> { id: [earned, "progress text"] }
+  function badgeState(S) {
+    var total = 0, per = {}, days = {}, week = {}, longest = 0, owl = false, lark = false;
+    S.forEach(function (x) {
+      var sec = (x.e - x.s) / 1000, t = x.s.getTime(); total += sec; per[x.g] = (per[x.g] || 0) + sec; if (sec > longest) longest = sec;
+      var eh = x.e.getHours(), sh = x.s.getHours();
+      if (!x.live && ((eh >= 3 && eh < 6) || (x.e.getDate() !== x.s.getDate() && eh >= 3 && eh < 12))) owl = true;
+      if (sh >= 5 && sh < 8 && sec >= 600) lark = true;
+      var dd = days[x.g] || (days[x.g] = {});
+      while (t < x.e.getTime()) {                                  // every calendar day the session touches
+        var d = new Date(t), next = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime(), piece = (Math.min(next, x.e.getTime()) - t) / 1000;
+        dd[dkey(d)] = (dd[dkey(d)] || 0) + piece;
+        var mon = addDays(sod(d), -((d.getDay() + 6) % 7)); week[dkey(mon)] = (week[dkey(mon)] || 0) + piece;
+        t = next;
+      }
+    });
+    var streak = 0, wk = 0, top = 0, games = Object.keys(per).length;
+    Object.keys(days).forEach(function (g) {
+      var run = 0, prev = null;
+      Object.keys(days[g]).filter(function (k) { return days[g][k] >= 60; }).sort().forEach(function (k) {
+        var q = k.split('-'), dt = new Date(+q[0], +q[1] - 1, +q[2]); run = prev && Math.round((dt - prev) / 864e5) === 1 ? run + 1 : 1; prev = dt; if (run > streak) streak = run;
+      });
+    });
+    Object.keys(week).forEach(function (k) { if (week[k] > wk) wk = week[k]; });
+    Object.keys(per).forEach(function (g) { if (per[g] > top) top = per[g]; });
+    function hrs(v, need) { return [v >= need * H, Math.min(need, Math.floor(v / H)) + ' / ' + need + L(' ч', ' h', ' h')]; }
+    function cnt(v, need, unit) { return [v >= need, Math.min(need, v) + ' / ' + need + unit]; }
+    var dn = L(' дн.', ' d', ' j');
+    return { first: [S.length > 0, ''], h10: hrs(total, 10), h100: hrs(total, 100), h500: hrs(total, 500), h1000: hrs(total, 1000), loyal: hrs(top, 100),
+      marathon: [longest >= 5 * H, fmt(longest) + ' / 5' + L(' ч', ' h', ' h')], week20: hrs(wk, 20),
+      streak7: cnt(streak, 7, dn), streak14: cnt(streak, 14, dn), streak30: cnt(streak, 30, dn), games5: cnt(games, 5, ''), games10: cnt(games, 10, ''), owl: [owl, ''], lark: [lark, ''] };
+  }
+  function badgeIcons(ids) {                                 // a short row of earned badges, for places where a person is shown
+    var got = BADGES.filter(function (b) { return (ids || []).indexOf(b.id) >= 0; });
+    return got.length ? '<div class="bdgs">' + got.map(function (b) { return '<span title="' + esc(T3(b.n) + ' — ' + T3(b.d)) + '">' + b.i + '</span>'; }).join('') + '</div>' : '';
+  }
+  // the badges card under the statistics: mine with progress, a friend's as their profile lists them
+  function drawBadges(S, who) {
+    var card = $('badgeCard'), own = !who, st = own ? badgeState(S) : null, ids = own ? BADGES.filter(function (b) { return st[b.id][0]; }).map(function (b) { return b.id; }) : (who.badges || []);
+    var list = own ? BADGES : BADGES.filter(function (b) { return ids.indexOf(b.id) >= 0; });
+    card.hidden = !list.length; if (!list.length) return;
+    $('badgeSub').textContent = own ? L('Получено ' + ids.length + ' из ' + BADGES.length + ' · считаются по записанным сессиям', 'Earned ' + ids.length + ' of ' + BADGES.length + ' · counted from the recorded sessions', ids.length + ' obtenus sur ' + BADGES.length + ' · comptés d’après les sessions enregistrées') : L('Получено: ', 'Earned: ', 'Obtenus : ') + ids.length;
+    $('badges').innerHTML = list.map(function (b) {
+      var got = ids.indexOf(b.id) >= 0, prog = own && !got && st[b.id][1] ? ' · ' + st[b.id][1] : '';
+      return '<div class="bdg' + (got ? '' : ' no') + '"><span class="i">' + b.i + '</span><div style="min-width:0"><b>' + esc(T3(b.n)) + '</b><span>' + esc(T3(b.d)) + prog + '</span></div></div>';
+    }).join('');
+    if (own && me) {                                         // the profile keeps the earned list, so friends and the public page can show it
+      var old = (me.badges || []).slice().sort().join(','), now = ids.slice().sort().join(',');
+      if (old !== now) { var fresh = ids.filter(function (i) { return (me.badges || []).indexOf(i) < 0; }); me.badges = ids; Api.patch('profiles?id=eq.' + me.id, { badges: ids }).then(null, function () {}); if (typeof noteBadges === 'function') noteBadges(fresh); }
+    }
+  }
+
   function label(p) { return p ? (p.display_name || p.username) : L('пользователь', 'user', 'utilisateur'); }
-  function nameHtml(p) { return p ? (p.display_name ? esc(p.display_name) + ' <span class="muted">@' + esc(p.username) + '</span>' : '@' + esc(p.username)) : L('пользователь', 'user', 'utilisateur'); }
+  function nameHtml(p) { return p ? ava(p, 24) + (p.display_name ? esc(p.display_name) + ' <span class="muted">@' + esc(p.username) + '</span>' : '@' + esc(p.username)) : L('пользователь', 'user', 'utilisateur'); }
   function say(el, text, kind) { el.textContent = text || ''; el.className = 'msg' + (kind ? ' ' + kind : ''); }
   function friendIds() { return links.filter(function (l) { return l.status === 'accepted'; }).map(function (l) { return l.requester === me.id ? l.addressee : l.requester; }); }
   function incoming() { return links.filter(function (l) { return l.status === 'pending' && l.addressee === me.id; }); }
@@ -1037,11 +1178,11 @@ var App = (function () {
   function loadStats() {
     var seq = ++loadSeq, id = watching || me.id, who = watching ? people[watching] : me;
     $('friendBar').hidden = !watching; $('addGuide').hidden = !!watching;       // the how-to is about one's own computer
-    if (watching) { $('friendTitle').textContent = L('Статистика: ', 'Statistics: ', 'Statistiques : ') + label(who); $('friendSub').textContent = who && who.display_name ? '@' + who.username : ''; }
+    if (watching) { $('friendTitle').innerHTML = ava(who, 26) + esc(L('Статистика: ', 'Statistics: ', 'Statistiques : ') + label(who)); $('friendSub').textContent = (who && who.display_name ? '@' + who.username : '') + (who && who.bio ? (who.display_name ? ' · ' : '') + who.bio : ''); }
     // my own statistics open at once from what this browser saved last time; the fresh answer replaces it when it arrives
     var saved = watching ? null : cacheGet('stats'), shown = false;
     $('now').innerHTML = ''; $('startCard').hidden = true;
-    if (saved && saved.v && saved.v.rows && saved.v.rows.length) { $('report').hidden = false; Report.show(toSessions(saved.v.rows), saved.v.art || {}, [], false); shown = true; }
+    if (saved && saved.v && saved.v.rows && saved.v.rows.length) { $('report').hidden = false; var S0 = toSessions(saved.v.rows); Report.show(S0, saved.v.art || {}, [], false); drawBadges(S0, null); shown = true; }
     else { $('sub').textContent = L('Загрузка…', 'Loading…', 'Chargement…'); $('report').hidden = true; }
     // the pictures are an extra: if they cannot be read, the statistics still open, just without them
     var pics = Api.get('game_art?select=game,steam_app&user_id=eq.' + id).then(function (r) { var m = {}; (r || []).forEach(function (a) { m[a.game] = a.steam_app; }); return m; }, function () { return {}; });
@@ -1073,7 +1214,7 @@ var App = (function () {
           '<li>En attendant, vous pouvez ajouter des amis dans la section « Amis » — votre nom d’utilisateur : <b>@' + esc(me.username) + '</b>.</li></ol>');
         return;
       }
-      $('report').hidden = false; Report.show(S, art, sc, own);
+      $('report').hidden = false; Report.show(S, art, sc, own); drawBadges(S, watching ? (who || {}) : null);
     }).catch(function (e) { if (seq !== loadSeq) return; if (shown && !e.status) { offline(true, saved.t); return; } $('sub').textContent = L('Не удалось загрузить статистику: ', 'Could not load the statistics: ', 'Impossible de charger les statistiques : ') + e.message; });
   }
 
@@ -1276,7 +1417,7 @@ var App = (function () {
       links = rows || [];
       var ids = []; links.forEach(function (l) { [l.requester, l.addressee].forEach(function (i) { if (i !== me.id && ids.indexOf(i) < 0) ids.push(i); }); });
       if (!ids.length) { people = {}; return; }
-      return Api.get('profiles?select=id,username,display_name,share_with_friends&id=in.(' + ids.join(',') + ')').then(function (ps) { people = {}; (ps || []).forEach(function (p) { people[p.id] = p; }); });
+      return Api.get('profiles?select=' + PCOLS + '&id=in.(' + ids.join(',') + ')').then(function (ps) { people = {}; (ps || []).forEach(function (p) { people[p.id] = p; }); });
     }).then(function () { var n = incoming().length, b = $('reqBadge'); b.hidden = !n; b.textContent = n; });
   }
   function personRow(id, acts) { return '<div class="person"><div>' + nameHtml(people[id]) + '</div><div class="acts">' + acts + '</div></div>'; }
@@ -1293,7 +1434,7 @@ var App = (function () {
       return id > 0 ? '<img class="cap" src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/' + id + '/capsule_231x87.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '';
     }
     var anyPic = Object.keys(art || {}).length > 0;   // then games without a picture get a blank of the same width, so names line up
-    var now = new Date(), today = sod(now), tomorrow = addDays(today, 1), ids = [me.id].concat(friendIds()), by = {};
+    var now = new Date(), today = sod(now), tomorrow = addDays(today, 1), ids = [me.id].concat(groupIds()), by = {};
     ids.forEach(function (i) { by[i] = []; }); S.forEach(function (x) { if (by[x.u]) by[x.u].push(x); });
     var rows = ids.map(function (i) {
       var L = by[i], games = {}, top = '', live = L.filter(function (x) { return x.live; })[0], from30 = addDays(today, -29);
@@ -1302,11 +1443,12 @@ var App = (function () {
       return { id: i, p: i === me.id ? me : people[i], t7: total(L, addDays(today, -6), tomorrow), t30: total(L, from30, tomorrow), all: total(L, new Date(0), tomorrow), top: top, live: live, n: L.length };
     }).sort(function (a, b) { return b.t7 - a.t7 || b.t30 - a.t30; });
     var max = rows.reduce(function (m, r) { return Math.max(m, r.t7); }, 0);
+    if (ids.length < 2 && friendIds().length) { $('cmp').innerHTML = '<div class="empty">' + L('В этой группе пока никого — отметьте друзей в «Настроить группы…».', 'Nobody in this group yet — tick friends in “Edit groups…”.', 'Personne dans ce groupe pour l’instant — cochez des amis dans « Gérer les groupes… ».') + '</div>'; return; }
     if (ids.length < 2) { $('cmp').innerHTML = '<div class="empty">' + L('Пока сравнивать не с кем — добавьте друга по имени пользователя.<br>Ваше имя: ', 'Nobody to compare with yet — add a friend by user name.<br>Your user name: ', 'Personne à qui se comparer pour l’instant — ajoutez un ami par son nom d’utilisateur.<br>Votre nom d’utilisateur : ') + '<b style="color:var(--ink)">@' + esc(me.username) + '</b></div>'; return; }
     var h = '<table><tr><th>' + L('Игрок', 'Player', 'Joueur') + '</th><th>' + L('За 7 дней', 'Last 7 days', '7 derniers jours') + '</th><th class="r m-hide">' + L('За 30 дней', 'Last 30 days', '30 derniers jours') + '</th><th class="r m-hide">' + L('За всё время', 'All time', 'Depuis le début') + '</th><th class="m-hide" style="padding-left:16px">' + L('Чаще всего (30 дней)', 'Most played (30 days)', 'Le plus joué (30 jours)') + '</th><th class="r"></th></tr>';
     rows.forEach(function (r) {
       var hiddenStats = r.id !== me.id && r.p && r.p.share_with_friends === false;
-      var who = r.id === me.id ? esc(label(me)) + ' <span class="muted">' + L('· вы', '· you', '· vous') + '</span>' : '<button type="button" class="link" data-act="open" data-id="' + r.id + '">' + esc(label(r.p)) + '</button>' + (r.p && r.p.display_name ? ' <span class="muted m-hide">@' + esc(r.p.username) + '</span>' : '');
+      var who = r.id === me.id ? ava(me, 22) + esc(label(me)) + ' <span class="muted">' + L('· вы', '· you', '· vous') + '</span>' : ava(r.p, 22) + '<button type="button" class="link" data-act="open" data-id="' + r.id + '">' + esc(label(r.p)) + '</button>' + (r.p && r.p.display_name ? ' <span class="muted m-hide">@' + esc(r.p.username) + '</span>' : '');
       h += '<tr' + (r.id === me.id ? ' class="me"' : '') + '><td style="white-space:normal">' + who + (r.live ? ' <span class="muted" style="white-space:nowrap">' + L('· в игре: ', '· playing: ', '· en jeu : ') + pic(r.id, r.live.g).replace('class="cap"', 'class="cap" style="margin:-4px 6px -4px 2px"') + esc(r.live.g) + '</span>' : '') + '</td>';
       if (hiddenStats) h += '<td colspan="4" class="muted">' + L('статистика скрыта', 'statistics hidden', 'statistiques masquées') + '</td>';
       else h += '<td><span class="share" style="--p:' + (max ? r.t7 / max : 0).toFixed(3) + ';background:var(--hue)"></span>' + fmt(r.t7) + '</td><td class="r m-hide">' + fmt(r.t30) + '</td><td class="r m-hide">' + fmt(r.all) + '</td><td class="m-hide gcell" style="padding-left:16px">' + (r.top ? (pic(r.id, r.top) || (anyPic ? '<i class="cap"></i>' : '')) + esc(r.top) : '<span class="muted">—</span>') + '</td>';
@@ -1316,10 +1458,10 @@ var App = (function () {
   }
   // ----- friends: the week's leaderboard, the feed, games in common (all from the sessions friends let each other see)
   function drawSocial(S, art) {
-    var ids = [me.id].concat(friendIds()), many = ids.length > 1;
+    var ids = [me.id].concat(groupIds()), many = ids.length > 1;
     $('weekCard').hidden = $('feedCard').hidden = $('commonCard').hidden = !many; if (!many) return;
     function who(i) { return i === me.id ? me : people[i]; }
-    function nm(i) { return esc(label(who(i))) + (i === me.id ? ' <span class="muted">' + L('· вы', '· you', '· vous') + '</span>' : ''); }
+    function nm(i) { return ava(who(i), 22) + esc(label(who(i))) + (i === me.id ? ' <span class="muted">' + L('· вы', '· you', '· vous') + '</span>' : ''); }
     function pic(u, g) { var id = parseInt(art && art[u] && art[u][g], 10); return id > 0 ? '<img class="cap" src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/' + id + '/capsule_231x87.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '<i class="cap"></i>'; }
     var by = {}; ids.forEach(function (i) { by[i] = []; }); S.forEach(function (x) { if (by[x.u]) by[x.u].push(x); });
     var now = new Date(), today = sod(now), tomorrow = addDays(today, 1), mon = addDays(today, -((today.getDay() + 6) % 7)), prevMon = addDays(mon, -7);
@@ -1360,11 +1502,11 @@ var App = (function () {
     $('cmp').innerHTML = '<div class="empty">' + L('Загрузка…', 'Loading…', 'Chargement…') + '</div>';
     loadLinks().then(function () {
       if (seq !== loadSeq) return;
-      drawRequests();
+      drawRequests(); loadPrefs().then(drawGroups);
       var ids = [me.id].concat(friendIds());
       // pictures are an extra: without them the table still shows
       var pics = Api.get('game_art?select=user_id,game,steam_app&user_id=in.(' + ids.join(',') + ')').then(function (r) { var m = {}; (r || []).forEach(function (a) { (m[a.user_id] = m[a.user_id] || {})[a.game] = a.steam_app; }); return m; }, function () { return {}; });
-      return Promise.all([Api.sessions(ids), pics]).then(function (both) { if (seq === loadSeq) { var all = toSessions(both[0]); drawCompare(all, both[1]); drawSocial(all, both[1]); } });
+      return Promise.all([Api.sessions(ids), pics]).then(function (both) { if (seq === loadSeq) { var all = toSessions(both[0]); lastSoc = { S: all, art: both[1] }; drawCompare(all, both[1]); drawSocial(all, both[1]); buildNotes(); } });
     }).catch(function (e) { if (seq === loadSeq) $('cmp').innerHTML = '<div class="empty">' + L('Не удалось загрузить: ', 'Could not load: ', 'Impossible de charger : ') + esc(e.message) + '</div>'; });
   }
   function pair(other) { return 'friendships?or=(and(requester.eq.' + me.id + ',addressee.eq.' + other + '),and(requester.eq.' + other + ',addressee.eq.' + me.id + '))'; }
@@ -1415,6 +1557,11 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 7, d: '30.12.2026', t: ['Профиль, приватность и уведомления', 'Profile, privacy and notifications', 'Profil, confidentialité et notifications'], items: [
+      ['Аватар (картинка, значок или буква на цвете) и строка «О себе» — «Настройки → Профиль».', 'An avatar (a picture, an icon or a letter on a colour) and an “About me” line — “Settings → Profile”.', 'Un avatar (image, icône ou lettre sur une couleur) et une ligne « À propos de moi » — « Paramètres → Profil ».'],
+      ['Достижения под статистикой: 15 значков за часы, серии, марафоны и коллекцию игр.', 'Badges under the statistics: 15 of them for hours, streaks, marathons and a collection of games.', 'Des badges sous les statistiques : 15 pour les heures, les séries, les marathons et la collection de jeux.'],
+      ['Приватность: можно скрыть отдельные игры и статус «сейчас играет», включить открытую страницу профиля по ссылке.', 'Privacy: hide particular games and the “playing now” status, switch on a public profile page with a link.', 'Confidentialité : masquez certains jeux et le statut « en jeu », activez une page de profil publique avec un lien.'],
+      ['Колокольчик уведомлений в шапке и группы друзей в разделе «Друзья».', 'A notification bell in the header and groups of friends in the “Friends” section.', 'Une cloche de notifications dans l’en-tête et des groupes d’amis dans la section « Amis ».']] },
     { id: 6, d: '30.12.2026', t: ['Серии по играм', 'Streaks by game', 'Séries par jeu'], items: [
       ['Серия теперь считается по одной игре: дни подряд именно в ней, с названием игры под числом.', 'A streak now belongs to one game: days in a row in that very game, with its name under the number.', 'Une série appartient désormais à un seul jeu : des jours d’affilée dans ce jeu, avec son nom sous le nombre.'],
       ['У длинной серии появляется огонёк: красный — от 7 дней, синий — от 14, фиолетовый — от 30.', 'A long streak gets a flame: red from 7 days, blue from 14, violet from 30.', 'Une longue série reçoit une flamme : rouge à partir de 7 jours, bleue à partir de 14, violette à partir de 30.']] },
@@ -1580,15 +1727,183 @@ var App = (function () {
     if (view !== 'stats') { watching = null; go('stats'); }
   }
 
+  // ----- profile look: the avatar being edited (saved with the profile's "Save") -----
+  var draft = { avatar: null, color: null };
+  var AVA_E = ['🎮', '🕹️', '👾', '🎯', '🏆', '⚔️', '🛡️', '🚀', '🐉', '🦊', '🐺', '🐱', '🤖', '👻', '🔥', '⭐'], AVA_C = ['#e2b860', '#3b9cff', '#58c98b', '#f0503c', '#a66bff', '#4fcfc8', '#f08a3c', '#5a5f68'];
+  function fillAva() {
+    $('avaPrev').innerHTML = ava({ avatar: draft.avatar, color: draft.color, display_name: $('setName').value.trim() || me.display_name, username: me.username }, 72);
+    $('avaEmoji').innerHTML = AVA_E.map(function (e, i) { return '<button type="button" data-e="' + i + '"' + (draft.avatar === e ? ' class="on"' : '') + '>' + e + '</button>'; }).join('');
+    $('avaColor').innerHTML = AVA_C.map(function (c, i) { return '<button type="button" data-c="' + i + '"' + ((draft.color || '#5a5f68').toLowerCase() === c ? ' class="on"' : '') + ' style="background:' + c + '" aria-label="' + c + '"></button>'; }).join('');
+  }
+  // a chosen picture is cropped to a square and shrunk to 96 px, so it fits in the profile itself
+  function pickPicture(file) {
+    var msg = $('setMsg'); if (!file) return;
+    function bad() { say(msg, L('Не удалось прочитать картинку — попробуйте другую (PNG, JPEG или WebP).', 'Could not read the picture — try another one (PNG, JPEG or WebP).', 'Impossible de lire l’image — essayez-en une autre (PNG, JPEG ou WebP).'), 'bad'); }
+    var rd = new FileReader();
+    rd.onerror = bad;
+    rd.onload = function () {
+      var img = new Image();
+      img.onerror = bad;
+      img.onload = function () {
+        var n = 96, c = document.createElement('canvas'), k = Math.max(n / img.width, n / img.height), w = img.width * k, h = img.height * k, q = 0.86, url;
+        c.width = c.height = n; c.getContext('2d').drawImage(img, (n - w) / 2, (n - h) / 2, w, h);
+        do { url = c.toDataURL('image/jpeg', q); q -= 0.14; } while (url.length > 23000 && q > 0.2);
+        if (url.length > 23000 || url.indexOf('data:image/jpeg;base64,') !== 0) { bad(); return; }
+        draft.avatar = url; fillAva(); say(msg, L('Картинка выбрана — нажмите «Сохранить».', 'Picture chosen — press “Save”.', 'Image choisie — appuyez sur « Enregistrer ».'));
+      };
+      img.src = rd.result;
+    };
+    rd.readAsDataURL(file);
+  }
+
+  // ----- privacy: what friends and the public may see (a row only its owner reads) -----
+  var priv = null;
+  function siteBase() { return location.protocol.indexOf('http') === 0 ? location.origin + location.pathname : 'https://aviatorsystemgamecount.github.io/gametime/'; }
+  function fillPrivacy() {
+    $('setShare').checked = me.share_with_friends !== false; say($('pvMsg'), '');
+    var id = me.id;
+    (priv ? Promise.resolve() : Api.get('privacy?select=share_live,public_profile,private_games&user_id=eq.' + id).then(function (r) { if (me && me.id === id) priv = (r && r[0]) || { share_live: true, public_profile: false, private_games: [] }; }))
+      .then(drawPrivacy, function (e) { say($('pvMsg'), L('Не удалось загрузить: ', 'Could not load: ', 'Impossible de charger : ') + e.message, 'bad'); });
+  }
+  function drawPrivacy() {
+    if (!priv || !me) return;
+    var games = priv.private_games || (priv.private_games = []), url = siteBase() + '?u=' + me.username;
+    $('pvLive').checked = priv.share_live !== false; $('pvPublic').checked = !!priv.public_profile;
+    $('pvLinkRow').hidden = !priv.public_profile; $('pvLink').value = url; $('pvOpen').href = url;
+    $('pvGames').innerHTML = games.length ? games.map(function (g, i) { return '<span class="chip">' + esc(g) + '<button type="button" data-x="' + i + '" title="' + L('Снова показывать', 'Show again', 'Réafficher') + '">&times;</button></span>'; }).join('')
+      : '<span class="muted">' + L('Скрытых игр нет — друзья видят все ваши игры.', 'No hidden games — friends see all your games.', 'Aucun jeu masqué — vos amis voient tous vos jeux.') + '</span>';
+    var mine = {}, c = cacheGet('stats'); ((c && c.v && c.v.rows) || []).forEach(function (r) { mine[r.game] = 1; });
+    var opts = Object.keys(mine).filter(function (g) { return games.indexOf(g) < 0; }).sort(function (a, b) { return a.localeCompare(b); });
+    $('pvAdd').innerHTML = opts.length ? opts.map(function (g) { return '<option>' + esc(g) + '</option>'; }).join('') : '<option value="">' + L('— игр нет —', '— no games —', '— aucun jeu —') + '</option>';
+    $('pvAddBtn').disabled = !opts.length;
+  }
+  function savePrivacy() {
+    if (!priv) return;
+    var b = $('pvSave'), msg = $('pvMsg'); b.disabled = true; say(msg, L('Сохраняю…', 'Saving…', 'Enregistrement…'));
+    Promise.all([
+      Api.upsert('privacy', { user_id: me.id, share_live: priv.share_live !== false, public_profile: !!priv.public_profile, private_games: priv.private_games || [], updated_at: new Date().toISOString() }),
+      Api.patch('profiles?id=eq.' + me.id, { share_with_friends: $('setShare').checked }).then(function (r) { if (r && r[0]) me = r[0]; })
+    ]).then(function () { say(msg, L('Сохранено.', 'Saved.', 'Enregistré.'), 'good'); }, function (e) { say(msg, L('Не получилось: ', 'That did not work: ', 'Cela n’a pas fonctionné : ') + e.message, 'bad'); }).then(function () { b.disabled = false; });
+  }
+  function copyFrom(box, msg) {
+    function done(ok) { say(msg, ok ? L('Ссылка скопирована.', 'Link copied.', 'Lien copié.') : L('Не удалось скопировать — выделите ссылку и скопируйте вручную.', 'Could not copy — select the link and copy it by hand.', 'Copie impossible — sélectionnez le lien et copiez-le à la main.'), ok ? 'good' : 'bad'); }
+    function old() { try { box.focus(); box.select(); done(document.execCommand('copy')); } catch (e) { done(false); } }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(box.value).then(function () { done(true); }, old); else old();
+  }
+
+  // ----- the public page of a profile: …/?u=<user name> -----
+  var pubName = '';
+  function pubRead() { try { var u = new URLSearchParams(location.search).get('u'); if (u) { u = u.replace(/^@/, ''); if (/^[A-Za-z0-9_]{3,20}$/.test(u)) pubName = u; } } catch (e) {} }
+  function drawPub() {
+    var box = $('pubBody');
+    var home = '<div class="row" style="justify-content:center;margin-top:18px"><a class="btn" style="text-decoration:none" href="./?add=' + encodeURIComponent(pubName) + '">' + L('Добавить в друзья', 'Add as a friend', 'Ajouter en ami') + '</a><a class="ghost" style="text-decoration:none" href="./">' + L('Открыть AGCOUNT', 'Open AGCOUNT', 'Ouvrir AGCOUNT') + '</a></div>' +
+      '<div class="h2s" style="text-align:center;margin:12px 0 0">' + L('AGCOUNT считает время в играх и показывает его вам и вашим друзьям.', 'AGCOUNT counts the time spent in games and shows it to you and your friends.', 'AGCOUNT compte le temps passé dans les jeux et le montre à vous et à vos amis.') + '</div>';
+    if (!box.innerHTML) box.innerHTML = '<div class="empty">' + L('Загрузка…', 'Loading…', 'Chargement…') + '</div>';
+    Api.pub(pubName).then(function (p) {
+      if (!p || !p.public) {
+        box.innerHTML = '<div class="card"><h2>' + L('Профиль закрыт или не найден', 'This profile is private or does not exist', 'Ce profil est privé ou n’existe pas') + '</h2><div class="h2s" style="margin-bottom:0">' +
+          L('Владелец не включил открытую страницу — или пользователя с именем @' + esc(pubName) + ' нет.', 'The owner has not switched the public page on — or there is no user named @' + esc(pubName) + '.', 'Le propriétaire n’a pas activé la page publique — ou l’utilisateur @' + esc(pubName) + ' n’existe pas.') + '</div></div>' + home;
+        return;
+      }
+      document.title = label(p) + ' — AGCOUNT';
+      var joined = new Date(p.joined), games = p.games || [];
+      function tile(k, v, d) { return '<div class="card tile"><div class="k">' + k + '</div><div class="v">' + v + '</div><div class="d">' + d + '</div></div>'; }
+      var h = '<div class="card ghead">' + ava(p, 84) + '<div style="min-width:0"><h2>' + esc(label(p)) + '</h2><div class="h2s">@' + esc(p.username) + (isNaN(joined) ? '' : L(' · в AGCOUNT с ', ' · on AGCOUNT since ', ' · sur AGCOUNT depuis le ') + dm(joined) + '.' + joined.getFullYear()) + '</div>' +
+        (p.bio ? '<div>' + esc(p.bio) + '</div>' : '') + badgeIcons(p.badges) + '</div></div>' +
+        (p.playing ? '<div class="card now" style="margin:12px 0 0"><div class="l"><span class="dot" style="background:var(--good)"></span><div><b>' + L('Сейчас в игре: ', 'Playing now: ', 'En jeu : ') + esc(p.playing) + '</b></div></div></div>' : '') +
+        '<div class="tiles" style="margin-top:12px">' + tile(L('Всего наиграно', 'Total time played', 'Temps de jeu total'), fmt(p.total), p.sessions + L(' сессий', p.sessions === 1 ? ' session' : ' sessions', p.sessions === 1 ? ' session' : ' sessions')) +
+        tile(L('За 30 дней', 'Last 30 days', '30 derniers jours'), fmt(p.t30), L('в среднем ' + fmt(p.t30 / 30) + ' в день', fmt(p.t30 / 30) + ' a day on average', fmt(p.t30 / 30) + ' par jour en moyenne')) +
+        tile(L('За 7 дней', 'Last 7 days', '7 derniers jours'), fmt(p.t7), L('в среднем ' + fmt(p.t7 / 7) + ' в день', fmt(p.t7 / 7) + ' a day on average', fmt(p.t7 / 7) + ' par jour en moyenne')) +
+        tile(L('Игр', 'Games', 'Jeux'), p.game_count, L('с записанным временем', 'with recorded time', 'avec du temps enregistré')) + '</div>';
+      if (games.length) {
+        var max = games[0].seconds || 1;
+        h += '<div class="card"><h2>' + L('Любимые игры', 'Most played games', 'Jeux les plus joués') + '</h2><div class="h2s">' + L('По записанному времени', 'By recorded time', 'Selon le temps enregistré') + '</div><table><tr><th>' + L('Игра', 'Game', 'Jeu') + '</th><th>' + L('Время', 'Time', 'Temps') + '</th><th class="r m-hide">' + L('Последний запуск', 'Last launched', 'Dernier lancement') + '</th></tr>' +
+          games.map(function (g) {
+            var id = parseInt(g.steam_app, 10);
+            return '<tr><td class="gcell" style="white-space:normal">' + (id > 0 ? '<img class="cap" src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/' + id + '/capsule_231x87.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '<i class="cap"></i>') + esc(g.game) + '</td><td><span class="share" style="--p:' + (g.seconds / max).toFixed(3) + ';background:var(--hue)"></span>' + fmt(g.seconds) + '</td><td class="r m-hide">' + when(new Date(g.last)) + '</td></tr>';
+          }).join('') + '</table></div>';
+      }
+      box.innerHTML = h + home;
+    }, function (e) { box.innerHTML = '<div class="card"><h2>' + L('Не удалось открыть профиль', 'Could not open the profile', 'Impossible d’ouvrir le profil') + '</h2><div class="h2s" style="margin-bottom:0">' + esc(e.message) + '</div></div>' + home; });
+  }
+
+  // ----- groups: my own lists of friends, to narrow the comparison, the leaderboard and the feed (nobody else sees them) -----
+  var grpSel = -1, grpEdit = false, lastSoc = null;
+  function groups() { if (!Array.isArray(prefs.groups)) prefs.groups = []; return prefs.groups; }
+  function groupIds() { var all = friendIds(), g = groups()[grpSel]; return g ? all.filter(function (i) { return (g.ids || []).indexOf(i) >= 0; }) : all; }
+  function drawGroups() {
+    var row = $('grpRow'), panel = $('grpPanel'), G = groups(), fr = friendIds();
+    row.hidden = !fr.length; panel.hidden = !grpEdit || !fr.length; if (!fr.length) return;
+    if (grpSel >= G.length) grpSel = -1;
+    row.innerHTML = '<span>' + L('Группа', 'Group', 'Groupe') + '</span><button type="button" data-g="-1"' + (grpSel < 0 ? ' class="on"' : '') + '>' + L('Все друзья', 'All friends', 'Tous les amis') + '</button>' +
+      G.map(function (g, i) { return '<button type="button" data-g="' + i + '"' + (grpSel === i ? ' class="on"' : '') + '>' + esc(g.n) + ' · ' + fr.filter(function (f) { return (g.ids || []).indexOf(f) >= 0; }).length + '</button>'; }).join('') +
+      '<button type="button" data-g="edit">' + (grpEdit ? L('Готово', 'Done', 'Terminé') : L('Настроить группы…', 'Edit groups…', 'Gérer les groupes…')) + '</button>';
+    if (panel.hidden) return;
+    panel.innerHTML = '<h2>' + L('Группы друзей', 'Groups of friends', 'Groupes d’amis') + '</h2><div class="h2s">' + L('Ваши собственные списки: сужают сравнение, таблицу недели, ленту и общие игры. Друзья их не видят.', 'Your own lists: they narrow the comparison, the leaderboard, the feed and the games in common. Your friends do not see them.', 'Vos propres listes : elles restreignent la comparaison, le classement, le fil et les jeux en commun. Vos amis ne les voient pas.') + '</div>' +
+      G.map(function (g, i) {
+        return '<div class="grp"><div class="row"><b>' + esc(g.n) + '</b><button type="button" class="ghost" data-gd="' + i + '">' + L('Удалить группу', 'Delete the group', 'Supprimer le groupe') + '</button></div><div class="m">' +
+          fr.map(function (f) { return '<label><input type="checkbox" data-gm="' + i + '" value="' + f + '"' + ((g.ids || []).indexOf(f) >= 0 ? ' checked' : '') + '>' + esc(label(people[f])) + '</label>'; }).join('') + '</div></div>';
+      }).join('') +
+      '<form class="row" id="grpForm" style="margin-top:12px"><input class="field" id="grpName" type="text" maxlength="24" placeholder="' + L('Название новой группы', 'Name of a new group', 'Nom du nouveau groupe') + '" style="flex:0 1 260px;font-size:14px"><button class="btn" type="submit">' + L('Создать группу', 'Create the group', 'Créer le groupe') + '</button></form>';
+  }
+  function regroup() { drawGroups(); if (lastSoc) { drawCompare(lastSoc.S, lastSoc.art); drawSocial(lastSoc.S, lastSoc.art); } }
+
+  // ----- notifications: the bell in the header -----
+  // Friend requests and friends playing right now are shown while they last; an accepted request and a new badge until looked at.
+  var noteLive = [], noteList = [], noteTimer = 0;
+  function noteStore() { var st = null; try { st = JSON.parse(localStorage.getItem('gametime-notes-' + me.id) || 'null'); } catch (e) {} st = st || {}; st.seen = st.seen || []; st.pend = st.pend || []; st.pushed = st.pushed || []; return st; }
+  function noteKeep(st) { st.seen = st.seen.slice(-300); st.pushed = st.pushed.slice(-300); try { localStorage.setItem('gametime-notes-' + me.id, JSON.stringify(st)); } catch (e) {} }
+  function bnOn() { try { return localStorage.getItem('gametime-bn') === '1' && 'Notification' in window && Notification.permission === 'granted'; } catch (e) { return false; } }
+  function noteBadges(ids) { if (!me || !ids || !ids.length) return; var st = noteStore(); ids.forEach(function (i) { if (st.pend.indexOf(i) < 0) st.pend.push(i); }); noteKeep(st); buildNotes(); }
+  function buildNotes() {
+    if (!me) return;
+    var st = noteStore(), list = [];
+    function who(i) { return people[i]; }
+    incoming().forEach(function (l) { list.push({ k: 'req:' + l.requester, push: true, title: L('Заявка в друзья', 'Friend request', 'Demande d’ami'), text: label(who(l.requester)), html: ava(who(l.requester), 22) + '<span><b>' + esc(label(who(l.requester))) + '</b> ' + L('хочет добавить вас в друзья', 'wants to be your friend', 'souhaite devenir votre ami') + '</span>' }); });
+    noteLive.forEach(function (x) { list.push({ k: 'live:' + x.u + ':' + x.t, push: true, title: label(who(x.u)) + L(' в игре', ' is playing', ' joue'), text: x.g, html: ava(who(x.u), 22) + '<span><b>' + esc(label(who(x.u))) + '</b> ' + L('играет в ', 'is playing ', 'joue à ') + '<b>' + esc(x.g) + '</b></span>' }); });
+    // requests of mine that were accepted; the very first time the friends already there are not news
+    var acc = links.filter(function (l) { return l.status === 'accepted' && l.requester === me.id; }).map(function (l) { return l.addressee; });
+    if (!st.base) { acc.forEach(function (i) { st.seen.push('acc:' + i); }); st.base = 1; }
+    acc.forEach(function (i) { if (st.seen.indexOf('acc:' + i) < 0) list.push({ k: 'acc:' + i, push: true, title: L('Заявка принята', 'Request accepted', 'Demande acceptée'), text: label(who(i)), html: ava(who(i), 22) + '<span><b>' + esc(label(who(i))) + '</b> ' + L('принял(а) вашу заявку в друзья', 'accepted your friend request', 'a accepté votre demande d’ami') + '</span>' }); });
+    st.pend = st.pend.filter(function (i) { return st.seen.indexOf('badge:' + i) < 0; });
+    st.pend.forEach(function (i) { var b = BADGES.filter(function (x) { return x.id === i; })[0]; if (b) list.push({ k: 'badge:' + i, go: 'stats', html: '<span class="i">' + b.i + '</span><span>' + L('Новое достижение: ', 'New badge: ', 'Nouveau badge : ') + '<b>' + esc(T3(b.n)) + '</b></span>' }); });
+    list.forEach(function (n) { n.fresh = st.seen.indexOf(n.k) < 0; });
+    // a system notification for what has just appeared, if the person asked for them and is not looking at the page
+    if (bnOn() && document.hidden) list.forEach(function (n) { if (n.push && n.fresh && st.pushed.indexOf(n.k) < 0) { st.pushed.push(n.k); try { new Notification(n.title, { body: n.text, icon: 'icon-192.png', tag: n.k }); } catch (e) {} } });
+    noteKeep(st); noteList = list;
+    var cnt = list.filter(function (n) { return n.fresh; }).length, b = $('bellN'); b.hidden = !cnt; b.textContent = cnt;
+    if (!$('notes').hidden) drawNotes();
+  }
+  function drawNotes() {
+    $('notes').innerHTML = noteList.length ? noteList.map(function (n, i) { return '<button type="button" class="note' + (n.fresh ? ' new' : '') + '" data-n="' + i + '">' + n.html + (n.fresh ? '<span class="dot"></span>' : '') + '</button>'; }).join('')
+      : '<div class="empty" style="padding:18px 8px">' + L('Пока ничего нового', 'Nothing new yet', 'Rien de nouveau pour l’instant') + '</div>';
+  }
+  function openNotes(on) {
+    var p = $('notes'); p.hidden = !on; if (!on || !me) return;
+    drawNotes();                                            // shown with their "new" marks, and counted as looked at from now on
+    var st = noteStore(); noteList.forEach(function (n) { if (st.seen.indexOf(n.k) < 0) st.seen.push(n.k); n.fresh = false; }); noteKeep(st);
+    $('bellN').hidden = true;
+  }
+  function pollNotes() {
+    if (!me) return;
+    loadLinks().then(function () {
+      var ids = friendIds(); if (!ids.length) { noteLive = []; return; }
+      return Api.get('sessions?select=user_id,game,started_at,updated_at&live=eq.true&user_id=in.(' + ids.join(',') + ')').then(function (rows) {
+        var now = Date.now(); noteLive = (rows || []).filter(function (r) { return now - new Date(r.updated_at).getTime() < 5 * 60000; }).map(function (r) { return { u: r.user_id, g: r.game, t: r.started_at }; });
+      });
+    }).then(buildNotes, function () {});
+  }
+
   function fillSettings() {
     fillLook(); fillNews(); delShow(false); say($('expMsg'), '');
     $('setUser').textContent = L('Имя пользователя: @', 'User name: @', 'Nom d’utilisateur : @') + me.username + ' · ' + (Api.user() ? Api.user().email : '') + L(' · имя пользователя не меняется', ' · the user name cannot be changed', ' · le nom d’utilisateur ne peut pas être modifié');
-    $('setName').value = me.display_name || ''; $('setShare').checked = me.share_with_friends !== false; say($('setMsg'), '');
+    $('setName').value = me.display_name || ''; $('setBio').value = me.bio || ''; draft = { avatar: me.avatar || null, color: me.color || null }; fillAva(); say($('setMsg'), '');
+    fillPrivacy(); $('bnOn').checked = bnOn(); say($('bnMsg'), '');
   }
   function saveSettings() {
     var b = $('setSave'); b.disabled = true; say($('setMsg'), L('Сохраняю…', 'Saving…', 'Enregistrement…'));
-    Api.patch('profiles?id=eq.' + me.id, { display_name: $('setName').value.trim() || null, share_with_friends: $('setShare').checked }).then(function (r) {
-      if (r && r[0]) { me = r[0]; $('whoName').textContent = label(me); }
+    Api.patch('profiles?id=eq.' + me.id, { display_name: $('setName').value.trim() || null, bio: $('setBio').value.trim() || null, avatar: draft.avatar || null, color: draft.color || null }).then(function (r) {
+      if (r && r[0]) { me = r[0]; showWho(); }
       say($('setMsg'), L('Сохранено.', 'Saved.', 'Enregistré.'), 'good');
     }, function (e) { say($('setMsg'), L('Не получилось: ', 'That did not work: ', 'Cela n’a pas fonctionné : ') + e.message, 'bad'); }).then(function () { b.disabled = false; });
   }
@@ -1644,14 +1959,14 @@ var App = (function () {
     }).catch(function (e) { err.style.color = ''; err.textContent = e.code === 'name_taken' ? e.message : authText(e); }).then(function () { btn.disabled = false; });
   }
 
-  function showAuth() { inviteNote(); cacheWipe(); offline(false); $('tour').hidden = true; me = null; watching = null; libData = null; libGame = null; prefs = { fav: [], hidden: [] }; prefsFor = null; prefsOK = false; $('main').hidden = true; $('auth').hidden = false; setMode(mode); }
+  function showAuth() { clearInterval(noteTimer); openNotes(false); $('bellN').hidden = true; priv = null; lastSoc = null; grpSel = -1; grpEdit = false; noteLive = []; inviteNote(); cacheWipe(); offline(false); $('tour').hidden = true; me = null; watching = null; libData = null; libGame = null; prefs = { fav: [], hidden: [] }; prefsFor = null; prefsOK = false; $('main').hidden = true; $('auth').hidden = false; setMode(mode); }
   function start() {
     var u = Api.user(); if (!u) { showAuth(); return Promise.resolve(); }
     return Api.alive().then(function (ok) { if (!ok) { showAuth(); return; } return openProfile(u); });
   }
   function openProfile(u) {
     var meKey = 'gametime-c-' + u.id + '-me';              // the profile as last seen: lets the page open with no connection
-    return Api.get('profiles?select=id,username,display_name,share_with_friends&id=eq.' + u.id).then(function (r) {
+    return Api.get('profiles?select=' + PCOLS + '&id=eq.' + u.id).then(function (r) {
       if (!r || !r[0]) throw new Error(L('Профиль не найден', 'Profile not found', 'Profil introuvable'));
       try { localStorage.setItem(meKey, JSON.stringify(r[0])); } catch (e) {}
       return r[0];
@@ -1660,11 +1975,12 @@ var App = (function () {
       if (c && c.id === u.id) return c;
       throw e;
     }).then(function (p) {
-      me = p; $('whoName').textContent = label(me);
+      me = p; showWho();
       $('auth').hidden = true; $('main').hidden = false; watching = null;
       var want = location.hash.slice(1);             // a link may open a section directly: …/#friends, …/#settings
       if (invite && invite.toLowerCase() === me.username.toLowerCase()) inviteDrop();          // one's own link
       go(invite ? 'friends' : want === 'friends' || want === 'settings' ? want : 'stats'); if (view !== 'friends') loadLinks().catch(function () {});
+      clearInterval(noteTimer); noteTimer = setInterval(pollNotes, 180000); pollNotes();
       loadPrefs().then(function () {
         if (!me || !prefsOK) return;
         var fresh = false; try { fresh = localStorage.getItem('gametime-newacc') === '1'; localStorage.removeItem('gametime-newacc'); } catch (e) {}
@@ -1681,7 +1997,7 @@ var App = (function () {
   function init() {
     applyLang(); inviteRead();
     // switching the language: the fixed texts change at once, the open section is drawn again in the new language
-    function relang(l) { setLang(l); inviteNote(); if (me) { go(view); if (!$('tour').hidden) drawTour(); } else setMode(mode); }
+    function relang(l) { setLang(l); inviteNote(); if (pubName) { drawPub(); return; } if (me) { buildNotes(); go(view); if (!$('tour').hidden) drawTour(); } else setMode(mode); }
     Array.prototype.forEach.call(document.querySelectorAll('select.langsel'), function (s) { s.addEventListener('change', function () { relang(s.value); }); });
     Array.prototype.forEach.call(document.querySelectorAll('[data-lang]'), function (b) { b.addEventListener('click', function () { if (b.getAttribute('data-lang') !== LANG) relang(b.getAttribute('data-lang')); }); });
     Api.lost(function () { showAuth(); $('authErr').textContent = L('Сеанс закончился — войдите снова', 'Your session has ended — sign in again', 'Votre session a expiré — reconnectez-vous'); });
@@ -1696,6 +2012,50 @@ var App = (function () {
     $('v-friends').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-act]'); if (b) friendAction(b.getAttribute('data-act'), b.getAttribute('data-id'), b); });
     $('setSave').addEventListener('click', saveSettings);
     $('fbSend').addEventListener('click', sendFeedback);
+    // profile look
+    $('avaEmoji').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-e]'); if (b) { draft.avatar = AVA_E[+b.getAttribute('data-e')]; fillAva(); } });
+    $('avaColor').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-c]'); if (b) { draft.color = AVA_C[+b.getAttribute('data-c')]; fillAva(); } });
+    $('avaLetter').addEventListener('click', function () { draft.avatar = null; fillAva(); });
+    $('avaUp').addEventListener('click', function () { $('avaFile').click(); });
+    $('avaFile').addEventListener('change', function () { pickPicture(this.files && this.files[0]); this.value = ''; });
+    $('setName').addEventListener('input', function () { if (me) fillAva(); });
+    // privacy
+    $('pvLive').addEventListener('change', function () { if (priv) priv.share_live = this.checked; });
+    $('pvPublic').addEventListener('change', function () { if (priv) { priv.public_profile = this.checked; drawPrivacy(); if (this.checked) say($('pvMsg'), L('Страница откроется для всех после нажатия «Сохранить».', 'The page becomes public once you press “Save”.', 'La page deviendra publique après « Enregistrer ».')); } });
+    $('pvAddBtn').addEventListener('click', function () { var g = $('pvAdd').value; if (priv && g && priv.private_games.indexOf(g) < 0) { priv.private_games.push(g); drawPrivacy(); } });
+    $('pvGames').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-x]'); if (b && priv) { priv.private_games.splice(+b.getAttribute('data-x'), 1); drawPrivacy(); } });
+    $('pvSave').addEventListener('click', savePrivacy);
+    $('pvCopy').addEventListener('click', function () { copyFrom($('pvLink'), $('pvMsg')); });
+    $('pvLink').addEventListener('focus', function () { this.select(); });
+    // system notifications
+    $('bnOn').addEventListener('change', function () {
+      var box = this, msg = $('bnMsg');
+      function set(on) { try { localStorage.setItem('gametime-bn', on ? '1' : '0'); } catch (e) {} box.checked = on; }
+      if (!box.checked) { set(false); say(msg, ''); return; }
+      if (!('Notification' in window)) { set(false); say(msg, L('Этот браузер не умеет показывать уведомления.', 'This browser cannot show notifications.', 'Ce navigateur ne peut pas afficher de notifications.'), 'bad'); return; }
+      Promise.resolve(Notification.permission === 'granted' ? 'granted' : Notification.requestPermission()).then(function (p) {
+        if (p === 'granted') { set(true); say(msg, L('Включено.', 'Switched on.', 'Activé.'), 'good'); }
+        else { set(false); say(msg, L('Браузер не разрешил уведомления — разрешите их для этого сайта в настройках браузера.', 'The browser did not allow notifications — allow them for this site in the browser settings.', 'Le navigateur n’a pas autorisé les notifications — autorisez-les pour ce site dans ses réglages.'), 'bad'); }
+      }, function () { set(false); });
+    });
+    // the bell
+    $('bell').addEventListener('click', function (e) { e.stopPropagation(); openNotes($('notes').hidden); });
+    $('notes').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-n]'); if (!b) return; var n = noteList[+b.getAttribute('data-n')]; openNotes(false); if (n) { watching = null; go(n.go || 'friends'); } });
+    document.addEventListener('click', function (e) { if (!$('notes').hidden && !(e.target.closest && e.target.closest('#notes'))) openNotes(false); });
+    // groups
+    $('grpRow').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-g]'); if (!b) return; var v = b.getAttribute('data-g'); if (v === 'edit') grpEdit = !grpEdit; else grpSel = +v; regroup(); });
+    $('grpPanel').addEventListener('change', function (e) {
+      var c = e.target; if (!c.getAttribute || c.getAttribute('data-gm') === null) return;
+      var g = groups()[+c.getAttribute('data-gm')]; if (!g) return; g.ids = g.ids || [];
+      var at = g.ids.indexOf(c.value); if (c.checked && at < 0) g.ids.push(c.value); if (!c.checked && at >= 0) g.ids.splice(at, 1);
+      savePrefs(); regroup();
+    });
+    $('grpPanel').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-gd]'); if (!b) return; groups().splice(+b.getAttribute('data-gd'), 1); grpSel = -1; savePrefs(); regroup(); });
+    $('grpPanel').addEventListener('submit', function (e) {
+      e.preventDefault(); var n = $('grpName').value.trim(); if (!n) return;
+      if (groups().length >= 12) return;
+      groups().push({ n: n.slice(0, 24), ids: [] }); savePrefs(); regroup();
+    });
     $('expAll').addEventListener('click', function () { exportData('json'); });
     $('expCsv').addEventListener('click', function () { exportData('csv'); });
     $('delOpen').addEventListener('click', function () { delShow(true); });
@@ -1726,6 +2086,8 @@ var App = (function () {
     if (location.hash === '#logout') {               // …/#logout signs this browser out and shows the sign-in form
       Api.signOut(); try { history.replaceState(null, '', location.pathname); } catch (e) {}
     }
+    pubRead();
+    if (pubName) { $('pub').hidden = false; drawPub(); return; }      // a public profile page: no sign-in needed
     start();
   }
   return { init: init };
