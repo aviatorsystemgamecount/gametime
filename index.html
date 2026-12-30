@@ -551,7 +551,13 @@ var App = (function () {
     $('inList').innerHTML = inc.map(function (l) { return personRow(l.requester, '<button type="button" class="btn" data-act="accept" data-id="' + l.requester + '">Принять</button><button type="button" class="ghost" data-act="decline" data-id="' + l.requester + '">Отклонить</button>'); }).join('');
     $('outList').innerHTML = out.map(function (l) { return personRow(l.addressee, '<button type="button" class="ghost" data-act="cancel" data-id="' + l.addressee + '">Отменить</button>'); }).join('');
   }
-  function drawCompare(S) {
+  function drawCompare(S, art) {
+    // the Steam picture of a person's game, if their tracker told which Steam game it is
+    function pic(u, g) {
+      var id = parseInt(art && art[u] && art[u][g], 10);
+      return id > 0 ? '<img class="cap" src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/' + id + '/capsule_231x87.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '';
+    }
+    var anyPic = Object.keys(art || {}).length > 0;   // then games without a picture get a blank of the same width, so names line up
     var now = new Date(), today = sod(now), tomorrow = addDays(today, 1), ids = [me.id].concat(friendIds()), by = {};
     ids.forEach(function (i) { by[i] = []; }); S.forEach(function (x) { if (by[x.u]) by[x.u].push(x); });
     var rows = ids.map(function (i) {
@@ -566,9 +572,9 @@ var App = (function () {
     rows.forEach(function (r) {
       var hiddenStats = r.id !== me.id && r.p && r.p.share_with_friends === false;
       var who = r.id === me.id ? esc(label(me)) + ' <span class="muted">· вы</span>' : '<button type="button" class="link" data-act="open" data-id="' + r.id + '">' + esc(label(r.p)) + '</button>' + (r.p && r.p.display_name ? ' <span class="muted m-hide">@' + esc(r.p.username) + '</span>' : '');
-      h += '<tr' + (r.id === me.id ? ' class="me"' : '') + '><td style="white-space:normal">' + who + (r.live ? ' <span class="muted" style="white-space:nowrap">· в игре: ' + esc(r.live.g) + '</span>' : '') + '</td>';
+      h += '<tr' + (r.id === me.id ? ' class="me"' : '') + '><td style="white-space:normal">' + who + (r.live ? ' <span class="muted" style="white-space:nowrap">· в игре: ' + pic(r.id, r.live.g).replace('class="cap"', 'class="cap" style="margin:-4px 6px -4px 2px"') + esc(r.live.g) + '</span>' : '') + '</td>';
       if (hiddenStats) h += '<td colspan="4" class="muted">статистика скрыта</td>';
-      else h += '<td><span class="share" style="--p:' + (max ? r.t7 / max : 0).toFixed(3) + ';background:var(--hue)"></span>' + fmt(r.t7) + '</td><td class="r m-hide">' + fmt(r.t30) + '</td><td class="r m-hide">' + fmt(r.all) + '</td><td class="m-hide" style="padding-left:16px">' + (r.top ? esc(r.top) : '<span class="muted">—</span>') + '</td>';
+      else h += '<td><span class="share" style="--p:' + (max ? r.t7 / max : 0).toFixed(3) + ';background:var(--hue)"></span>' + fmt(r.t7) + '</td><td class="r m-hide">' + fmt(r.t30) + '</td><td class="r m-hide">' + fmt(r.all) + '</td><td class="m-hide gcell" style="padding-left:16px">' + (r.top ? (pic(r.id, r.top) || (anyPic ? '<i class="cap"></i>' : '')) + esc(r.top) : '<span class="muted">—</span>') + '</td>';
       h += '<td class="r">' + (r.id === me.id ? '' : '<button type="button" class="ghost" data-act="remove" data-id="' + r.id + '">Удалить</button>') + '</td></tr>';
     });
     $('cmp').innerHTML = h + '</table>';
@@ -579,7 +585,10 @@ var App = (function () {
     loadLinks().then(function () {
       if (seq !== loadSeq) return;
       drawRequests();
-      return Api.sessions([me.id].concat(friendIds())).then(function (rows) { if (seq === loadSeq) drawCompare(toSessions(rows)); });
+      var ids = [me.id].concat(friendIds());
+      // pictures are an extra: without them the table still shows
+      var pics = Api.get('game_art?select=user_id,game,steam_app&user_id=in.(' + ids.join(',') + ')').then(function (r) { var m = {}; (r || []).forEach(function (a) { (m[a.user_id] = m[a.user_id] || {})[a.game] = a.steam_app; }); return m; }, function () { return {}; });
+      return Promise.all([Api.sessions(ids), pics]).then(function (both) { if (seq === loadSeq) drawCompare(toSessions(both[0]), both[1]); });
     }).catch(function (e) { if (seq === loadSeq) $('cmp').innerHTML = '<div class="empty">Не удалось загрузить: ' + esc(e.message) + '</div>'; });
   }
   function pair(other) { return 'friendships?or=(and(requester.eq.' + me.id + ',addressee.eq.' + other + '),and(requester.eq.' + other + ',addressee.eq.' + me.id + '))'; }
