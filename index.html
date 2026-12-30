@@ -179,6 +179,8 @@
   .game { cursor: pointer; } .game:hover { border-color: var(--axis); } .game.dim { opacity: .5; }
   .star { position: absolute; right: 6px; top: 6px; width: 28px; height: 28px; border-radius: 8px; border: 0; background: rgba(0,0,0,.55); color: #fff; font-size: 15px; line-height: 1; letter-spacing: 0; cursor: pointer; padding: 0; }
   .star.on { color: var(--gold); } .star:hover { background: rgba(0,0,0,.8); }
+  .star.hide { right: 40px; font-size: 13px; } td .star.hide { font-size: 13px; }
+  @media (hover: hover) { .game .star.hide { opacity: 0; transition: opacity .12s; } .game:hover .star.hide, .game .star.hide:focus-visible { opacity: 1; } }
   td .star { position: static; background: transparent; width: auto; height: auto; color: var(--ink2); font-size: 16px; margin-right: 6px; vertical-align: middle; } td .star.on { color: var(--gold); } td .star:hover { background: transparent; color: var(--ink); }
   tr.pick { cursor: pointer; } tr.pick:hover td { background: var(--hover); }
   .ghead { display: flex; gap: 16px; align-items: center; } .ghead h2 { font-size: 20px; margin: 0 0 2px; }
@@ -1278,6 +1280,8 @@ var App = (function () {
   function isFav(g) { return prefs.fav.indexOf(g.name) >= 0; }
   function isHid(g) { return prefs.hidden.indexOf(g.name) >= 0; }
   function starBtn(g, i) { return '<button type="button" class="star' + (isFav(g) ? ' on' : '') + '" data-fav="' + i + '" title="' + (isFav(g) ? L('Убрать из избранного', 'Remove from favourites', 'Retirer des favoris') : L('В избранное', 'Add to favourites', 'Ajouter aux favoris')) + '">' + (isFav(g) ? '&#9733;' : '&#9734;') + '</button>'; }
+  // the cross takes a game off the shelf (it goes to "Hidden"); on a hidden game the same button puts it back
+  function hideBtn(g, i) { var h = isHid(g), tip = h ? L('Вернуть в библиотеку', 'Show in the library again', 'Réafficher dans la bibliothèque') : L('Убрать из библиотеки', 'Remove from the library', 'Retirer de la bibliothèque'); return '<button type="button" class="star hide" data-hide="' + i + '" title="' + tip + '" aria-label="' + tip + '">' + (h ? '&#8617;' : '&#10005;') + '</button>'; }
   function drawLibrary() {
     var G = libData || [], box = $('lib');
     $('libList').hidden = !!libGame; $('libGame').hidden = !libGame;
@@ -1311,7 +1315,7 @@ var App = (function () {
       ? L('Время за период считается по сессиям, записанным программой учёта.', 'Time in a period is counted from the sessions recorded by the tracking program.', 'Le temps sur une période est compté d’après les sessions enregistrées par le programme de suivi.')
       : anySteam ? L('Общее время игр из Steam — то же, что показывает сам Steam (обновляется после выхода из игры). У игр не из Steam — время, записанное программой учёта.', 'Total time of Steam games is what Steam itself shows (it updates after you leave the game). For games that are not from Steam it is the time recorded by the tracking program.', 'Le temps total des jeux Steam est celui qu’affiche Steam lui-même (mis à jour après la sortie du jeu). Pour les jeux hors Steam, c’est le temps enregistré par le programme de suivi.')
       : L('Показано время, записанное программой учёта. Часы из Steam появятся, когда программа обновится до версии 3.4 и вы поиграете в игру из Steam.', 'This is the time recorded by the tracking program. Steam’s own hours will appear once the program has updated to version 3.4 and you have played a Steam game.', 'Voici le temps enregistré par le programme de suivi. Les heures de Steam apparaîtront quand le programme sera passé en version 3.4 et que vous aurez joué à un jeu Steam.'))
-      + ' ' + L('Нажмите на игру, чтобы открыть её страницу; звёздочка ставит игру первой.', 'Click a game to open its page; the star puts a game first.', 'Cliquez sur un jeu pour ouvrir sa page ; l’étoile place un jeu en tête.');
+      + ' ' + L('Нажмите на игру, чтобы открыть её страницу; звёздочка ставит игру первой, крестик убирает игру из библиотеки (вернуть — кнопка «Скрытые»).', 'Click a game to open its page; the star puts a game first, the cross removes a game from the library (“Hidden” brings it back).', 'Cliquez sur un jeu pour ouvrir sa page ; l’étoile place un jeu en tête, la croix retire un jeu de la bibliothèque (« Masqués » le fait revenir).');
     var order = libSort === 'time' ? function (a, b) { return b.v - a.v || (b.last || 0) - (a.last || 0); } : libSort === 'name' ? function (a, b) { return a.name.localeCompare(b.name); } : function (a, b) { return (b.last || 0) - (a.last || 0) || b.v - a.v; };
     function last(g) { return g.last ? when(g.last) : '<span class="muted" title="' + L('Программа учёта ещё не видела запуска этой игры', 'The tracking program has not seen this game started yet', 'Le programme de suivi n’a pas encore vu ce jeu lancé') + '">—</span>'; }
     libShown = shown.slice().sort(function (a, b) { return (isFav(b) ? 1 : 0) - (isFav(a) ? 1 : 0) || order(a, b); });
@@ -1323,21 +1327,22 @@ var App = (function () {
       box.className = 'card';
       box.innerHTML = '<table><tr><th>' + L('Игра', 'Game', 'Jeu') + '</th><th>' + label + '</th><th>' + L('Последний запуск', 'Last launched', 'Dernier lancement') + '</th><th class="r m-hide">' + L('Запусков', 'Sessions', 'Sessions') + '</th></tr>' +
         libShown.map(function (g, i) {
-          return '<tr class="pick' + (isHid(g) ? ' dim' : '') + '" data-game="' + i + '"><td class="gcell" style="white-space:normal">' + starBtn(g, i) + (g.app ? '<img class="cap" src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/' + g.app + '/capsule_231x87.jpg" alt="" loading="lazy" onerror="this.remove()">' : '<i class="cap"></i>') + esc(g.name) +
+          return '<tr class="pick' + (isHid(g) ? ' dim' : '') + '" data-game="' + i + '"><td class="gcell" style="white-space:normal">' + starBtn(g, i) + hideBtn(g, i) +(g.app ? '<img class="cap" src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/' + g.app + '/capsule_231x87.jpg" alt="" loading="lazy" onerror="this.remove()">' : '<i class="cap"></i>') + esc(g.name) +
             (g.live ? ' <span class="muted" style="white-space:nowrap">· ' + liveTag + '</span>' : '') + '</td><td>' + value(g) + '</td><td>' + last(g) + '</td><td class="r m-hide">' + g.n + '</td></tr>';
         }).join('') + '</table>';
       return;
     }
     box.className = 'lib';
     box.innerHTML = libShown.map(function (g, i) {
-      return '<div class="game' + (isHid(g) ? ' dim' : '') + '" data-game="' + i + '"><div class="art">' + esc(letters(g.name)) + gamePic(g) + (g.live ? '<span class="live">' + liveTag + '</span>' : '') + starBtn(g, i) + '</div><div class="gi"><b title="' + esc(g.name) + '">' + esc(g.name) + '</b>' +
+      return '<div class="game' + (isHid(g) ? ' dim' : '') + '" data-game="' + i + '"><div class="art">' + esc(letters(g.name)) + gamePic(g) + (g.live ? '<span class="live">' + liveTag + '</span>' : '') + starBtn(g, i) + hideBtn(g, i) + '</div><div class="gi"><b title="' + esc(g.name) + '">' + esc(g.name) + '</b>' +
         '<div class="row"><span>' + label + '</span><span>' + value(g) + '</span></div>' +
         '<div class="row"><span>' + L('Последний запуск', 'Last launched', 'Dernier lancement') + '</span><span>' + last(g) + '</span></div>' +
         '<div class="row"><span>' + L('Запусков', 'Sessions', 'Sessions') + '</span><span>' + g.n + '</span></div></div></div>';
     }).join('');
   }
   function libClick(e) {
-    var t = e.target, st = t.closest && t.closest('[data-fav]'), gm = t.closest && t.closest('[data-game]');
+    var t = e.target, st = t.closest && t.closest('[data-fav]'), hd = t.closest && t.closest('[data-hide]'), gm = t.closest && t.closest('[data-game]');
+    if (hd) { var x = libShown[+hd.getAttribute('data-hide')]; if (x) { flip(prefs.hidden, x.name); drawLibrary(); } return; }
     if (st) { var g = libShown[+st.getAttribute('data-fav')]; if (g) { flip(prefs.fav, g.name); drawLibrary(); } return; }
     if (gm) { var o = libShown[+gm.getAttribute('data-game')]; if (o && o.S.length) { libGame = o.name; drawLibrary(); window.scrollTo(0, 0); } }
   }
@@ -1624,6 +1629,8 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 10, d: '30.12.2026', t: ['Убрать игру из библиотеки', 'Remove a game from the library', 'Retirer un jeu de la bibliothèque'], items: [
+      ['В «Библиотеке» у каждой игры появился крестик: он убирает игру с полки. Убранные игры лежат под кнопкой «Скрытые» — оттуда их можно вернуть. В статистике игра остаётся.', 'Every game in the “Library” now has a cross that takes it off the shelf. Removed games sit under the “Hidden” button, where they can be brought back. The game stays in the statistics.', 'Chaque jeu de la « Bibliothèque » a maintenant une croix qui le retire de l’étagère. Les jeux retirés se trouvent sous le bouton « Masqués », d’où on peut les faire revenir. Le jeu reste dans les statistiques.']] },
     { id: 9, d: '30.12.2026', t: ['Вся библиотека Steam', 'The whole Steam library', 'Toute la bibliothèque Steam'], items: [
       ['В «Библиотеке» видны все установленные игры Steam с часами из Steam — даже те, в которые вы ещё не играли с программой учёта (нужна программа 3.6).', 'The “Library” shows every installed Steam game with Steam’s own hours — even those not yet played with the tracking program (needs program 3.6).', 'La « Bibliothèque » montre tous les jeux Steam installés avec les heures de Steam — même ceux pas encore joués avec le programme de suivi (programme 3.6 requis).']] },
     { id: 8, d: '30.12.2026', t: ['Программа учёта 3.5', 'Tracking program 3.5', 'Programme de suivi 3.5'], items: [
