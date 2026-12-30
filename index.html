@@ -99,6 +99,11 @@
   .game .gi { padding: 10px 12px 12px; } .game .gi b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-bottom: 4px; }
   .game .row { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--ink2); margin-top: 2px; } .game .row span:last-child { color: var(--ink); text-align: right; white-space: nowrap; }
   #reload b { font-weight: 400; }
+  .recs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; } .rec { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; min-width: 0; }
+  .rec .k { color: var(--ink2); font-size: 12.5px; } .rec .v { font-size: 20px; font-weight: 650; margin-top: 2px; } .rec .d { color: var(--ink2); font-size: 12.5px; margin-top: 2px; }
+  .up { color: var(--gold); } .down { color: var(--ink2); }
+  #customRow .field { font-size: 14px; padding: 5px 8px; color-scheme: dark; }
+  @media (max-width: 560px) { .recs { grid-template-columns: 1fr 1fr; gap: 8px; } .rec .v { font-size: 17px; } #customRow { flex-wrap: wrap; } }
   .game { cursor: pointer; } .game:hover { border-color: var(--axis); } .game.dim { opacity: .5; }
   .star { position: absolute; right: 6px; top: 6px; width: 28px; height: 28px; border-radius: 8px; border: 0; background: rgba(0,0,0,.55); color: #fff; font-size: 15px; line-height: 1; letter-spacing: 0; cursor: pointer; padding: 0; }
   .star.on { color: var(--gold); } .star:hover { background: rgba(0,0,0,.8); }
@@ -202,6 +207,7 @@
     <div id="report">
       <div class="tiles" id="tiles"></div>
       <div class="filters" id="filters"></div>
+      <div class="filters" id="customRow" hidden></div>
       <div class="card" id="screenCard" hidden>
         <h2 data-en="Screen time" data-fr="Temps d’écran">Экранное время</h2><div class="h2s" id="screenSub"></div>
         <div class="legend" id="screenLegend"></div>
@@ -236,6 +242,8 @@
           <div class="h2s" style="margin:4px 0 0" data-en="No such item in the menu? Then the program is older than version 2.4 — download the current one in “Settings”." data-fr="Pas d’élément de ce nom dans le menu ? Le programme est alors antérieur à la version 2.4 — téléchargez la version actuelle dans « Paramètres ».">Нет такого пункта в меню? Значит, программа старше версии 2.4 — скачайте актуальную в разделе «Настройки».</div>
         </details>
 </div>
+      <div class="card gap" id="cmpPCard" hidden><h2 data-en="Compared with the period before" data-fr="Par rapport à la période précédente">Сравнение с прошлым периодом</h2><div class="h2s" id="cmpPSub"></div><div id="cmpP"></div></div>
+      <div class="card gap" id="recCard"><h2 data-en="Records and streaks" data-fr="Records et séries">Рекорды и серии</h2><div class="h2s" data-en="Over all the recorded time" data-fr="Sur toute la durée enregistrée">За всё записанное время</div><div class="recs" id="recs"></div></div>
       <details class="fold">
         <summary><b data-en="Sessions" data-fr="Sessions">Сессии</b> <span class="muted" data-en="· click to expand" data-fr="· cliquez pour développer">· нажмите, чтобы развернуть</span></summary>
         <div class="card gap"><div class="h2s" id="sessSub"></div><div id="sessions"></div></div>
@@ -468,6 +476,7 @@ function total(S, from, to) { var s = 0; S.forEach(function (x) { var a = Math.m
 // ---------- the statistics report (same picture as the personal page it grew from) ----------
 var Report = (function () {
   var range = 7, S = [], bound = false, tip;
+  var custom = null, customOpen = false;                             // custom = { a, b }: first and last day of a hand-picked period
   var SC = [], OWN = false;                                          // screen time rows {day, d, p, sec, game}; shown on one's own page only
   var PAL = ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#0aac23', '#9887ef', '#eb6263'], OTHER = '#6f6f6f', COL = {}, order = [];
   function ranges() { return [[7, L('7 дней', '7 days', '7 jours')], [14, L('14 дней', '14 days', '14 jours')], [30, L('30 дней', '30 days', '30 jours')], [0, L('Всё время', 'All time', 'Depuis le début')]]; }
@@ -591,25 +600,26 @@ var Report = (function () {
   function render() {
     var now = new Date(), today = sod(now), tomorrow = addDays(today, 1), first = S.length ? S[0].s : now, fl = $('filters');
     if (SC.length && SC[0].d < first) first = SC[0].d;
-    Array.prototype.forEach.call(fl.querySelectorAll('button'), function (b) { b.className = (+b.getAttribute('data-r') === range) ? 'on' : ''; });
-    var from = range ? addDays(today, -(range - 1)) : sod(first);
+    Array.prototype.forEach.call(fl.querySelectorAll('button'), function (b) { var r = b.getAttribute('data-r'); b.className = (custom || customOpen ? r === 'c' : r !== 'c' && +r === range) ? 'on' : ''; });
+    var from = range ? addDays(today, -(range - 1)) : sod(first), end = tomorrow, lastDay = today;
     if (!range && (tomorrow - from) / 864e5 > 120) from = addDays(today, -119);          // the daily chart shows at most 120 days
-    var days = []; for (var d = from; d < tomorrow; d = addDays(d, 1)) days.push(d);
+    if (custom) { from = custom.a; lastDay = custom.b; end = addDays(custom.b, 1); }
+    var days = []; for (var d = from; d < end; d = addDays(d, 1)) days.push(d);
     var byDay = {}, hours = [], wd = [0, 0, 0, 0, 0, 0, 0], wdN = [0, 0, 0, 0, 0, 0, 0], i;
     for (i = 0; i < 24; i++) hours.push(0);
     days.forEach(function (d) { byDay[dkey(d)] = {}; wdN[(d.getDay() + 6) % 7]++; });
     var st = {};                                                                           // per game
     S.forEach(function (x) {
-      if (x.e <= from) return;
+      if (x.e <= from || x.s >= end) return;
       var g = st[x.g] || (st[x.g] = { t: 0, n: 0, longest: 0, last: x.e, act: 0, actBase: 0 });
       var dur = (x.e - x.s) / 1000; g.n++; if (dur > g.longest) g.longest = dur; if (x.e > g.last) g.last = x.e;
       if (x.a >= 0) { g.act += Math.min(x.a, dur); g.actBase += dur; }
       slices(x, from, function (d, sec) { var k = byDay[dkey(d)]; if (!k) return; k[x.g] = (k[x.g] || 0) + sec; hours[d.getHours()] += sec; wd[(d.getDay() + 6) % 7] += sec; g.t += sec; });
     });
     var present = order.filter(function (n) { return st[n] && st[n].t > 0; }), sum = present.reduce(function (a, n) { return a + st[n].t; }, 0);
-    var periodName = (range ? L('За ' + range + ' дней', 'Last ' + range + ' days', range + ' derniers jours') : L('За всё время', 'All time', 'Depuis le début')) + ' · ' + dm(from) + '.' + from.getFullYear() + ' — ' + dm(today) + '.' + today.getFullYear();
+    var periodName = (custom ? L('Свои даты', 'Custom dates', 'Dates choisies') : range ? L('За ' + range + ' дней', 'Last ' + range + ' days', range + ' derniers jours') : L('За всё время', 'All time', 'Depuis le début')) + ' · ' + dm(from) + '.' + from.getFullYear() + ' — ' + dm(lastDay) + '.' + lastDay.getFullYear();
     $('gamesSub').textContent = periodName + L(' · всего ', ' · total ', ' · total ') + fmt(sum);
-    $('dailySub').textContent = L('Часы за день · ', 'Hours per day · ', 'Heures par jour · ') + dm(from) + ' — ' + dm(today) + L(' · всего ', ' · total ', ' · total ') + fmt(sum) + L(', в среднем ' + fmt(sum / days.length) + ' в день', ', ' + fmt(sum / days.length) + ' a day on average', ', ' + fmt(sum / days.length) + ' par jour en moyenne');
+    $('dailySub').textContent = L('Часы за день · ', 'Hours per day · ', 'Heures par jour · ') + dm(from) + ' — ' + dm(lastDay) + L(' · всего ', ' · total ', ' · total ') + fmt(sum) + L(', в среднем ' + fmt(sum / days.length) + ' в день', ', ' + fmt(sum / days.length) + ' a day on average', ', ' + fmt(sum / days.length) + ' par jour en moyenne');
     $('legend').innerHTML = present.length > 1 ? present.map(function (n) { return '<span><i style="background:' + COL[n] + '"></i>' + esc(n) + '</span>'; }).join('') : '';
     var dw = $('daily').clientWidth || 600, every = Math.ceil(days.length / Math.max(3, Math.min(12, Math.floor((dw - 46) / 44))));
     chart($('daily'), days.map(function (d, i) {
@@ -639,9 +649,10 @@ var Report = (function () {
       gh += '</table>';
     }
     $('games').innerHTML = gh;
+    drawPrev(from, end, days.length, periodName);
     drawScreen(from, days, today, periodName);
 
-    var list = S.filter(function (x) { return x.e > from; }).reverse(), shown = list.slice(0, 60), sh = '';
+    var list = S.filter(function (x) { return x.e > from && x.s < end; }).reverse(), shown = list.slice(0, 60), sh = '';
     $('sessSub').textContent = periodName + (list.length ? L(' · показано ' + shown.length + ' из ' + list.length + ', новые сверху', ' · showing ' + shown.length + ' of ' + list.length + ', newest first', ' · ' + shown.length + ' affichées sur ' + list.length + ', les plus récentes en premier') : '');
     if (!shown.length) sh = '<div class="empty">' + L('За этот период игр не было', 'No games in this period', 'Aucun jeu sur cette période') + '</div>';
     else {
@@ -708,6 +719,81 @@ var Report = (function () {
     $('screenProgs').innerHTML = h; $('screenNote').textContent = note;
   }
 
+  // ----- a hand-picked period: two dates under the period buttons
+  function drawCustom() {
+    var row = $('customRow'); row.hidden = !(customOpen || custom); if (row.hidden) { row.innerHTML = ''; return; }
+    var today = sod(new Date()), a = custom ? custom.a : addDays(today, -(Math.max(range, 7) - 1)), b = custom ? custom.b : today;
+    row.innerHTML = '<span style="display:inline">' + L('С', 'From', 'Du') + '</span><input type="date" class="field" id="cFrom" value="' + dkey(a) + '" max="' + dkey(today) + '"><span style="display:inline">' + L('по', 'to', 'au') + '</span><input type="date" class="field" id="cTo" value="' + dkey(b) + '" max="' + dkey(today) + '">' +
+      '<button type="button" id="cApply" class="on">' + L('Показать', 'Show', 'Afficher') + '</button><span class="muted" id="cMsg" style="display:inline"></span>';
+    $('cApply').addEventListener('click', function () {
+      function read(v) { var q = String(v).split('-'); return q.length === 3 ? new Date(+q[0], +q[1] - 1, +q[2]) : null; }
+      var x = read($('cFrom').value), y = read($('cTo').value), msg = '';
+      if (!x || !y || isNaN(x) || isNaN(y)) msg = L('Укажите обе даты', 'Enter both dates', 'Indiquez les deux dates');
+      else { if (x > y) { var t = x; x = y; y = t; } if (y > today) y = today; if (x > today) x = today; if ((y - x) / 864e5 > 119) msg = L('Не больше 120 дней за раз', '120 days at most', '120 jours au maximum'); }
+      if (msg) { $('cMsg').textContent = msg; return; }
+      custom = { a: x, b: y }; customOpen = true; drawCustom(); render();
+    });
+  }
+
+  // ----- the chosen period against the same number of days just before it
+  function drawPrev(from, end, n, periodName) {
+    var card = $('cmpPCard'), all = !range && !custom; card.hidden = all; if (all) return;
+    var pFrom = addDays(from, -n), cur = {}, prev = {}, tc = 0, tp = 0;
+    S.forEach(function (x) {
+      var a = Math.max(x.s, from), b = Math.min(x.e, end); if (b > a) { cur[x.g] = (cur[x.g] || 0) + (b - a) / 1000; tc += (b - a) / 1000; }
+      a = Math.max(x.s, pFrom); b = Math.min(x.e, from); if (b > a) { prev[x.g] = (prev[x.g] || 0) + (b - a) / 1000; tp += (b - a) / 1000; }
+    });
+    var pLast = addDays(from, -1);
+    $('cmpPSub').textContent = periodName + L(' · против ', ' · against ', ' · contre ') + dm(pFrom) + '.' + pFrom.getFullYear() + ' — ' + dm(pLast) + '.' + pLast.getFullYear();
+    function delta(c, p) {
+      var d = c - p; if (Math.abs(d) < 30) return '<span class="muted">' + L('без изменений', 'no change', 'inchangé') + '</span>';
+      var pct = p >= 60 ? ' (' + (d > 0 ? '+' : '−') + Math.round(Math.abs(d) / p * 100) + '%)' : c >= 60 && p < 60 ? L(' (не было)', ' (none before)', ' (rien avant)') : '';
+      return '<span class="' + (d > 0 ? 'up' : 'down') + '">' + (d > 0 ? '▲ +' : '▼ −') + fmt(Math.abs(d)) + pct + '</span>';
+    }
+    var names = order.filter(function (g) { return cur[g] || prev[g]; }).sort(function (a, b) { return (cur[b] || 0) - (cur[a] || 0) || (prev[b] || 0) - (prev[a] || 0); });
+    if (!names.length) { $('cmpP').innerHTML = '<div class="empty">' + L('Ни в этом периоде, ни в прошлом игр не было', 'No games in this period or the one before', 'Aucun jeu sur cette période ni sur la précédente') + '</div>'; return; }
+    var h = '<table><tr><th>' + L('Игра', 'Game', 'Jeu') + '</th><th>' + L('Этот период', 'This period', 'Cette période') + '</th><th>' + L('Прошлый', 'The one before', 'La précédente') + '</th><th>' + L('Разница', 'Difference', 'Écart') + '</th></tr>' +
+      '<tr class="me"><td><b>' + L('Всего', 'Total', 'Total') + '</b></td><td><b>' + fmt(tc) + '</b></td><td>' + fmt(tp) + '</td><td>' + delta(tc, tp) + '</td></tr>';
+    names.forEach(function (g) { h += '<tr><td class="gcell">' + cap(g) + sw(g) + esc(g) + '</td><td>' + (cur[g] ? fmt(cur[g]) : '<span class="muted">—</span>') + '</td><td>' + (prev[g] ? fmt(prev[g]) : '<span class="muted">—</span>') + '</td><td>' + delta(cur[g] || 0, prev[g] || 0) + '</td></tr>'; });
+    $('cmpP').innerHTML = h + '</table>';
+  }
+
+  // ----- records and streaks over everything recorded
+  function nDays(n) { var m = n % 100, k = n % 10; return n + L(m > 10 && m < 20 || k === 0 || k > 4 ? ' дней' : k === 1 ? ' день' : ' дня', n === 1 ? ' day' : ' days', n < 2 ? ' jour' : ' jours'); }
+  function drawRecords() {
+    var box = $('recs'); $('recCard').hidden = !S.length; if (!S.length) return;
+    var day = {}, week = {}, longest = null, late = null, lateV = -1;
+    S.forEach(function (x) {
+      if (!longest || x.e - x.s > longest.e - longest.s) longest = x;
+      slices(x, new Date(0), function (d, sec) {
+        var k = dkey(d); day[k] = (day[k] || 0) + sec;
+        var mon = addDays(sod(d), -((d.getDay() + 6) % 7)), wk = dkey(mon); week[wk] = (week[wk] || 0) + sec;
+      });
+      // how far into the night a session ran: minutes after 6:00 of the evening's day (a session ending at 04:30 beats one ending at 23:50)
+      var v = ((x.e.getHours() * 60 + x.e.getMinutes()) - 360 + 1440) % 1440; if (!x.live && v > lateV) { lateV = v; late = x; }
+    });
+    var keys = Object.keys(day).filter(function (k) { return day[k] >= 60; }).sort(), best = 0, bestEnd = '', run = 0, prevD = null, topDay = '', topWeek = '';
+    function dateOf(k) { var q = k.split('-'); return new Date(+q[0], +q[1] - 1, +q[2]); }
+    keys.forEach(function (k) {
+      var d = dateOf(k); run = prevD && Math.round((d - prevD) / 864e5) === 1 ? run + 1 : 1; prevD = d;
+      if (run > best) { best = run; bestEnd = k; }
+      if (!topDay || day[k] > day[topDay]) topDay = k;
+    });
+    Object.keys(week).forEach(function (k) { if (!topWeek || week[k] > week[topWeek]) topWeek = k; });
+    var today = sod(new Date()), cur = 0, c = day[dkey(today)] >= 60 ? today : addDays(today, -1);       // today may still be ahead: a streak that reached yesterday is alive
+    while (day[dkey(c)] >= 60) { cur++; c = addDays(c, -1); }
+    function full(d) { return dm(d) + '.' + d.getFullYear(); }
+    function rec(k, v, d) { return '<div class="rec"><div class="k">' + k + '</div><div class="v">' + v + '</div><div class="d">' + d + '</div></div>'; }
+    var bEnd = bestEnd ? dateOf(bestEnd) : today, bStart = addDays(bEnd, -(best - 1)), tw = topWeek ? dateOf(topWeek) : today;
+    box.innerHTML =
+      rec(L('Самая длинная сессия', 'Longest session', 'Session la plus longue'), fmt((longest.e - longest.s) / 1000), esc(longest.g) + ' · ' + full(longest.s)) +
+      rec(L('Рекордный день', 'Record day', 'Journée record'), topDay ? fmt(day[topDay]) : '—', topDay ? full(dateOf(topDay)) + ', ' + WDL[(dateOf(topDay).getDay() + 6) % 7] : '') +
+      rec(L('Рекордная неделя', 'Record week', 'Semaine record'), topWeek ? fmt(week[topWeek]) : '—', topWeek ? full(tw) + ' — ' + full(addDays(tw, 6)) : '') +
+      rec(L('Дней подряд сейчас', 'Current streak', 'Série en cours'), nDays(cur), cur ? L('игра каждый день с ', 'a game every day since ', 'un jeu chaque jour depuis le ') + full(addDays(c, 1)) : L('серия прервалась', 'the streak has ended', 'la série s’est arrêtée')) +
+      rec(L('Лучшая серия', 'Best streak', 'Meilleure série'), nDays(best), best ? full(bStart) + ' — ' + full(bEnd) : '') +
+      rec(L('Самая поздняя сессия', 'Latest night', 'Session la plus tardive'), late ? L('до ', 'until ', 'jusqu’à ') + hm(late.e) : '—', late ? esc(late.g) + ' · ' + full(late.s) : '');
+  }
+
   return {
     chart: function (el, cols) { tip = $('tip'); chart(el, cols); },          // the same columns chart, for other parts of the page
     colorOf: function (g) { return COL[g] || ''; },
@@ -759,8 +845,11 @@ var Report = (function () {
       var fl = $('filters'); fl.innerHTML = '<span>' + L('Период', 'Period', 'Période') + '</span>';
       ranges().forEach(function (r) {
         var b = document.createElement('button'); b.type = 'button'; b.textContent = r[1]; b.setAttribute('data-r', r[0]);
-        b.addEventListener('click', function () { range = r[0]; render(); }); fl.appendChild(b);
+        b.addEventListener('click', function () { range = r[0]; custom = null; customOpen = false; drawCustom(); render(); }); fl.appendChild(b);
       });
+      var cb = document.createElement('button'); cb.type = 'button'; cb.textContent = L('Свои даты', 'Custom dates', 'Dates choisies'); cb.setAttribute('data-r', 'c');
+      cb.addEventListener('click', function () { customOpen = !customOpen || !!custom; drawCustom(); render(); }); fl.appendChild(cb);
+      drawCustom(); drawRecords();
       if (!bound) {
         bound = true;
         // phone: a tap on a column shows its tooltip; a tap elsewhere or scrolling hides it
