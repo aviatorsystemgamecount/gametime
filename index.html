@@ -129,6 +129,7 @@
   .game .gi { padding: 10px 12px 12px; } .game .gi b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-bottom: 4px; }
   .game .row { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--ink2); margin-top: 2px; } .game .row span:last-child { color: var(--ink); text-align: right; white-space: nowrap; }
   #reload b { font-weight: 400; }
+  .flame { width: 20px; height: 20px; vertical-align: -3px; margin-left: 2px; } .flame.f7 { color: #f0503c; } .flame.f14 { color: #3b9cff; } .flame.f30 { color: #a66bff; }
   #inviteMsg:empty { display: none; }
   .ghost.danger { color: var(--bad); } .btn.danger { background: var(--bad); color: var(--ongood); }
   .foot { margin-top: 22px; display: flex; gap: 10px; justify-content: center; color: var(--ink2); font-size: 13px; } .foot .link { color: var(--ink2); }
@@ -291,7 +292,7 @@
         </details>
 </div>
       <div class="card gap" id="cmpPCard" hidden><h2 data-en="Compared with the period before" data-fr="Par rapport à la période précédente">Сравнение с прошлым периодом</h2><div class="h2s" id="cmpPSub"></div><div id="cmpP"></div></div>
-      <div class="card gap" id="recCard"><h2 data-en="Records and streaks" data-fr="Records et séries">Рекорды и серии</h2><div class="h2s" data-en="Over all the recorded time · a streak is days in a row in one and the same game" data-fr="Sur toute la durée enregistrée · une série, ce sont des jours d’affilée dans un seul et même jeu">За всё записанное время · серия — это дни подряд в одной и той же игре</div><div class="recs" id="recs"></div></div>
+      <div class="card gap" id="recCard"><h2 data-en="Records and streaks" data-fr="Records et séries">Рекорды и серии</h2><div class="h2s" data-en="Over all the recorded time · a streak is days in a row in one and the same game" data-fr="Sur toute la durée enregistrée · une série, ce sont des jours d’affilée dans un seul et même jeu">За всё записанное время · серия — это дни подряд в одной и той же игре</div><div class="recs" id="recs"></div><div class="h2s" style="margin:10px 0 0" data-en="The flame marks a long streak: red from 7 days, blue from 14, violet from 30." data-fr="La flamme signale une longue série : rouge à partir de 7 jours, bleue à partir de 14, violette à partir de 30.">Огонёк отмечает длинную серию: красный — от 7 дней, синий — от 14, фиолетовый — от 30.</div></div>
       <details class="fold">
         <summary><b data-en="Sessions" data-fr="Sessions">Сессии</b> <span class="muted" data-en="· click to expand" data-fr="· cliquez pour développer">· нажмите, чтобы развернуть</span></summary>
         <div class="card gap"><div class="h2s" id="sessSub"></div><div id="sessions"></div></div>
@@ -907,13 +908,19 @@ var Report = (function () {
     function full(d) { return dm(d) + '.' + d.getFullYear(); }
     function rec(k, v, d) { return '<div class="rec"><div class="k">' + k + '</div><div class="v">' + v + '</div><div class="d">' + d + '</div></div>'; }
     function game(g) { return '<span style="color:var(--ink)">' + sw(g) + esc(g) + '</span>'; }
+    // a flame next to a streak of a week or more: red from 7 days, blue from 14, violet from 30
+    function flame(n) {
+      if (n < 7) return '';
+      var lvl = n >= 30 ? 'f30' : n >= 14 ? 'f14' : 'f7', tip = n >= 30 ? L('Серия от 30 дней', 'A streak of 30 days or more', 'Série de 30 jours ou plus') : n >= 14 ? L('Серия от 14 дней', 'A streak of 14 days or more', 'Série de 14 jours ou plus') : L('Серия от 7 дней', 'A streak of 7 days or more', 'Série de 7 jours ou plus');
+      return ' <svg class="flame ' + lvl + '" viewBox="0 0 24 24" role="img" aria-label="' + tip + '"><title>' + tip + '</title><path fill="currentColor" d="M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5.67zM11.71 19c-1.78 0-3.22-1.4-3.22-3.14 0-1.62 1.05-2.76 2.81-3.12 1.77-.36 3.6-1.21 4.62-2.58.39 1.29.59 2.65.59 4.04 0 2.65-2.15 4.8-4.8 4.8z"/></svg>';
+    }
     var tw = topWeek ? dateOf(topWeek) : today;
     box.innerHTML =
       rec(L('Самая длинная сессия', 'Longest session', 'Session la plus longue'), fmt((longest.e - longest.s) / 1000), esc(longest.g) + ' · ' + full(longest.s)) +
       rec(L('Рекордный день', 'Record day', 'Journée record'), topDay ? fmt(day[topDay]) : '—', topDay ? full(dateOf(topDay)) + ', ' + WDL[(dateOf(topDay).getDay() + 6) % 7] : '') +
       rec(L('Рекордная неделя', 'Record week', 'Semaine record'), topWeek ? fmt(week[topWeek]) : '—', topWeek ? full(tw) + ' — ' + full(addDays(tw, 6)) : '') +
-      rec(L('Серия сейчас', 'Current streak', 'Série en cours'), nDays(cur ? cur.n : 0), cur ? game(cur.g) + '<br>' + L('каждый день с ', 'every day since ', 'chaque jour depuis le ') + full(cur.start) : L('ни одна игра не идёт несколько дней подряд', 'no game is on a run of days right now', 'aucun jeu n’est joué plusieurs jours de suite en ce moment')) +
-      rec(L('Рекордная серия', 'Record streak', 'Série record'), nDays(best ? best.n : 0), best ? game(best.g) + '<br>' + full(addDays(best.end, -(best.n - 1))) + ' — ' + full(best.end) : '') +
+      rec(L('Серия сейчас', 'Current streak', 'Série en cours'), nDays(cur ? cur.n : 0) + flame(cur ? cur.n : 0), cur ? game(cur.g) + '<br>' + L('каждый день с ', 'every day since ', 'chaque jour depuis le ') + full(cur.start) : L('ни одна игра не идёт несколько дней подряд', 'no game is on a run of days right now', 'aucun jeu n’est joué plusieurs jours de suite en ce moment')) +
+      rec(L('Рекордная серия', 'Record streak', 'Série record'), nDays(best ? best.n : 0) + flame(best ? best.n : 0), best ? game(best.g) + '<br>' + full(addDays(best.end, -(best.n - 1))) + ' — ' + full(best.end) : '') +
       rec(L('Самая поздняя сессия', 'Latest night', 'Session la plus tardive'), late ? L('до ', 'until ', 'jusqu’à ') + hm(late.e) : '—', late ? esc(late.g) + ' · ' + full(late.s) : '');
   }
 
@@ -1408,6 +1415,9 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 6, d: '30.12.2026', t: ['Серии по играм', 'Streaks by game', 'Séries par jeu'], items: [
+      ['Серия теперь считается по одной игре: дни подряд именно в ней, с названием игры под числом.', 'A streak now belongs to one game: days in a row in that very game, with its name under the number.', 'Une série appartient désormais à un seul jeu : des jours d’affilée dans ce jeu, avec son nom sous le nombre.'],
+      ['У длинной серии появляется огонёк: красный — от 7 дней, синий — от 14, фиолетовый — от 30.', 'A long streak gets a flame: red from 7 days, blue from 14, violet from 30.', 'Une longue série reçoit une flamme : rouge à partir de 7 jours, bleue à partir de 14, violette à partir de 30.']] },
     { id: 5, d: '30.12.2026', t: ['Аккаунт и приглашения', 'Account and invitations', 'Compte et invitations'], items: [
       ['Ссылка-приглашение в разделе «Друзья»: отправьте её другу — сайт сам предложит добавить вас.', 'An invite link in the “Friends” section: send it to a friend and the site offers to add you.', 'Un lien d’invitation dans la section « Amis » : envoyez-le à un ami et le site lui propose de vous ajouter.'],
       ['«Настройки → Мои данные»: скачать всё, что сервис хранит о вас, или удалить аккаунт.', '“Settings → My data”: download everything the service keeps about you, or delete the account.', '« Paramètres → Mes données » : téléchargez tout ce que le service conserve sur vous, ou supprimez le compte.']] },
