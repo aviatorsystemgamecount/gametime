@@ -129,6 +129,8 @@
   .game .gi { padding: 10px 12px 12px; } .game .gi b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-bottom: 4px; }
   .game .row { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--ink2); margin-top: 2px; } .game .row span:last-child { color: var(--ink); text-align: right; white-space: nowrap; }
   #reload b { font-weight: 400; }
+  #inviteMsg:empty { display: none; }
+  .ghost.danger { color: var(--bad); } .btn.danger { background: var(--bad); color: var(--ongood); }
   .foot { margin-top: 22px; display: flex; gap: 10px; justify-content: center; color: var(--ink2); font-size: 13px; } .foot .link { color: var(--ink2); }
   .news-i { padding: 10px 0; border-bottom: 1px solid var(--grid); } .news-i:first-child { padding-top: 0; } .news-i:last-child { border-bottom: 0; padding-bottom: 0; }
   .news-i .k { color: var(--ink2); font-size: 12.5px; margin-bottom: 2px; } .news-i ul { margin: 6px 0 0; padding-left: 18px; color: var(--ink2); } .news-i li { margin: 2px 0; }
@@ -228,6 +230,7 @@
     <div class="hint" id="passHint" hidden data-en="At least 8 characters." data-fr="Au moins 8 caractères.">Не короче 8 знаков.</div>
     <button class="btn" type="submit" id="authBtn">Войти</button>
     <div class="lockerr" id="authErr" role="alert"></div>
+    <div class="locksub" id="inviteNote" style="margin:8px 0 0" hidden></div>
     <div style="text-align:center;margin-top:4px"><select class="ghost langsel" data-full="1" aria-label="Язык / Language / Langue"></select></div>
   </form>
 </div>
@@ -310,10 +313,14 @@
   </section>
 
   <section id="v-friends" hidden>
+    <div class="card now" id="inviteCard" hidden><div class="l"><div><b id="inviteTitle"></b><div class="muted" data-en="You followed an invite link" data-fr="Vous avez suivi un lien d’invitation">Вы перешли по ссылке-приглашению</div></div></div><div class="acts" style="display:flex;gap:6px;flex:none"><button type="button" class="btn" id="inviteYes" data-en="Add as a friend" data-fr="Ajouter en ami">Добавить в друзья</button><button type="button" class="ghost" id="inviteNo" data-en="Not now" data-fr="Pas maintenant">Не сейчас</button></div></div>
     <div class="card">
       <h2 data-en="Add a friend" data-fr="Ajouter un ami">Добавить друга</h2><div class="h2s" data-en="Enter your friend’s user name. They will see the request in their “Friends” section." data-fr="Saisissez le nom d’utilisateur de votre ami. Il verra la demande dans sa section « Amis ».">Введите имя пользователя друга. Он увидит заявку у себя в разделе «Друзья».</div>
       <form class="row" id="addForm"><input class="field" id="addName" type="text" maxlength="20" placeholder="имя пользователя" data-en-ph="user name" data-fr-ph="nom d’utilisateur" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"><button class="btn" type="submit" id="addBtn" data-en="Send request" data-fr="Envoyer la demande">Отправить заявку</button></form>
       <div class="msg" id="addMsg" role="status"></div>
+      <div class="h2s" style="margin:6px 0 6px" data-en="Or send your friend an invite link — it opens the site and offers to add you:" data-fr="Ou envoyez à votre ami un lien d’invitation — il ouvre le site et propose de vous ajouter :">Или отправьте другу ссылку-приглашение — она откроет сайт и предложит добавить вас:</div>
+      <div class="row"><input class="field" id="inviteLink" type="text" readonly style="flex:1 1 260px;font-size:14px" aria-label="Ссылка-приглашение / Invite link / Lien d’invitation"><button class="ghost" type="button" id="inviteCopy" data-en="Copy" data-fr="Copier">Скопировать</button><button class="ghost" type="button" id="inviteShare" hidden data-en="Share" data-fr="Partager">Поделиться</button></div>
+      <div class="msg" id="inviteMsg" role="status"></div>
     </div>
     <div class="card" id="inCard" hidden><h2 data-en="Requests to you" data-fr="Demandes reçues">Заявки вам</h2><div class="people" id="inList"></div></div>
     <div class="card" id="outCard" hidden><h2 data-en="Your requests" data-fr="Vos demandes">Ваши заявки</h2><div class="h2s" data-en="Waiting for an answer" data-fr="En attente de réponse">Ждут ответа</div><div class="people" id="outList"></div></div>
@@ -357,6 +364,21 @@
       <div class="h2s" style="margin:12px 0 0" data-en="Only the game’s name, the start and end time of each session, the time in focus and the computer’s name are sent to the server. Programs that are not games are not tracked. The program does not store your password. Sessions shorter than a minute are not counted. A game that is not from Steam can also be added to the file games.txt in the folder %LOCALAPPDATA%\GameTime as a line like “program.exe=Game name”." data-fr="Seuls le nom du jeu, l’heure de début et de fin de chaque session, le temps au premier plan et le nom de l’ordinateur sont envoyés au serveur. Les programmes qui ne sont pas des jeux ne sont pas suivis. Le programme ne conserve pas votre mot de passe. Les sessions de moins d’une minute ne sont pas comptées. Un jeu hors Steam peut aussi être ajouté au fichier games.txt du dossier %LOCALAPPDATA%\GameTime, par une ligne du type « program.exe=Nom du jeu ».">На сервер уходит только название игры, время начала и конца сессии, время в фокусе и имя компьютера. Программы, которые не являются играми, не отслеживаются. Пароль программа не хранит. Сессии короче минуты не считаются. Игру не из Steam можно добавить в файл games.txt в папке %LOCALAPPDATA%\GameTime строкой вида «program.exe=Название игры».</div>
       <div class="h2s" style="margin:8px 0 0" data-en="From version 3.1 on the program updates itself: every hour it checks this site, downloads a newer version and restarts when you are not in a game. Only a file signed by the publisher is installed." data-fr="À partir de la version 3.1, le programme se met à jour tout seul : toutes les heures, il consulte ce site, télécharge la nouvelle version et redémarre quand vous n’êtes pas en jeu. Seul un fichier signé par l’éditeur est installé.">Начиная с версии 3.1 программа обновляется сама: раз в час проверяет этот сайт, скачивает новую версию и перезапускается, когда вы не в игре. Устанавливается только файл с подписью издателя.</div>
       <div class="h2s" style="margin:8px 0 0" data-en="This site also keeps itself up to date: an open tab or app window notices a new version within a few minutes and reloads by itself." data-fr="Ce site se met lui aussi à jour tout seul : un onglet ou une fenêtre d’application ouverts remarquent une nouvelle version en quelques minutes et se rechargent d’eux-mêmes.">Сайт тоже обновляется сам: открытая вкладка или окно приложения замечают новую версию в течение нескольких минут и перезагружаются.</div>
+    </div>
+    <div class="card form" id="dataCard">
+      <h2 data-en="My data" data-fr="Mes données">Мои данные</h2>
+      <div class="h2s" data-en="Everything the service keeps about you can be downloaded as a file — or deleted together with the account." data-fr="Tout ce que le service conserve sur vous peut être téléchargé dans un fichier — ou supprimé avec le compte.">Всё, что сервис хранит о вас, можно скачать файлом — или удалить вместе с аккаунтом.</div>
+      <div class="row"><button class="ghost" type="button" id="expAll" data-en="Download everything (JSON)" data-fr="Tout télécharger (JSON)">Скачать всё (JSON)</button><button class="ghost" type="button" id="expCsv" data-en="Sessions as a table (CSV)" data-fr="Sessions en tableau (CSV)">Сессии таблицей (CSV)</button></div>
+      <div class="msg" id="expMsg" role="status"></div>
+      <div style="border-top:1px solid var(--grid);margin-top:6px;padding-top:12px">
+        <button class="ghost danger" type="button" id="delOpen" data-en="Delete the account…" data-fr="Supprimer le compte…">Удалить аккаунт…</button>
+        <div id="delBox" hidden>
+          <div class="h2s" style="margin:0 0 10px;color:var(--ink)" data-en="The account is deleted for good, together with the profile, all game sessions, friends, settings and messages. This cannot be undone. The tracking program on your computer will stop sending data — you can close it and delete its file." data-fr="Le compte est supprimé définitivement, avec le profil, toutes les sessions de jeu, les amis, les réglages et les messages. C’est irréversible. Le programme de suivi sur votre ordinateur cessera d’envoyer des données — vous pourrez le fermer et supprimer son fichier.">Аккаунт удаляется навсегда вместе с профилем, всеми игровыми сессиями, друзьями, настройками и сообщениями. Отменить это нельзя. Программа учёта на компьютере перестанет отправлять данные — её можно закрыть и удалить её файл.</div>
+          <label class="l" for="delPass" style="display:block;color:var(--ink2);font-size:12px;margin:0 2px 5px" data-en="Enter your password to confirm" data-fr="Saisissez votre mot de passe pour confirmer">Для подтверждения введите пароль</label>
+          <div class="row"><input class="field" id="delPass" type="password" autocomplete="current-password" style="flex:0 1 260px"><button class="btn danger" type="button" id="delGo" data-en="Delete for good" data-fr="Supprimer définitivement">Удалить навсегда</button><button class="ghost" type="button" id="delCancel" data-en="Cancel" data-fr="Annuler">Отмена</button></div>
+          <div class="msg" id="delMsg" role="status"></div>
+        </div>
+      </div>
     </div>
     <div class="card" id="newsCard">
       <h2 data-en="What’s new" data-fr="Nouveautés">Что нового</h2>
@@ -510,6 +532,8 @@ var Api = (function () {
     nameFree: function (name) { return raw('POST', '/rest/v1/rpc/username_free', { name: name }); },
     loginEmail: function (name) { return raw('POST', '/rest/v1/rpc/login_email', { name: name }); },
     get: function (path) { return rest('GET', path); },
+    rpc: function (name, body) { return rest('POST', 'rpc/' + name, body || {}); },
+    forget: function () { keep(null); },                 // drops the sign-in kept in this browser without asking the server
     upsert: function (path, body) { return rest('POST', path, body, 'resolution=merge-duplicates,return=minimal'); },
     post: function (path, body) { return rest('POST', path, body, 'return=representation'); },
     patch: function (path, body) { return rest('PATCH', path, body, 'return=representation'); },
@@ -1316,6 +1340,7 @@ var App = (function () {
   }
   function loadFriends() {
     var seq = ++loadSeq;
+    inviteCard(); $('inviteLink').value = myInvite(); $('inviteShare').hidden = !navigator.share; say($('inviteMsg'), '');
     $('cmp').innerHTML = '<div class="empty">' + L('Загрузка…', 'Loading…', 'Chargement…') + '</div>';
     loadLinks().then(function () {
       if (seq !== loadSeq) return;
@@ -1374,6 +1399,9 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 5, d: '30.12.2026', t: ['Аккаунт и приглашения', 'Account and invitations', 'Compte et invitations'], items: [
+      ['Ссылка-приглашение в разделе «Друзья»: отправьте её другу — сайт сам предложит добавить вас.', 'An invite link in the “Friends” section: send it to a friend and the site offers to add you.', 'Un lien d’invitation dans la section « Amis » : envoyez-le à un ami et le site lui propose de vous ajouter.'],
+      ['«Настройки → Мои данные»: скачать всё, что сервис хранит о вас, или удалить аккаунт.', '“Settings → My data”: download everything the service keeps about you, or delete the account.', '« Paramètres → Mes données » : téléchargez tout ce que le service conserve sur vous, ou supprimez le compte.']] },
     { id: 4, d: '30.12.2026', t: ['Оформление и удобство', 'Look and comfort', 'Apparence et confort'], items: [
       ['Светлая тема и цвет акцента — «Настройки → Оформление».', 'A light theme and an accent colour — “Settings → Look”.', 'Thème clair et couleur d’accent — « Paramètres → Apparence ».'],
       ['Страница открывается сразу, а без интернета показывает данные, сохранённые в прошлый раз.', 'The page opens at once, and with no internet it shows the data saved last time.', 'La page s’ouvre aussitôt et, sans internet, affiche les données enregistrées la dernière fois.'],
@@ -1396,6 +1424,98 @@ var App = (function () {
       return '<div class="news-i"><div class="k">' + x.d + (x.id > seen ? ' <span class="badge">' + L('новое', 'new', 'nouveau') + '</span>' : '') + '</div><b>' + esc(T(x.t)) + '</b><ul>' + x.items.map(function (i) { return '<li>' + esc(T(i)) + '</li>'; }).join('') + '</ul></div>';
     }).join('');
     if (prefsOK && seen < NEWS[0].id) { prefs.news = NEWS[0].id; savePrefs(); newsBadge(); }       // opening the section counts as reading it
+  }
+
+  // ----- my data: a file with everything the service keeps about the signed-in person; deleting the account -----
+  function everyRow(path) {                               // the server hands out at most 1000 rows per request
+    var out = [];
+    function next(from) { return Api.get(path + '&limit=1000&offset=' + from).then(function (r) { out = out.concat(r || []); return r && r.length === 1000 && out.length < 100000 ? next(from + 1000) : out; }); }
+    return next(0);
+  }
+  function saveFile(name, text, type) {
+    var a = document.createElement('a'), url = URL.createObjectURL(new Blob([text], { type: type }));
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+  }
+  function mySessions() { return everyRow('sessions?select=device,game,started_at,ended_at,focus_seconds,live&user_id=eq.' + me.id + '&order=started_at.asc,id.asc'); }
+  function exportData(kind) {
+    var msg = $('expMsg'), stamp = dkey(new Date()), name = 'agcount-' + me.username + '-' + stamp;
+    $('expAll').disabled = $('expCsv').disabled = true; say(msg, L('Собираю данные…', 'Collecting the data…', 'Collecte des données…'));
+    function soft(p) { return p.then(null, function () { return null; }); }      // an extra table that cannot be read does not stop the file
+    var job = kind === 'csv' ? mySessions().then(function (rows) {
+      var sep = LANG === 'en' ? ',' : ';';                // the separator a spreadsheet in that language expects
+      function cell(v) { v = String(v == null ? '' : v); return /[";,\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+      function stampOf(t) { var d = new Date(t); return dkey(d) + ' ' + hm(d); }
+      var head = L(['Игра', 'Начало', 'Конец', 'Минут', 'Минут в фокусе', 'Компьютер'], ['Game', 'Start', 'End', 'Minutes', 'Minutes in focus', 'Computer'], ['Jeu', 'Début', 'Fin', 'Minutes', 'Minutes au premier plan', 'Ordinateur']);
+      var lines = [head.map(cell).join(sep)].concat(rows.map(function (x) {
+        return [x.game, stampOf(x.started_at), stampOf(x.ended_at), Math.round((new Date(x.ended_at) - new Date(x.started_at)) / 60000), x.focus_seconds >= 0 && x.focus_seconds !== null ? Math.round(x.focus_seconds / 60) : '', x.device].map(cell).join(sep);
+      }));
+      saveFile(name + '.csv', '\ufeff' + lines.join('\r\n') + '\r\n', 'text/csv;charset=utf-8');
+      return rows.length;
+    }) : Promise.all([
+      Api.get('profiles?select=*&id=eq.' + me.id), mySessions(),
+      soft(Api.get('game_art?select=game,steam_app,steam_minutes,updated_at&user_id=eq.' + me.id)),
+      soft(Api.get('friendships?select=requester,addressee,status,created_at')),
+      soft(Api.get('user_prefs?select=data,updated_at&user_id=eq.' + me.id)),
+      soft(Api.get('feedback?select=message,page,lang,created_at&order=created_at.asc')),
+      soft(everyRow('screen_time?select=device,day,program,seconds,is_game&user_id=eq.' + me.id + '&order=day.asc,program.asc,device.asc'))
+    ]).then(function (r) {
+      var u = Api.user() || {};
+      saveFile(name + '.json', JSON.stringify({
+        service: 'AGCOUNT', exported_at: new Date().toISOString(), account: { id: me.id, email: u.email || null },
+        profile: (r[0] || [])[0] || null, sessions: r[1], games: r[2] || [], friendships: r[3] || [], settings: ((r[4] || [])[0] || {}).data || null, feedback: r[5] || [], screen_time: r[6] || []
+      }, null, 2), 'application/json');
+      return r[1].length;
+    });
+    job.then(function (n) { say(msg, L('Файл скачан: ', 'File downloaded: ', 'Fichier téléchargé : ') + name + (kind === 'csv' ? '.csv' : '.json') + L(' · сессий: ', ' · sessions: ', ' · sessions : ') + n, 'good'); },
+      function (e) { say(msg, L('Не получилось: ', 'That did not work: ', 'Cela n’a pas fonctionné : ') + e.message, 'bad'); }).then(function () { $('expAll').disabled = $('expCsv').disabled = false; });
+  }
+  function delShow(on) { $('delBox').hidden = !on; $('delOpen').hidden = on; $('delPass').value = ''; say($('delMsg'), ''); if (on) $('delPass').focus(); }
+  function deleteAccount() {
+    var pass = $('delPass').value, msg = $('delMsg'), u = Api.user(), b = $('delGo');
+    if (!pass) { say(msg, L('Введите пароль.', 'Enter your password.', 'Saisissez votre mot de passe.'), 'bad'); return; }
+    if (!u || !u.email) { say(msg, L('Войдите заново и повторите.', 'Sign in again and retry.', 'Reconnectez-vous et réessayez.'), 'bad'); return; }
+    b.disabled = true; say(msg, L('Проверяю пароль…', 'Checking the password…', 'Vérification du mot de passe…'));
+    Api.signIn(u.email, pass).then(function () {
+      say(msg, L('Удаляю аккаунт…', 'Deleting the account…', 'Suppression du compte…'));
+      return Api.rpc('delete_my_account').then(function () {
+        Api.forget(); try { sessionStorage.removeItem('gametime-invite'); } catch (e) {}
+        showAuth(); setMode('up');
+        var err = $('authErr'); err.style.color = 'var(--good)'; err.textContent = L('Аккаунт удалён вместе со всеми данными.', 'The account has been deleted together with all its data.', 'Le compte a été supprimé avec toutes ses données.');
+      });
+    }, function (e) {
+      var bad = e.code === 'invalid_credentials' || e.status === 400;
+      throw new Error(bad ? L('Неверный пароль.', 'Wrong password.', 'Mot de passe incorrect.') : e.message);
+    }).catch(function (e) { say(msg, e.message, 'bad'); }).then(function () { b.disabled = false; });
+  }
+
+  // ----- invite link: …/?add=<user name> opens the site and offers to add that person -----
+  var invite = '';
+  function inviteRead() {
+    try {
+      var q = new URLSearchParams(location.search), a = q.get('add');
+      if (a !== null) {
+        q.delete('add'); var rest = q.toString(); history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
+        a = a.replace(/^@/, ''); if (/^[A-Za-z0-9_]{3,20}$/.test(a)) sessionStorage.setItem('gametime-invite', a);
+      }
+      invite = sessionStorage.getItem('gametime-invite') || '';
+    } catch (e) { invite = ''; }
+  }
+  function inviteDrop() { invite = ''; try { sessionStorage.removeItem('gametime-invite'); } catch (e) {} $('inviteCard').hidden = true; inviteNote(); }
+  function inviteNote() {                                   // on the sign-in screen
+    var n = $('inviteNote'); n.hidden = !invite;
+    if (invite) n.textContent = L('@' + invite + ' приглашает вас в друзья. Войдите или зарегистрируйтесь — добавить можно будет сразу после входа.', '@' + invite + ' invites you to be friends. Sign in or sign up — you can add them right after.', '@' + invite + ' vous invite à devenir amis. Connectez-vous ou inscrivez-vous — vous pourrez l’ajouter juste après.');
+  }
+  function inviteCard() {                                   // in the Friends section
+    var on = !!invite && !!me && invite.toLowerCase() !== me.username.toLowerCase();
+    $('inviteCard').hidden = !on;
+    if (on) $('inviteTitle').textContent = L('@' + invite + ' приглашает вас в друзья', '@' + invite + ' invites you to be friends', '@' + invite + ' vous invite à devenir amis');
+  }
+  function myInvite() { return (location.protocol.indexOf('http') === 0 ? location.origin + location.pathname : 'https://aviatorsystemgamecount.github.io/gametime/') + '?add=' + me.username; }
+  function inviteCopy() {
+    var box = $('inviteLink'), msg = $('inviteMsg');
+    function done(ok) { say(msg, ok ? L('Ссылка скопирована — отправьте её другу.', 'Link copied — send it to your friend.', 'Lien copié — envoyez-le à votre ami.') : L('Не удалось скопировать — выделите ссылку и скопируйте вручную.', 'Could not copy — select the link and copy it by hand.', 'Copie impossible — sélectionnez le lien et copiez-le à la main.'), ok ? 'good' : 'bad'); }
+    function old() { try { box.focus(); box.select(); done(document.execCommand('copy')); } catch (e) { done(false); } }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(box.value).then(function () { done(true); }, old); else old();
   }
 
   // ----- feedback: a message to the author of the service -----
@@ -1422,7 +1542,7 @@ var App = (function () {
       { v: 'library', t: L('Библиотека', 'Library', 'Bibliothèque'),
         b: L('Все ваши игры с картинками: сколько наиграно и когда запускали. Нажмите на игру — откроется её страница; <b>звёздочка</b> ставит игру первой.', 'All your games with pictures: time played and last launch. Click a game to open its page; the <b>star</b> puts a game first.', 'Tous vos jeux en images : temps de jeu et dernier lancement. Cliquez sur un jeu pour ouvrir sa page ; l’<b>étoile</b> le place en tête.') },
       { v: 'friends', t: L('Друзья', 'Friends', 'Amis'),
-        b: L('Добавьте друга по имени пользователя — появятся сравнение, таблица недели и лента. Ваше имя: <b>@' + esc(me.username) + '</b>.', 'Add a friend by user name — you get a comparison, a leaderboard of the week and a feed. Your user name: <b>@' + esc(me.username) + '</b>.', 'Ajoutez un ami par son nom d’utilisateur — vous aurez une comparaison, un classement de la semaine et un fil d’activité. Votre nom : <b>@' + esc(me.username) + '</b>.') },
+        b: L('Добавьте друга по имени пользователя или отправьте ему ссылку-приглашение — появятся сравнение, таблица недели и лента. Ваше имя: <b>@' + esc(me.username) + '</b>.', 'Add a friend by user name or send them your invite link — you get a comparison, a leaderboard of the week and a feed. Your user name: <b>@' + esc(me.username) + '</b>.', 'Ajoutez un ami par son nom d’utilisateur ou envoyez-lui votre lien d’invitation — vous aurez une comparaison, un classement de la semaine et un fil d’activité. Votre nom : <b>@' + esc(me.username) + '</b>.') },
       { v: 'settings', t: L('Настройки', 'Settings', 'Paramètres'),
         b: L('Здесь программа учёта для Windows, тема оформления, язык, «Что нового» и обратная связь. Этот обзор можно открыть снова в любой момент.', 'Here are the tracking program for Windows, the theme, the language, “What’s new” and feedback. You can open this tour again at any time.', 'Vous trouverez ici le programme de suivi pour Windows, le thème, la langue, les « Nouveautés » et le formulaire d’avis. Cette visite peut être rouverte à tout moment.') }
     ];
@@ -1442,7 +1562,7 @@ var App = (function () {
   }
 
   function fillSettings() {
-    fillLook(); fillNews();
+    fillLook(); fillNews(); delShow(false); say($('expMsg'), '');
     $('setUser').textContent = L('Имя пользователя: @', 'User name: @', 'Nom d’utilisateur : @') + me.username + ' · ' + (Api.user() ? Api.user().email : '') + L(' · имя пользователя не меняется', ' · the user name cannot be changed', ' · le nom d’utilisateur ne peut pas être modifié');
     $('setName').value = me.display_name || ''; $('setShare').checked = me.share_with_friends !== false; say($('setMsg'), '');
   }
@@ -1505,7 +1625,7 @@ var App = (function () {
     }).catch(function (e) { err.style.color = ''; err.textContent = e.code === 'name_taken' ? e.message : authText(e); }).then(function () { btn.disabled = false; });
   }
 
-  function showAuth() { cacheWipe(); offline(false); $('tour').hidden = true; me = null; watching = null; libData = null; libGame = null; prefs = { fav: [], hidden: [] }; prefsFor = null; prefsOK = false; $('main').hidden = true; $('auth').hidden = false; setMode(mode); }
+  function showAuth() { inviteNote(); cacheWipe(); offline(false); $('tour').hidden = true; me = null; watching = null; libData = null; libGame = null; prefs = { fav: [], hidden: [] }; prefsFor = null; prefsOK = false; $('main').hidden = true; $('auth').hidden = false; setMode(mode); }
   function start() {
     var u = Api.user(); if (!u) { showAuth(); return Promise.resolve(); }
     return Api.alive().then(function (ok) { if (!ok) { showAuth(); return; } return openProfile(u); });
@@ -1524,13 +1644,14 @@ var App = (function () {
       me = p; $('whoName').textContent = label(me);
       $('auth').hidden = true; $('main').hidden = false; watching = null;
       var want = location.hash.slice(1);             // a link may open a section directly: …/#friends, …/#settings
-      go(want === 'friends' || want === 'settings' ? want : 'stats'); if (view !== 'friends') loadLinks().catch(function () {});
+      if (invite && invite.toLowerCase() === me.username.toLowerCase()) inviteDrop();          // one's own link
+      go(invite ? 'friends' : want === 'friends' || want === 'settings' ? want : 'stats'); if (view !== 'friends') loadLinks().catch(function () {});
       loadPrefs().then(function () {
         if (!me || !prefsOK) return;
         var fresh = false; try { fresh = localStorage.getItem('gametime-newacc') === '1'; localStorage.removeItem('gametime-newacc'); } catch (e) {}
         if (fresh && !prefs.news) { prefs.news = NEWS[0].id; savePrefs(); }          // a new account has nothing to catch up on
         newsBadge(); if (view === 'settings') fillNews();
-        if (!prefs.tour && !want) openTour();
+        if (!prefs.tour && !want && !invite) openTour();
       });
     }).catch(function (e) {
       if (!Api.user()) { showAuth(); return; }
@@ -1539,9 +1660,9 @@ var App = (function () {
   }
 
   function init() {
-    applyLang();
+    applyLang(); inviteRead();
     // switching the language: the fixed texts change at once, the open section is drawn again in the new language
-    function relang(l) { setLang(l); if (me) { go(view); if (!$('tour').hidden) drawTour(); } else setMode(mode); }
+    function relang(l) { setLang(l); inviteNote(); if (me) { go(view); if (!$('tour').hidden) drawTour(); } else setMode(mode); }
     Array.prototype.forEach.call(document.querySelectorAll('select.langsel'), function (s) { s.addEventListener('change', function () { relang(s.value); }); });
     Array.prototype.forEach.call(document.querySelectorAll('[data-lang]'), function (b) { b.addEventListener('click', function () { if (b.getAttribute('data-lang') !== LANG) relang(b.getAttribute('data-lang')); }); });
     Api.lost(function () { showAuth(); $('authErr').textContent = L('Сеанс закончился — войдите снова', 'Your session has ended — sign in again', 'Votre session a expiré — reconnectez-vous'); });
@@ -1556,6 +1677,17 @@ var App = (function () {
     $('v-friends').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-act]'); if (b) friendAction(b.getAttribute('data-act'), b.getAttribute('data-id'), b); });
     $('setSave').addEventListener('click', saveSettings);
     $('fbSend').addEventListener('click', sendFeedback);
+    $('expAll').addEventListener('click', function () { exportData('json'); });
+    $('expCsv').addEventListener('click', function () { exportData('csv'); });
+    $('delOpen').addEventListener('click', function () { delShow(true); });
+    $('delCancel').addEventListener('click', function () { delShow(false); });
+    $('delGo').addEventListener('click', deleteAccount);
+    $('delPass').addEventListener('keydown', function (e) { if (e.key === 'Enter') deleteAccount(); });
+    $('inviteYes').addEventListener('click', function () { var n = invite; inviteDrop(); addFriend(n); });
+    $('inviteNo').addEventListener('click', inviteDrop);
+    $('inviteCopy').addEventListener('click', inviteCopy);
+    $('inviteLink').addEventListener('focus', function () { this.select(); });
+    $('inviteShare').addEventListener('click', function () { try { navigator.share({ title: 'AGCOUNT', text: L('Добавь меня в друзья в AGCOUNT', 'Add me as a friend on AGCOUNT', 'Ajoute-moi en ami sur AGCOUNT'), url: $('inviteLink').value }).then(null, function () {}); } catch (e) {} });
     $('offRetry').addEventListener('click', function () { if (me) go(view); });
     $('tourAgain').addEventListener('click', openTour);
     $('tourSkip').addEventListener('click', closeTour);
