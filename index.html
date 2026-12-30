@@ -182,6 +182,13 @@
     <div id="report">
       <div class="tiles" id="tiles"></div>
       <div class="filters" id="filters"></div>
+      <div class="card" id="screenCard" hidden>
+        <h2 data-en="Screen time" data-fr="Temps d’écran">Экранное время</h2><div class="h2s" id="screenSub"></div>
+        <div class="legend" id="screenLegend"></div>
+        <div id="screenDaily"></div>
+        <div id="screenProgs"></div>
+        <div class="h2s" id="screenNote" style="margin:10px 0 0"></div>
+      </div>
       <div class="card">
         <h2 data-en="By day" data-fr="Par jour">По дням</h2><div class="h2s" id="dailySub"></div>
         <div class="legend" id="legend"></div>
@@ -230,7 +237,7 @@
     </div>
     <div class="card">
       <h2 data-en="Tracking program" data-fr="Programme de suivi">Программа учёта</h2>
-      <div class="h2s" data-en="It counts the time you spend in games on your computer and sends it here." data-fr="Il compte le temps que vous passez dans les jeux sur votre ordinateur et l’envoie ici.">Она считает время в играх на вашем компьютере и отправляет его сюда.</div>
+      <div class="h2s" data-en="It counts your time at the computer — in games and in other programs — and sends it here." data-fr="Il compte votre temps passé sur l’ordinateur — dans les jeux et dans les autres programmes — et l’envoie ici.">Она считает ваше время за компьютером — в играх и в остальных программах — и отправляет его сюда.</div>
       <div class="row"><a class="btn" href="GameTime.exe" download style="text-decoration:none" data-en="Download for Windows" data-fr="Télécharger pour Windows">Скачать для Windows</a><span class="muted" data-en="GameTime.exe · a single file, no installation needed" data-fr="GameTime.exe · un seul fichier, aucune installation nécessaire">GameTime.exe · один файл, установка не нужна</span></div>
       <div class="h2s" id="perfNote" style="margin:12px 0 0;padding:9px 12px;border:1px solid var(--border);border-left:3px solid var(--good);border-radius:8px" data-en="The program barely loads your computer: in the background it takes about 50 MB of memory and less than 0.1% of the processor, and sends a few lines of text to the server no more than once a minute. It does not affect game speed (FPS) or the way your device works." data-fr="Le programme ne charge presque pas votre ordinateur : en arrière-plan, il occupe environ 50 Mo de mémoire et moins de 0,1 % du processeur, et n’envoie au serveur que quelques lignes de texte, au plus une fois par minute. Il n’a aucun effet sur la vitesse des jeux (FPS) ni sur le fonctionnement de votre appareil.">Программа почти не нагружает компьютер: в фоне она занимает около 50 МБ памяти и меньше 0,1 % процессора, а на сервер отправляет несколько строк текста не чаще раза в минуту. На скорость игр (FPS) и работу устройства она не влияет.</div>
       <ol class="steps" style="margin-top:12px">
@@ -239,7 +246,7 @@
         <li data-en="In the window that appears, sign in with the same e-mail or user name and password as on this site (the program’s own windows are in Russian for now). There are also two checkboxes: start the program together with Windows, and add an AGCOUNT shortcut to the desktop that opens your statistics." data-fr="Dans la fenêtre qui s’ouvre, connectez-vous avec le même e-mail ou nom d’utilisateur et le même mot de passe que sur ce site (les fenêtres du programme sont pour l’instant en russe). Vous y trouverez aussi deux cases à cocher : lancer le programme au démarrage de Windows et ajouter sur le bureau un raccourci AGCOUNT qui ouvre vos statistiques.">В появившемся окне войдите с той же почтой или именем пользователя и паролем, что и на сайте. Там же две галочки: запускать программу вместе с Windows и добавить на рабочий стол ярлык AGCOUNT, который открывает вашу статистику.</li>
         <li data-en="Done. The program lives in the notification area (the icon near the clock) and starts together with Windows. The AGCOUNT shortcut and a double click on the icon open your statistics — in the browser or as an app, in a window of its own, whichever you pick. It finds Steam games by itself, and any other game can be added by hand: right-click the icon and choose «Мои игры (не из Steam)…» (“My games (not from Steam)”); statistics appear here about a minute after you start playing." data-fr="C’est prêt. Le programme se trouve dans la zone de notification (l’icône près de l’horloge) et démarre avec Windows. Le raccourci AGCOUNT et un double-clic sur l’icône ouvrent vos statistiques — au choix dans le navigateur ou comme une application, dans sa propre fenêtre. Le programme trouve lui-même les jeux Steam, et tout autre jeu peut être ajouté à la main : faites un clic droit sur l’icône et choisissez «Мои игры (не из Steam)…» (« Mes jeux (hors Steam) ») ; les statistiques apparaissent ici environ une minute après le début de la partie.">Готово. Программа работает в области уведомлений (значок возле часов) и запускается вместе с Windows. Ярлык AGCOUNT и двойной щелчок по значку открывают статистику — на выбор в браузере или как приложение, в отдельном окне. Игры из Steam программа находит сама, а любые другие можно добавить вручную: щёлкните по значку правой кнопкой и выберите «Мои игры (не из Steam)…»; статистика появляется здесь примерно через минуту после начала игры.</li>
       </ol>
-      <div class="h2s" style="margin:12px 0 0" data-en="Only the game’s name, the start and end time of each session, the time in focus and the computer’s name are sent to the server. The program does not store your password. Sessions shorter than a minute are not counted. A game that is not from Steam can also be added to the file games.txt in the folder %LOCALAPPDATA%\GameTime as a line like “program.exe=Game name”." data-fr="Seuls le nom du jeu, l’heure de début et de fin de chaque session, le temps au premier plan et le nom de l’ordinateur sont envoyés au serveur. Le programme ne conserve pas votre mot de passe. Les sessions de moins d’une minute ne sont pas comptées. Un jeu hors Steam peut aussi être ajouté au fichier games.txt du dossier %LOCALAPPDATA%\GameTime, par une ligne du type « program.exe=Nom du jeu ».">На сервер уходит только название игры, время начала и конца сессии, время в фокусе и имя компьютера. Пароль программа не хранит. Сессии короче минуты не считаются. Игру не из Steam можно добавить в файл games.txt в папке %LOCALAPPDATA%\GameTime строкой вида «program.exe=Название игры».</div>
+      <div class="h2s" style="margin:12px 0 0" data-en="What is sent to the server: for games — the game’s name, the start and end time of each session, the time in focus and the computer’s name; for screen time — how many seconds a day each program was in front of you (the program’s name only: no window titles, web addresses or keystrokes). Screen time is visible to you alone. The program does not store your password. Sessions shorter than a minute are not counted. A game that is not from Steam can also be added to the file games.txt in the folder %LOCALAPPDATA%\GameTime as a line like “program.exe=Game name”." data-fr="Ce qui est envoyé au serveur : pour les jeux — le nom du jeu, l’heure de début et de fin de chaque session, le temps au premier plan et le nom de l’ordinateur ; pour le temps d’écran — le nombre de secondes par jour pendant lesquelles chaque programme était devant vous (uniquement le nom du programme : ni titres de fenêtres, ni adresses de sites, ni frappes au clavier). Le temps d’écran n’est visible que par vous. Le programme ne conserve pas votre mot de passe. Les sessions de moins d’une minute ne sont pas comptées. Un jeu hors Steam peut aussi être ajouté au fichier games.txt du dossier %LOCALAPPDATA%\GameTime, par une ligne du type « program.exe=Nom du jeu ».">Что уходит на сервер: об играх — название игры, время начала и конца сессии, время в фокусе и имя компьютера; об экранном времени — сколько секунд за день каждая программа была перед вами (только название программы: без заголовков окон, адресов сайтов и нажатий клавиш). Экранное время видите только вы. Пароль программа не хранит. Сессии короче минуты не считаются. Игру не из Steam можно добавить в файл games.txt в папке %LOCALAPPDATA%\GameTime строкой вида «program.exe=Название игры».</div>
     </div>
   </section>
 </div>
@@ -345,6 +352,15 @@ var Api = (function () {
     patch: function (path, body) { return rest('PATCH', path, body, 'return=representation'); },
     del: function (path) { return rest('DELETE', path, undefined, 'return=representation'); },
     // every session of the given people, oldest first (the server hands out at most 1000 rows per request)
+    screen: function (id) {
+      var out = [], page = 1000;
+      function next(from) {
+        return rest('GET', 'screen_time?select=day,program,seconds,is_game&user_id=eq.' + id + '&order=day.asc,program.asc,device.asc&limit=' + page + '&offset=' + from).then(function (rows) {
+          out = out.concat(rows || []); return rows && rows.length === page && out.length < 40000 ? next(from + page) : out;
+        });
+      }
+      return next(0);
+    },
     sessions: function (ids) {
       var out = [], page = 1000, filter = ids.length === 1 ? 'user_id=eq.' + ids[0] : 'user_id=in.(' + ids.join(',') + ')';
       function next(from) {
@@ -369,6 +385,7 @@ function total(S, from, to) { var s = 0; S.forEach(function (x) { var a = Math.m
 // ---------- the statistics report (same picture as the personal page it grew from) ----------
 var Report = (function () {
   var range = 7, S = [], bound = false, tip;
+  var SC = [], OWN = false;                                          // screen time rows {day, d, p, sec, game}; shown on one's own page only
   var PAL = ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#0aac23', '#9887ef', '#eb6263'], OTHER = '#6f6f6f', COL = {}, order = [];
   function ranges() { return [[7, L('7 дней', '7 days', '7 jours')], [14, L('14 дней', '14 days', '14 jours')], [30, L('30 дней', '30 days', '30 jours')], [0, L('Всё время', 'All time', 'Depuis le début')]]; }
   var HASART = false, ART = {};                                      // game name -> Steam app number (sent by the tracker for Steam games)
@@ -490,6 +507,7 @@ var Report = (function () {
 
   function render() {
     var now = new Date(), today = sod(now), tomorrow = addDays(today, 1), first = S.length ? S[0].s : now, fl = $('filters');
+    if (SC.length && SC[0].d < first) first = SC[0].d;
     Array.prototype.forEach.call(fl.querySelectorAll('button'), function (b) { b.className = (+b.getAttribute('data-r') === range) ? 'on' : ''; });
     var from = range ? addDays(today, -(range - 1)) : sod(first);
     if (!range && (tomorrow - from) / 864e5 > 120) from = addDays(today, -119);          // the daily chart shows at most 120 days
@@ -538,6 +556,7 @@ var Report = (function () {
       gh += '</table>';
     }
     $('games').innerHTML = gh;
+    drawScreen(from, days, today, periodName);
 
     var list = S.filter(function (x) { return x.e > from; }).reverse(), shown = list.slice(0, 60), sh = '';
     $('sessSub').textContent = periodName + (list.length ? L(' · показано ' + shown.length + ' из ' + list.length + ', новые сверху', ' · showing ' + shown.length + ' of ' + list.length + ', newest first', ' · ' + shown.length + ' affichées sur ' + list.length + ', les plus récentes en premier') : '');
@@ -554,8 +573,61 @@ var Report = (function () {
     $('sessions').innerHTML = sh;
   }
 
+  // ----- screen time: active time at the computer per program (the owner's eyes only)
+  var SCO = '#338ced', SCG = '#e76624';
+  function drawScreen(from, days, today, periodName) {
+    var card = $('screenCard'); card.hidden = !OWN; if (!OWN) return;
+    var note = L('Считается только активное время: после 5 минут без мыши и клавиатуры счёт останавливается (в играх и при видео на весь экран — нет). Записывается только название программы — без заголовков окон и адресов сайтов. Это видите только вы: друзьям показываются одни игры.',
+                 'Only active time counts: after 5 minutes without mouse or keyboard the count stops (not in games or full-screen video). Only the program’s name is recorded — no window titles or web addresses. Only you can see this: friends are shown games only.',
+                 'Seul le temps actif compte : après 5 minutes sans souris ni clavier, le compteur s’arrête (sauf dans les jeux et les vidéos en plein écran). Seul le nom du programme est enregistré — ni titres de fenêtres ni adresses de sites. Vous seul voyez ceci : vos amis ne voient que les jeux.');
+    if (!SC.length) {
+      $('screenSub').innerHTML = L('Здесь появится всё время за компьютером с разбивкой по программам. Для этого нужна программа учёта версии 3.0 или новее: закройте старую (значок возле часов → «Закрыть программу»), затем <a class="link" href="GameTime.exe" download>скачайте</a> и запустите новую.',
+                                   'All your time at the computer will appear here, broken down by program. It needs the tracking program version 3.0 or later: close the old one (the icon near the clock → «Закрыть программу», “Close the program”), then <a class="link" href="GameTime.exe" download>download</a> and run the new one.',
+                                   'Tout votre temps passé sur l’ordinateur apparaîtra ici, réparti par programme. Il faut le programme de suivi en version 3.0 ou plus récente : fermez l’ancien (l’icône près de l’horloge → «Закрыть программу», « Fermer le programme »), puis <a class="link" href="GameTime.exe" download>téléchargez</a> et lancez le nouveau.');
+      $('screenLegend').innerHTML = ''; $('screenDaily').innerHTML = ''; $('screenProgs').innerHTML = ''; $('screenNote').textContent = '';
+      return;
+    }
+    var byDay = {}, progs = {}, sum = 0, sumG = 0, tToday = 0, tk = dkey(today);
+    days.forEach(function (d) { byDay[dkey(d)] = { o: 0, g: 0, top: {} }; });
+    SC.forEach(function (r) {
+      if (r.day === tk) tToday += r.sec;
+      var k = byDay[r.day]; if (!k) return;
+      if (r.game) { k.g += r.sec; sumG += r.sec; } else k.o += r.sec;
+      k.top[r.p] = (k.top[r.p] || 0) + r.sec; sum += r.sec;
+      var p = progs[r.p] || (progs[r.p] = { t: 0, days: {}, game: false }); p.t += r.sec; p.days[r.day] = 1; if (r.game) p.game = true;
+    });
+    var since = SC[0].d > from ? SC[0].d : from, nDays = Math.max(1, Math.round((addDays(today, 1) - since) / 864e5));
+    $('screenSub').textContent = L('Сегодня ', 'Today ', 'Aujourd’hui ') + fmt(tToday) + ' · ' + periodName + L(' · всего ', ' · total ', ' · total ') + fmt(sum) +
+      L(', в среднем ' + fmt(sum / nDays) + ' в день', ', ' + fmt(sum / nDays) + ' a day on average', ', ' + fmt(sum / nDays) + ' par jour en moyenne') +
+      (sumG ? L(' · из них игры ', ' · games ', ' · dont jeux ') + fmt(sumG) : '');
+    $('screenLegend').innerHTML = sumG ? '<span><i style="background:' + SCO + '"></i>' + L('Программы', 'Programs', 'Programmes') + '</span><span><i style="background:' + SCG + '"></i>' + L('Игры', 'Games', 'Jeux') + '</span>' : '';
+    var dw = $('screenDaily').clientWidth || 600, every = Math.ceil(days.length / Math.max(3, Math.min(12, Math.floor((dw - 46) / 44))));
+    chart($('screenDaily'), days.map(function (d, i) {
+      var k = byDay[dkey(d)], t = k.o + k.g, names = Object.keys(k.top).sort(function (a, b) { return k.top[b] - k.top[a]; }), rows = '';
+      names.slice(0, 5).forEach(function (n) { rows += '<div><span><i style="background:' + (progs[n].game ? SCG : SCO) + '"></i>' + esc(n) + '</span><span>' + fmt(k.top[n]) + '</span></div>'; });
+      if (names.length > 5) rows += '<div><span class="muted">' + L('ещё ', 'and ', 'et ') + (names.length - 5) + L('', ' more', ' de plus') + '</span><span></span></div>';
+      return { label: dm(d), show: (days.length - 1 - i) % every === 0, segs: [{ color: SCO, v: k.o }, { color: SCG, v: k.g }],
+               tip: '<b>' + dm(d) + ', ' + WDL[(d.getDay() + 6) % 7] + '</b>' + (t ? rows + '<div class="tot"><span>' + L('Всего', 'Total', 'Total') + '</span><span>' + fmt(t) + '</span></div>' : '<span class="muted">' + L('нет данных', 'no data', 'pas de données') + '</span>') };
+    }));
+    var list = Object.keys(progs).sort(function (a, b) { return progs[b].t - progs[a].t; }), h = '';
+    if (!list.length) h = '<div class="empty">' + L('За этот период данных нет', 'No data for this period', 'Pas de données pour cette période') + '</div>';
+    else {
+      var top = list.slice(0, 12), rest = list.slice(12), restT = rest.reduce(function (a, n) { return a + progs[n].t; }, 0);
+      h = '<table><tr><th>' + L('Программа', 'Program', 'Programme') + '</th><th>' + L('Время', 'Time', 'Temps') + '</th><th>' + L('Доля', 'Share', 'Part') + '</th><th class="r m-hide">' + L('Дней', 'Days', 'Jours') + '</th></tr>';
+      top.forEach(function (n) {
+        var p = progs[n], q = sum ? p.t / sum : 0, c = p.game ? (COL[n] || SCG) : SCO;
+        h += '<tr><td class="gcell">' + (p.game ? cap(n) : '') + '<i class="sw" style="background:' + c + '"></i>' + esc(n) + (p.game ? ' <span class="muted">· ' + L('игра', 'game', 'jeu') + '</span>' : '') + '</td><td>' + fmt(p.t) + '</td>' +
+             '<td><span class="share" style="--p:' + q.toFixed(3) + ';background:' + c + '"></span>' + Math.round(q * 100) + '%</td><td class="r m-hide">' + Object.keys(p.days).length + '</td></tr>';
+      });
+      if (rest.length) h += '<tr><td class="gcell muted">' + L('Остальные программы: ', 'Other programs: ', 'Autres programmes : ') + rest.length + '</td><td>' + fmt(restT) + '</td><td><span class="share" style="--p:' + (sum ? restT / sum : 0).toFixed(3) + ';background:' + OTHER + '"></span>' + Math.round((sum ? restT / sum : 0) * 100) + '%</td><td class="r m-hide"></td></tr>';
+      h += '</table>';
+    }
+    $('screenProgs').innerHTML = h; $('screenNote').textContent = note;
+  }
+
   return {
-    show: function (sessions, art) {
+    show: function (sessions, art, scr, own) {
+      if (scr) { SC = scr; OWN = !!own; }
       S = sessions; ART = art || {}; HASART = Object.keys(ART).length > 0; tip = $('tip');
       var now = new Date(), today = sod(now), tomorrow = addDays(today, 1), first = S.length ? S[0].s : now;
       // colour follows the game, not its rank: games take the palette in alphabetical order
@@ -594,10 +666,10 @@ var Report = (function () {
       S.forEach(function (x) { if (!longest || x.e - x.s > longest.e - longest.s) longest = x; });
       function tile(k, v, d) { return '<div class="card tile"><div class="k">' + k + '</div><div class="v">' + v + '</div><div class="d">' + d + '</div></div>'; }
       $('tiles').innerHTML =
-        tile(L('Сегодня', 'Today', 'Aujourd’hui'), fmt(tToday), L('вчера ', 'yesterday ', 'hier ') + fmt(tYest)) +
-        tile(L('За 7 дней', 'Last 7 days', '7 derniers jours'), fmt(t7), L('в среднем ' + fmt(t7 / 7) + ' в день · неделей раньше ', fmt(t7 / 7) + ' a day on average · the week before ', fmt(t7 / 7) + ' par jour en moyenne · la semaine d’avant ') + fmt(t7p)) +
-        tile(L('За 30 дней', 'Last 30 days', '30 derniers jours'), fmt(t30), L('в среднем ' + fmt(t30 / Math.min(30, daysAll)) + ' в день', fmt(t30 / Math.min(30, daysAll)) + ' a day on average', fmt(t30 / Math.min(30, daysAll)) + ' par jour en moyenne')) +
-        tile(L('За всё время', 'All time', 'Depuis le début'), fmt(tAll), S.length + L(' сессий', S.length === 1 ? ' session' : ' sessions', S.length === 1 ? ' session' : ' sessions') + (longest ? L(' · самая длинная ', ' · longest ', ' · la plus longue ') + fmt((longest.e - longest.s) / 1000) : ''));
+        tile(L('Игры сегодня', 'Games today', 'Jeux aujourd’hui'), fmt(tToday), L('вчера ', 'yesterday ', 'hier ') + fmt(tYest)) +
+        tile(L('Игры за 7 дней', 'Games, last 7 days', 'Jeux, 7 derniers jours'), fmt(t7), L('в среднем ' + fmt(t7 / 7) + ' в день · неделей раньше ', fmt(t7 / 7) + ' a day on average · the week before ', fmt(t7 / 7) + ' par jour en moyenne · la semaine d’avant ') + fmt(t7p)) +
+        tile(L('Игры за 30 дней', 'Games, last 30 days', 'Jeux, 30 derniers jours'), fmt(t30), L('в среднем ' + fmt(t30 / Math.min(30, daysAll)) + ' в день', fmt(t30 / Math.min(30, daysAll)) + ' a day on average', fmt(t30 / Math.min(30, daysAll)) + ' par jour en moyenne')) +
+        tile(L('Игры за всё время', 'Games, all time', 'Jeux, depuis le début'), fmt(tAll), S.length + L(' сессий', S.length === 1 ? ' session' : ' sessions', S.length === 1 ? ' session' : ' sessions') + (longest ? L(' · самая длинная ', ' · longest ', ' · la plus longue ') + fmt((longest.e - longest.s) / 1000) : ''));
 
       var fl = $('filters'); fl.innerHTML = '<span>' + L('Период', 'Period', 'Période') + '</span>';
       ranges().forEach(function (r) {
@@ -649,11 +721,14 @@ var App = (function () {
     $('sub').textContent = L('Загрузка…', 'Loading…', 'Chargement…'); $('now').innerHTML = ''; $('startCard').hidden = true; $('report').hidden = true;
     // the pictures are an extra: if they cannot be read, the statistics still open, just without them
     var pics = Api.get('game_art?select=game,steam_app&user_id=eq.' + id).then(function (r) { var m = {}; (r || []).forEach(function (a) { m[a.game] = a.steam_app; }); return m; }, function () { return {}; });
-    Promise.all([Api.sessions([id]), pics]).then(function (both) {
+    // screen time is the owner's alone; if it cannot be read, the rest still opens
+    var scr = watching ? Promise.resolve([]) : Api.screen(id).then(function (r) { return r; }, function () { return []; });
+    Promise.all([Api.sessions([id]), pics, scr]).then(function (both) {
       if (seq !== loadSeq) return;
-      var rows = both[0], art = both[1];
+      var rows = both[0], art = both[1], own = !watching;
+      var sc = (both[2] || []).map(function (r) { var q = String(r.day).split('-'); return { day: r.day, d: new Date(+q[0], +q[1] - 1, +q[2]), p: r.program, sec: +r.seconds || 0, game: !!r.is_game }; }).filter(function (r) { return r.sec > 0 && !isNaN(r.d); });
       var S = toSessions(rows), card = $('startCard');
-      if (!S.length) {
+      if (!S.length && !sc.length) {
         $('sub').textContent = '';
         card.hidden = false;
         if (watching) card.innerHTML = '<h2>' + L('Пока пусто', 'Nothing here yet', 'Rien pour l’instant') + '</h2><div class="h2s" style="margin-bottom:0">' + (who && who.share_with_friends === false ? L('Этот пользователь не показывает свою статистику друзьям.', 'This user does not show their statistics to friends.', 'Cet utilisateur ne montre pas ses statistiques à ses amis.') : L('У этого пользователя ещё нет записанных игровых сессий.', 'This user has no recorded game sessions yet.', 'Cet utilisateur n’a pas encore de sessions de jeu enregistrées.')) + '</div>';
@@ -668,7 +743,7 @@ var App = (function () {
           '<li>En attendant, vous pouvez ajouter des amis dans la section « Amis » — votre nom d’utilisateur : <b>@' + esc(me.username) + '</b>.</li></ol>');
         return;
       }
-      $('report').hidden = false; Report.show(S, art);
+      $('report').hidden = false; Report.show(S, art, sc, own);
     }).catch(function (e) { if (seq === loadSeq) $('sub').textContent = L('Не удалось загрузить статистику: ', 'Could not load the statistics: ', 'Impossible de charger les statistiques : ') + e.message; });
   }
 
