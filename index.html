@@ -237,8 +237,10 @@
 
   <section id="v-library" hidden>
     <div class="sub" id="libSub"></div>
+    <div class="filters" id="libRange"></div>
     <div class="filters" id="libSort"></div>
     <div class="lib" id="lib"></div>
+    <div class="h2s" id="libNote" style="margin:12px 0 0" hidden></div>
   </section>
 
   <section id="v-friends" hidden>
@@ -819,20 +821,27 @@ var App = (function () {
   }
 
   // ----- library: every game with recorded time, like a shelf: picture, time played, last launch -----
-  var libSort = 'recent', libData = null;
+  // "All time" shows the hours Steam itself shows (the tracker reads them from Steam on the computer); a game that is not
+  // from Steam, and any period (7, 14, 30 days), is counted from the sessions recorded here.
+  var libSort = 'recent', libRange = 0, libData = null;
   function when(d) {
     var today = sod(new Date()), day = sod(d), diff = Math.round((today - day) / 864e5);
     var date = diff === 0 ? L('сегодня', 'today', 'aujourd’hui') : diff === 1 ? L('вчера', 'yesterday', 'hier') : dm(d) + '.' + d.getFullYear();
     return date + L(' в ', ' at ', ' à ') + hm(d);
   }
-  function drawLibrary() {
-    var G = libData || [], box = $('lib'), bar = $('libSort');
-    bar.innerHTML = '<span>' + L('Сортировка', 'Sort by', 'Trier par') + '</span>';
-    [['recent', L('Недавние', 'Recent', 'Récents')], ['time', L('По времени', 'Time played', 'Temps de jeu')], ['name', L('По названию', 'Name', 'Nom')]].forEach(function (m) {
-      var b = document.createElement('button'); b.type = 'button'; b.textContent = m[1]; b.className = m[0] === libSort ? 'on' : '';
-      b.addEventListener('click', function () { libSort = m[0]; drawLibrary(); }); bar.appendChild(b);
+  function steamHours(min) { return min < 60 ? min + L(' мин', ' min', ' min') : (min / 60).toFixed(1).replace('.', LANG === 'en' ? '.' : ',') + L(' ч', ' h', ' h'); }   // the way Steam writes it
+  function libButtons(bar, title, list, cur, pick) {
+    bar.innerHTML = '<span>' + title + '</span>';
+    list.forEach(function (m) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = m[1]; b.className = m[0] === cur ? 'on' : '';
+      b.addEventListener('click', function () { pick(m[0]); drawLibrary(); }); bar.appendChild(b);
     });
-    bar.hidden = G.length < 2;
+  }
+  function drawLibrary() {
+    var G = libData || [], box = $('lib');
+    libButtons($('libRange'), L('Период', 'Period', 'Période'), [[0, L('Всё время', 'All time', 'Depuis le début')], [7, L('7 дней', '7 days', '7 jours')], [14, L('14 дней', '14 days', '14 jours')], [30, L('30 дней', '30 days', '30 jours')]], libRange, function (v) { libRange = v; });
+    libButtons($('libSort'), L('Сортировка', 'Sort by', 'Trier par'), [['recent', L('Недавние', 'Recent', 'Récents')], ['time', L('По времени', 'Time played', 'Temps de jeu')], ['name', L('По названию', 'Name', 'Nom')]], libSort, function (v) { libSort = v; });
+    $('libRange').hidden = !G.length; $('libSort').hidden = G.length < 2; $('libNote').hidden = !G.length;
     if (!G.length) {
       $('libSub').textContent = '';
       box.innerHTML = '<div class="card" style="grid-column:1/-1"><h2>' + L('В библиотеке пока пусто', 'The library is empty so far', 'La bibliothèque est encore vide') + '</h2><div class="h2s" style="margin-bottom:0">' +
@@ -841,29 +850,44 @@ var App = (function () {
           'Un jeu apparaît ici après sa première session enregistrée. Le programme de suivi trouve tout seul les jeux Steam ; pour ajouter les autres, voyez « Statistiques », carte « Jeux ».') + '</div></div>';
       return;
     }
-    var sum = G.reduce(function (a, g) { return a + g.t; }, 0);
-    $('libSub').textContent = L('Игр: ', 'Games: ', 'Jeux : ') + G.length + L(' · всего наиграно ', ' · total time played ', ' · temps de jeu total ') + fmt(sum);
-    var list = G.slice().sort(libSort === 'time' ? function (a, b) { return b.t - a.t; } : libSort === 'name' ? function (a, b) { return a.name.localeCompare(b.name); } : function (a, b) { return b.last - a.last; });
+    var from = libRange ? addDays(sod(new Date()), -(libRange - 1)) : null, anySteam = false;
+    // seconds shown for a game: Steam's own total for "all time" when known, otherwise what was recorded here
+    G.forEach(function (g) {
+      if (!from) { g.steam = g.min > 0; g.v = g.steam ? g.min * 60 : g.t; if (g.steam) anySteam = true; }
+      else { g.steam = false; g.v = 0; g.S.forEach(function (x) { var a = Math.max(x.s, from), b = x.e; if (b > a) g.v += (b - a) / 1000; }); }
+    });
+    var sum = G.reduce(function (a, g) { return a + g.v; }, 0);
+    $('libSub').textContent = L('Игр: ', 'Games: ', 'Jeux : ') + G.length + ' · ' + (from ? L('за ' + libRange + ' дней наиграно ', 'played in the last ' + libRange + ' days: ', 'joué ces ' + libRange + ' derniers jours : ') : L('всего наиграно ', 'total time played ', 'temps de jeu total ')) + fmt(sum);
+    $('libNote').textContent = from
+      ? L('Время за период считается по сессиям, записанным программой учёта.', 'Time in a period is counted from the sessions recorded by the tracking program.', 'Le temps sur une période est compté d’après les sessions enregistrées par le programme de suivi.')
+      : anySteam ? L('Общее время игр из Steam — то же, что показывает сам Steam (обновляется после выхода из игры). У игр не из Steam — время, записанное программой учёта.', 'Total time of Steam games is what Steam itself shows (it updates after you leave the game). For games that are not from Steam it is the time recorded by the tracking program.', 'Le temps total des jeux Steam est celui qu’affiche Steam lui-même (mis à jour après la sortie du jeu). Pour les jeux hors Steam, c’est le temps enregistré par le programme de suivi.')
+      : L('Показано время, записанное программой учёта. Часы из Steam появятся, когда программа обновится до версии 3.4 и вы поиграете в игру из Steam.', 'This is the time recorded by the tracking program. Steam’s own hours will appear once the program has updated to version 3.4 and you have played a Steam game.', 'Voici le temps enregistré par le programme de suivi. Les heures de Steam apparaîtront quand le programme sera passé en version 3.4 et que vous aurez joué à un jeu Steam.');
+    var list = G.slice().sort(libSort === 'time' ? function (a, b) { return b.v - a.v || b.last - a.last; } : libSort === 'name' ? function (a, b) { return a.name.localeCompare(b.name); } : function (a, b) { return b.last - a.last; });
     box.innerHTML = list.map(function (g) {
       var letters = g.name.split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase();
       var base = 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/' + g.app + '/';
       var pic = g.app ? '<img src="' + base + 'header.jpg" alt="" loading="lazy" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=\'' + base + 'capsule_231x87.jpg\'}else{this.remove()}">' : '';
+      var label = from ? L('За ' + libRange + ' дней', 'Last ' + libRange + ' days', libRange + ' derniers jours') : L('Наиграно', 'Time played', 'Temps de jeu');
+      var value = g.steam ? steamHours(g.min) : g.v > 0 ? fmt(g.v) : '<span class="muted">—</span>';
       return '<div class="game"><div class="art">' + esc(letters) + pic + (g.live ? '<span class="live">' + L('идёт сейчас', 'playing now', 'en cours') + '</span>' : '') + '</div><div class="gi"><b title="' + esc(g.name) + '">' + esc(g.name) + '</b>' +
-        '<div class="row"><span>' + L('Наиграно', 'Time played', 'Temps de jeu') + '</span><span>' + fmt(g.t) + '</span></div>' +
+        '<div class="row"><span>' + label + '</span><span>' + value + '</span></div>' +
         '<div class="row"><span>' + L('Последний запуск', 'Last launched', 'Dernier lancement') + '</span><span>' + when(g.last) + '</span></div>' +
         '<div class="row"><span>' + L('Запусков', 'Sessions', 'Sessions') + '</span><span>' + g.n + '</span></div></div></div>';
     }).join('');
   }
   function loadLibrary() {
     var seq = ++loadSeq;
-    if (!libData) { $('libSub').textContent = L('Загрузка…', 'Loading…', 'Chargement…'); $('lib').innerHTML = ''; $('libSort').hidden = true; } else drawLibrary();
-    var pics = Api.get('game_art?select=game,steam_app&user_id=eq.' + me.id).then(function (r) { var m = {}; (r || []).forEach(function (a) { m[a.game] = a.steam_app; }); return m; }, function () { return {}; });
+    if (!libData) { $('libSub').textContent = L('Загрузка…', 'Loading…', 'Chargement…'); $('lib').innerHTML = ''; $('libSort').hidden = true; $('libRange').hidden = true; $('libNote').hidden = true; } else drawLibrary();
+    // Steam's minutes are an extra: if that column cannot be read, the pictures are still asked for without it
+    function art(cols) { return Api.get('game_art?select=' + cols + '&user_id=eq.' + me.id); }
+    var pics = art('game,steam_app,steam_minutes').then(null, function () { return art('game,steam_app'); }).then(function (r) { var m = {}; (r || []).forEach(function (a) { m[a.game] = a; }); return m; }, function () { return {}; });
     Promise.all([Api.sessions([me.id]), pics]).then(function (both) {
       if (seq !== loadSeq) return;
       var by = {};
       toSessions(both[0]).forEach(function (x) {
-        var g = by[x.g] || (by[x.g] = { name: x.g, t: 0, n: 0, last: x.s, live: false, app: parseInt(both[1][x.g], 10) || 0 });
-        g.t += (x.e - x.s) / 1000; g.n++; if (x.s > g.last) g.last = x.s; if (x.live) g.live = true;
+        var a = both[1][x.g] || {};
+        var g = by[x.g] || (by[x.g] = { name: x.g, t: 0, n: 0, last: x.s, live: false, app: parseInt(a.steam_app, 10) || 0, min: parseInt(a.steam_minutes, 10) || 0, S: [] });
+        g.t += (x.e - x.s) / 1000; g.n++; g.S.push(x); if (x.s > g.last) g.last = x.s; if (x.live) g.live = true;
       });
       libData = Object.keys(by).map(function (k) { return by[k]; }); drawLibrary();
     }).catch(function (e) { if (seq === loadSeq) $('libSub').textContent = L('Не удалось загрузить библиотеку: ', 'Could not load the library: ', 'Impossible de charger la bibliothèque : ') + e.message; });
