@@ -257,7 +257,7 @@
 <script>
 // ---------- the page keeps itself up to date ----------
 // Every 5 minutes, and when the tab or app window comes back into view, it reads its own file from the server; if that
-// differs from what is running, the page reloads itself (not while something is being typed into a field).
+// differs from what is running here, the page reloads itself (not while something is being typed into a field).
 (function () {
   var self = document.currentScript, mine = norm(self ? self.textContent : ''), seen = null, last = 0, waiting = false, KEY = 'gametime-fresh';
   function norm(t) { return String(t).replace(/\r\n?/g, '\n'); }
