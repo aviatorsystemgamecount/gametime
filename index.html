@@ -247,13 +247,48 @@
         <li data-en="Done. The program lives in the notification area (the icon near the clock) and starts together with Windows. The AGCOUNT shortcut and a double click on the icon open your statistics — in the browser or as an app, in a window of its own, whichever you pick. It finds Steam games by itself, and any other game can be added by hand: right-click the icon and choose «Мои игры (не из Steam)…» (“My games (not from Steam)”); statistics appear here about a minute after you start playing." data-fr="C’est prêt. Le programme se trouve dans la zone de notification (l’icône près de l’horloge) et démarre avec Windows. Le raccourci AGCOUNT et un double-clic sur l’icône ouvrent vos statistiques — au choix dans le navigateur ou comme une application, dans sa propre fenêtre. Le programme trouve lui-même les jeux Steam, et tout autre jeu peut être ajouté à la main : faites un clic droit sur l’icône et choisissez «Мои игры (не из Steam)…» (« Mes jeux (hors Steam) ») ; les statistiques apparaissent ici environ une minute après le début de la partie.">Готово. Программа работает в области уведомлений (значок возле часов) и запускается вместе с Windows. Ярлык AGCOUNT и двойной щелчок по значку открывают статистику — на выбор в браузере или как приложение, в отдельном окне. Игры из Steam программа находит сама, а любые другие можно добавить вручную: щёлкните по значку правой кнопкой и выберите «Мои игры (не из Steam)…»; статистика появляется здесь примерно через минуту после начала игры.</li>
       </ol>
       <div class="h2s" style="margin:12px 0 0" data-en="What is sent to the server: for games — the game’s name, the start and end time of each session, the time in focus and the computer’s name; for screen time — how many seconds a day each program was in front of you (the program’s name only: no window titles, web addresses or keystrokes). Screen time is visible to you alone. The program does not store your password. Sessions shorter than a minute are not counted. A game that is not from Steam can also be added to the file games.txt in the folder %LOCALAPPDATA%\GameTime as a line like “program.exe=Game name”." data-fr="Ce qui est envoyé au serveur : pour les jeux — le nom du jeu, l’heure de début et de fin de chaque session, le temps au premier plan et le nom de l’ordinateur ; pour le temps d’écran — le nombre de secondes par jour pendant lesquelles chaque programme était devant vous (uniquement le nom du programme : ni titres de fenêtres, ni adresses de sites, ni frappes au clavier). Le temps d’écran n’est visible que par vous. Le programme ne conserve pas votre mot de passe. Les sessions de moins d’une minute ne sont pas comptées. Un jeu hors Steam peut aussi être ajouté au fichier games.txt du dossier %LOCALAPPDATA%\GameTime, par une ligne du type « program.exe=Nom du jeu ».">Что уходит на сервер: об играх — название игры, время начала и конца сессии, время в фокусе и имя компьютера; об экранном времени — сколько секунд за день каждая программа была перед вами (только название программы: без заголовков окон, адресов сайтов и нажатий клавиш). Экранное время видите только вы. Пароль программа не хранит. Сессии короче минуты не считаются. Игру не из Steam можно добавить в файл games.txt в папке %LOCALAPPDATA%\GameTime строкой вида «program.exe=Название игры».</div>
-      <div class="h2s" style="margin:8px 0 0" data-en="From version 3.1 on the program updates itself: every few hours it checks this site, downloads a newer version and restarts when you are not in a game. Only a file signed by the publisher is installed." data-fr="À partir de la version 3.1, le programme se met à jour tout seul : toutes les quelques heures, il consulte ce site, télécharge la nouvelle version et redémarre quand vous n’êtes pas en jeu. Seul un fichier signé par l’éditeur est installé.">Начиная с версии 3.1 программа обновляется сама: раз в несколько часов проверяет этот сайт, скачивает новую версию и перезапускается, когда вы не в игре. Устанавливается только файл с подписью издателя.</div>
+      <div class="h2s" style="margin:8px 0 0" data-en="From version 3.1 on the program updates itself: every hour it checks this site, downloads a newer version and restarts when you are not in a game. Only a file signed by the publisher is installed." data-fr="À partir de la version 3.1, le programme se met à jour tout seul : toutes les heures, il consulte ce site, télécharge la nouvelle version et redémarre quand vous n’êtes pas en jeu. Seul un fichier signé par l’éditeur est installé.">Начиная с версии 3.1 программа обновляется сама: раз в час проверяет этот сайт, скачивает новую версию и перезапускается, когда вы не в игре. Устанавливается только файл с подписью издателя.</div>
+      <div class="h2s" style="margin:8px 0 0" data-en="This site also keeps itself up to date: an open tab or app window notices a new version within a few minutes and reloads by itself." data-fr="Ce site se met lui aussi à jour tout seul : un onglet ou une fenêtre d’application ouverts remarquent une nouvelle version en quelques minutes et se rechargent d’eux-mêmes.">Сайт тоже обновляется сам: открытая вкладка или окно приложения замечают новую версию в течение нескольких минут и перезагружаются.</div>
     </div>
   </section>
 </div>
 <div class="tip" id="tip"></div>
 
 <script>
+// ---------- the page keeps itself up to date ----------
+// Every 5 minutes, and when the tab or app window comes back into view, it reads its own file from the server; if that
+// differs from what is running, the page reloads itself (not while something is being typed into a field).
+(function () {
+  var self = document.currentScript, mine = norm(self ? self.textContent : ''), seen = null, last = 0, waiting = false, KEY = 'gametime-fresh';
+  function norm(t) { return String(t).replace(/\r\n?/g, '\n'); }
+  function scriptOf(t) { var a = t.indexOf('<script>'), b = t.lastIndexOf('</' + 'script>'); return a < 0 || b < a ? '' : t.slice(a + 8, b); }
+  function mark(t) { var h = 0, i; for (i = 0; i < t.length; i += 7) h = (h * 31 + t.charCodeAt(i)) | 0; return t.length + ':' + h; }
+  try {                                                   // the "?v=…" a reload adds is not part of the address the visitor sees
+    var q = new URLSearchParams(location.search);
+    if (q.has('v')) { q.delete('v'); var rest = q.toString(); history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash); }
+  } catch (e) {}
+  if (location.protocol.indexOf('http') !== 0 || !window.fetch) return;
+  function typing() { var a = document.activeElement; return !!(a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.type !== 'checkbox' && a.value); }
+  function go(t) {
+    if (typing()) { waiting = true; return; }
+    try { if (sessionStorage.getItem(KEY) === mark(t)) return; sessionStorage.setItem(KEY, mark(t)); } catch (e) {}   // one reload per published version
+    var q = new URLSearchParams(location.search); q.set('v', Date.now());                                               // a fresh address: no cache answers it
+    location.replace(location.pathname + '?' + q.toString() + location.hash);
+  }
+  function check() {
+    last = Date.now();
+    fetch(location.pathname + '?v=' + last, { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : null; }).then(function (t) {
+      if (!t || t.indexOf('</html>') < 0) return;
+      t = norm(t);
+      var first = seen === null, changed = first ? scriptOf(t) !== mine : t !== seen;
+      seen = t; waiting = false;
+      if (changed) go(t);
+    }, function () {});
+  }
+  setInterval(function () { if (waiting || Date.now() - last >= 5 * 60000 - 1000) check(); }, 30000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && Date.now() - last > 60000) check(); });
+  setTimeout(check, 4000);
+})();
 'use strict';
 // Project address and publishable key of the Supabase project. Both are public by design: the database itself decides
 // who may read or write what (row level security, see schema.sql), this key only says which project to talk to.
