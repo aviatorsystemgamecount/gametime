@@ -141,37 +141,38 @@
 <!-- ============ sign in / sign up ============ -->
 <div class="lock" id="auth" hidden>
   <form class="lockbox" id="authForm" novalidate>
-    <h1>Игровое время</h1>
+    <h1 data-en="Game Time">Игровое время</h1>
     <div class="rule"></div>
-    <div class="locksub">Учёт часов в играх — для вас и ваших друзей</div>
-    <div class="tabs" id="authTabs"><button type="button" data-m="in" class="on">Вход</button><button type="button" data-m="up">Регистрация</button></div>
+    <div class="locksub" data-en="Track your hours in games — for you and your friends">Учёт часов в играх — для вас и ваших друзей</div>
+    <div class="tabs" id="authTabs"><button type="button" data-m="in" class="on" data-en="Sign in">Вход</button><button type="button" data-m="up" data-en="Sign up">Регистрация</button></div>
     <div id="upOnly" hidden>
-      <label class="l" for="auName">Имя пользователя</label>
+      <label class="l" for="auName" data-en="User name">Имя пользователя</label>
       <input class="field" id="auName" type="text" maxlength="20" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username">
-      <div class="hint">3–20 знаков: латинские буквы, цифры и «_». По этому имени вас найдут друзья.</div>
+      <div class="hint" data-en="3–20 characters: Latin letters, digits and “_”. Friends will find you by this name.">3–20 знаков: латинские буквы, цифры и «_». По этому имени вас найдут друзья.</div>
     </div>
     <label class="l" for="auMail" id="auMailLabel">Почта или имя пользователя</label>
     <input class="field" id="auMail" type="text" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username">
-    <label class="l" for="auPass">Пароль</label>
+    <label class="l" for="auPass" data-en="Password">Пароль</label>
     <input class="field" id="auPass" type="password" autocomplete="current-password">
-    <div class="hint" id="passHint" hidden>Не короче 8 знаков.</div>
+    <div class="hint" id="passHint" hidden data-en="At least 8 characters.">Не короче 8 знаков.</div>
     <button class="btn" type="submit" id="authBtn">Войти</button>
     <div class="lockerr" id="authErr" role="alert"></div>
+    <div style="text-align:center;margin-top:4px"><button type="button" class="ghost langsw" data-full="1"></button></div>
   </form>
 </div>
 
 <!-- ============ the service ============ -->
 <div class="wrap" id="main" hidden>
-  <div class="head"><h1>Игровое время</h1><div class="who"><span id="whoName"></span><button type="button" class="ghost" id="logout">Выйти</button></div></div>
+  <div class="head"><h1 data-en="Game Time">Игровое время</h1><div class="who"><span id="whoName"></span><button type="button" class="ghost langsw"></button><button type="button" class="ghost" id="logout" data-en="Sign out">Выйти</button></div></div>
   <div class="rule"></div>
   <div class="nav" id="nav">
-    <button type="button" data-v="stats">Статистика</button>
-    <button type="button" data-v="friends">Друзья<span class="badge" id="reqBadge" hidden></span></button>
-    <button type="button" data-v="settings">Настройки</button>
+    <button type="button" data-v="stats" data-en="Statistics">Статистика</button>
+    <button type="button" data-v="friends"><span data-en="Friends">Друзья</span><span class="badge" id="reqBadge" hidden></span></button>
+    <button type="button" data-v="settings" data-en="Settings">Настройки</button>
   </div>
 
   <section id="v-stats" hidden>
-    <div class="card now" id="friendBar" hidden><div class="l"><div><b id="friendTitle"></b> <span class="muted" id="friendSub"></span></div></div><button type="button" class="ghost" id="backMine">← Моя статистика</button></div>
+    <div class="card now" id="friendBar" hidden><div class="l"><div><b id="friendTitle"></b> <span class="muted" id="friendSub"></span></div></div><button type="button" class="ghost" id="backMine" data-en="← My statistics">← Моя статистика</button></div>
     <div class="sub" id="sub"></div>
     <div id="now"></div>
     <div class="card" id="startCard" hidden></div>
@@ -179,59 +180,63 @@
       <div class="tiles" id="tiles"></div>
       <div class="filters" id="filters"></div>
       <div class="card">
-        <h2>По дням</h2><div class="h2s" id="dailySub"></div>
+        <h2 data-en="By day">По дням</h2><div class="h2s" id="dailySub"></div>
         <div class="legend" id="legend"></div>
         <div id="daily"></div>
       </div>
       <details class="fold">
-        <summary><b>По времени суток и по дням недели</b> <span class="muted">· нажмите, чтобы развернуть</span></summary>
+        <summary><b data-en="By time of day and day of the week">По времени суток и по дням недели</b> <span class="muted" data-en="· click to expand">· нажмите, чтобы развернуть</span></summary>
         <div class="grid2">
-          <div class="card"><h2>По времени суток</h2><div class="h2s">Сколько всего наиграно в каждый час за период</div><div id="hours"></div></div>
-          <div class="card"><h2>По дням недели</h2><div class="h2s">Среднее время за один такой день в периоде</div><div id="week"></div></div>
+          <div class="card"><h2 data-en="By time of day">По времени суток</h2><div class="h2s" data-en="Total time played in each hour of the day over the period">Сколько всего наиграно в каждый час за период</div><div id="hours"></div></div>
+          <div class="card"><h2 data-en="By day of the week">По дням недели</h2><div class="h2s" data-en="Average time on one such day in the period">Среднее время за один такой день в периоде</div><div id="week"></div></div>
         </div>
       </details>
-      <div class="card gap"><h2>Игры</h2><div class="h2s" id="gamesSub"></div><div id="games"></div></div>
+      <div class="card gap"><h2 data-en="Games">Игры</h2><div class="h2s" id="gamesSub"></div><div id="games"></div></div>
       <details class="fold">
-        <summary><b>Сессии</b> <span class="muted">· нажмите, чтобы развернуть</span></summary>
+        <summary><b data-en="Sessions">Сессии</b> <span class="muted" data-en="· click to expand">· нажмите, чтобы развернуть</span></summary>
         <div class="card gap"><div class="h2s" id="sessSub"></div><div id="sessions"></div></div>
       </details>
-      <div class="foot">«В фокусе» — доля времени, когда окно игры было активным (не свёрнуто).</div>
+      <div class="foot" data-en="“In focus” is the share of time the game window was active (not minimised).">«В фокусе» — доля времени, когда окно игры было активным (не свёрнуто).</div>
     </div>
   </section>
 
   <section id="v-friends" hidden>
     <div class="card">
-      <h2>Добавить друга</h2><div class="h2s">Введите имя пользователя друга. Он увидит заявку у себя в разделе «Друзья».</div>
-      <form class="row" id="addForm"><input class="field" id="addName" type="text" maxlength="20" placeholder="имя пользователя" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"><button class="btn" type="submit" id="addBtn">Отправить заявку</button></form>
+      <h2 data-en="Add a friend">Добавить друга</h2><div class="h2s" data-en="Enter your friend’s user name. They will see the request in their “Friends” section.">Введите имя пользователя друга. Он увидит заявку у себя в разделе «Друзья».</div>
+      <form class="row" id="addForm"><input class="field" id="addName" type="text" maxlength="20" placeholder="имя пользователя" data-en-ph="user name" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"><button class="btn" type="submit" id="addBtn" data-en="Send request">Отправить заявку</button></form>
       <div class="msg" id="addMsg" role="status"></div>
     </div>
-    <div class="card" id="inCard" hidden><h2>Заявки вам</h2><div class="people" id="inList"></div></div>
-    <div class="card" id="outCard" hidden><h2>Ваши заявки</h2><div class="h2s">Ждут ответа</div><div class="people" id="outList"></div></div>
-    <div class="card"><h2>Сравнение</h2><div class="h2s" id="cmpSub">Вы и ваши друзья · нажмите на имя, чтобы открыть статистику друга</div><div id="cmp"></div></div>
+    <div class="card" id="inCard" hidden><h2 data-en="Requests to you">Заявки вам</h2><div class="people" id="inList"></div></div>
+    <div class="card" id="outCard" hidden><h2 data-en="Your requests">Ваши заявки</h2><div class="h2s" data-en="Waiting for an answer">Ждут ответа</div><div class="people" id="outList"></div></div>
+    <div class="card"><h2 data-en="Comparison">Сравнение</h2><div class="h2s" id="cmpSub" data-en="You and your friends · click a name to open that friend’s statistics">Вы и ваши друзья · нажмите на имя, чтобы открыть статистику друга</div><div id="cmp"></div></div>
   </section>
 
   <section id="v-settings" hidden>
     <div class="card form">
-      <h2>Профиль</h2>
+      <h2 data-en="Profile">Профиль</h2>
       <div class="h2s" id="setUser"></div>
-      <label class="l" for="setName">Отображаемое имя (необязательно)</label>
+      <label class="l" for="setName" data-en="Display name (optional)">Отображаемое имя (необязательно)</label>
       <input class="field" id="setName" type="text" maxlength="40" autocomplete="nickname" style="width:100%;max-width:340px">
-      <label class="check" for="setShare"><input id="setShare" type="checkbox"><span>Показывать мою статистику друзьям<br><span class="muted">Если выключить, друзья останутся в списке, но ваших часов не увидят.</span></span></label>
-      <div class="row" style="margin-top:16px"><button class="btn" type="button" id="setSave">Сохранить</button></div>
+      <label class="check" for="setShare"><input id="setShare" type="checkbox"><span data-en="Show my statistics to friends<br><span class='muted'>If you turn this off, friends stay in your list but will not see your hours.</span>">Показывать мою статистику друзьям<br><span class="muted">Если выключить, друзья останутся в списке, но ваших часов не увидят.</span></span></label>
+      <div class="row" style="margin-top:16px"><button class="btn" type="button" id="setSave" data-en="Save">Сохранить</button></div>
       <div class="msg" id="setMsg" role="status"></div>
     </div>
     <div class="card">
-      <h2>Программа учёта</h2>
-      <div class="h2s">Она считает время в играх на вашем компьютере и отправляет его сюда.</div>
-      <div class="row"><a class="btn" href="GameTime.exe" download style="text-decoration:none">Скачать для Windows</a><span class="muted">GameTime.exe · один файл, установка не нужна</span></div>
+      <h2 data-en="Language">Язык</h2>
+      <div class="row" style="margin-top:10px"><button type="button" class="ghost" data-lang="ru">Русский</button><button type="button" class="ghost" data-lang="en">English</button></div>
+    </div>
+    <div class="card">
+      <h2 data-en="Tracking program">Программа учёта</h2>
+      <div class="h2s" data-en="It counts the time you spend in games on your computer and sends it here.">Она считает время в играх на вашем компьютере и отправляет его сюда.</div>
+      <div class="row"><a class="btn" href="GameTime.exe" download style="text-decoration:none" data-en="Download for Windows">Скачать для Windows</a><span class="muted" data-en="GameTime.exe · a single file, no installation needed">GameTime.exe · один файл, установка не нужна</span></div>
       <div class="h2s" id="perfNote" style="margin:12px 0 0;padding:9px 12px;border:1px solid var(--border);border-left:3px solid var(--good);border-radius:8px" data-en="The program barely loads your computer: in the background it takes about 50 MB of memory and less than 0.1% of the processor, and sends a few lines of text to the server no more than once a minute. It does not affect game speed (FPS) or the way your device works.">Программа почти не нагружает компьютер: в фоне она занимает около 50 МБ памяти и меньше 0,1 % процессора, а на сервер отправляет несколько строк текста не чаще раза в минуту. На скорость игр (FPS) и работу устройства она не влияет.</div>
       <ol class="steps" style="margin-top:12px">
-        <li>Запустите скачанный файл. Браузер и Windows могут предупредить о неизвестном издателе — программа пока не подписана. В синем окне «Система Windows защитила ваш компьютер» кнопка запуска спрятана: сначала нажмите «Подробнее», затем «Выполнить в любом случае».
-          <a href="first-run.jpg" target="_blank" rel="noopener"><img class="shot" src="first-run.jpg" width="1096" height="498" loading="lazy" alt="Окно «Система Windows защитила ваш компьютер»: шаг 1 — ссылка «Подробнее», шаг 2 — кнопка «Выполнить в любом случае»"></a></li>
-        <li>В появившемся окне войдите с той же почтой или именем пользователя и паролем, что и на сайте. Там же две галочки: запускать программу вместе с Windows и добавить на рабочий стол ярлык AGAMECOUNT, который открывает вашу статистику.</li>
-        <li>Готово. Программа работает в области уведомлений (значок возле часов) и запускается вместе с Windows. Игры из Steam она находит сама, а любые другие можно добавить вручную: щёлкните по значку правой кнопкой и выберите «Мои игры (не из Steam)…»; статистика появляется здесь примерно через минуту после начала игры.</li>
+        <li><span data-en="Run the downloaded file. Your browser and Windows may warn about an unknown publisher — the program is not signed yet. In the blue “Windows protected your PC” window the run button is hidden: first click “More info”, then “Run anyway”. (The picture shows the Russian version of Windows.)">Запустите скачанный файл. Браузер и Windows могут предупредить о неизвестном издателе — программа пока не подписана. В синем окне «Система Windows защитила ваш компьютер» кнопка запуска спрятана: сначала нажмите «Подробнее», затем «Выполнить в любом случае».</span>
+          <a href="first-run.jpg" target="_blank" rel="noopener"><img class="shot" src="first-run.jpg" width="1096" height="498" loading="lazy" alt="Окно «Система Windows защитила ваш компьютер»: шаг 1 — ссылка «Подробнее», шаг 2 — кнопка «Выполнить в любом случае»" data-en-alt="The “Windows protected your PC” window: step 1 — the “More info” link, step 2 — the “Run anyway” button"></a></li>
+        <li data-en="In the window that appears, sign in with the same e-mail or user name and password as on this site (the program’s own windows are in Russian for now). There are also two checkboxes: start the program together with Windows, and add an AGAMECOUNT shortcut to the desktop that opens your statistics.">В появившемся окне войдите с той же почтой или именем пользователя и паролем, что и на сайте. Там же две галочки: запускать программу вместе с Windows и добавить на рабочий стол ярлык AGAMECOUNT, который открывает вашу статистику.</li>
+        <li data-en="Done. The program lives in the notification area (the icon near the clock) and starts together with Windows. It finds Steam games by itself, and any other game can be added by hand: right-click the icon and choose «Мои игры (не из Steam)…» (“My games (not from Steam)”); statistics appear here about a minute after you start playing.">Готово. Программа работает в области уведомлений (значок возле часов) и запускается вместе с Windows. Игры из Steam она находит сама, а любые другие можно добавить вручную: щёлкните по значку правой кнопкой и выберите «Мои игры (не из Steam)…»; статистика появляется здесь примерно через минуту после начала игры.</li>
       </ol>
-      <div class="h2s" style="margin:12px 0 0">На сервер уходит только название игры, время начала и конца сессии, время в фокусе и имя компьютера. Пароль программа не хранит. Сессии короче минуты не считаются. Игру не из Steam можно добавить в файл games.txt в папке %LOCALAPPDATA%\GameTime строкой вида «program.exe=Название игры».</div>
+      <div class="h2s" style="margin:12px 0 0" data-en="Only the game’s name, the start and end time of each session, the time in focus and the computer’s name are sent to the server. The program does not store your password. Sessions shorter than a minute are not counted. A game that is not from Steam can also be added to the file games.txt in the folder %LOCALAPPDATA%\GameTime as a line like “program.exe=Game name”.">На сервер уходит только название игры, время начала и конца сессии, время в фокусе и имя компьютера. Пароль программа не хранит. Сессии короче минуты не считаются. Игру не из Steam можно добавить в файл games.txt в папке %LOCALAPPDATA%\GameTime строкой вида «program.exe=Название игры».</div>
     </div>
   </section>
 </div>
@@ -251,8 +256,28 @@ function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDat
 function dkey(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
 function dm(d) { return pad(d.getDate()) + '.' + pad(d.getMonth() + 1); }
 function hm(d) { return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
-function fmt(sec) { var m = Math.round(sec / 60), h = Math.floor(m / 60); m = m % 60; return h ? (h + ' ч' + (m ? ' ' + m + ' мин' : '')) : (m + ' мин'); }
-var WD = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'], WDL = ['понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота', 'воскресенье'];
+// ---------- language ----------
+// Russian is the text written in the page; English sits next to it: data-en="…" in the markup, L('русский', 'English') in the code.
+// The choice is remembered in this browser; the first time it follows the browser's own language.
+var LANG = 'ru', WD, WDL;
+try { LANG = localStorage.getItem('gametime-lang') || ''; } catch (e) { LANG = ''; }
+(function () { var m = /[?&]lang=(ru|en)\b/.exec(location.search); if (m) { LANG = m[1]; try { localStorage.setItem('gametime-lang', LANG); } catch (e) {} } })();   // a link can name the language: …/?lang=en
+if (LANG !== 'ru' && LANG !== 'en') LANG = /^(ru|uk|be|kk)/i.test(navigator.language || 'ru') ? 'ru' : 'en';
+function L(ru, en) { return LANG === 'en' ? en : ru; }
+function applyLang() {
+  var each = function (sel, f) { Array.prototype.forEach.call(document.querySelectorAll(sel), f); };
+  document.documentElement.lang = LANG; document.title = L('Игровое время', 'Game Time');
+  WD = L(['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'], ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
+  WDL = L(['понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота', 'воскресенье'], ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']);
+  each('[data-en]', function (el) { if (el._ru === undefined) el._ru = el.innerHTML; el.innerHTML = LANG === 'en' ? el.getAttribute('data-en') : el._ru; });
+  each('[data-en-ph]', function (el) { if (el._ruPh === undefined) el._ruPh = el.placeholder; el.placeholder = LANG === 'en' ? el.getAttribute('data-en-ph') : el._ruPh; });
+  each('[data-en-alt]', function (el) { if (el._ruAlt === undefined) el._ruAlt = el.alt; el.alt = LANG === 'en' ? el.getAttribute('data-en-alt') : el._ruAlt; });
+  // the switch names the language it switches to
+  each('.langsw', function (b) { var full = b.getAttribute('data-full'); b.textContent = LANG === 'en' ? (full ? 'Русский' : 'RU') : (full ? 'English' : 'EN'); b.title = LANG === 'en' ? 'Переключить на русский' : 'Switch to English'; });
+  each('[data-lang]', function (b) { var on = b.getAttribute('data-lang') === LANG; b.style.color = on ? 'var(--ink)' : ''; b.style.borderColor = on ? 'var(--gold)' : ''; });
+}
+function setLang(l) { LANG = l === 'en' ? 'en' : 'ru'; try { localStorage.setItem('gametime-lang', LANG); } catch (e) {} applyLang(); }
+function fmt(sec) { var m = Math.round(sec / 60), h = Math.floor(m / 60), H = L(' ч', ' h'), M = L(' мин', ' min'); m = m % 60; return h ? (h + H + (m ? ' ' + m + M : '')) : (m + M); }
 var LIVE_MS = 12 * 60 * 1000;                        // a "live" session counts as running if it was refreshed within the last 12 minutes
 
 // ---------- talking to the server ----------
@@ -269,17 +294,17 @@ var Api = (function () {
     return fetch(CFG.url + path, { method: method, headers: h, body: body !== undefined ? JSON.stringify(body) : undefined }).then(function (r) {
       return r.text().then(function (t) {
         var d = null; try { d = t ? JSON.parse(t) : null; } catch (e) { d = null; }
-        if (!r.ok) { var er = new Error((d && (d.msg || d.message || d.error_description || d.error)) || ('Ошибка ' + r.status)); er.status = r.status; er.code = d && (d.error_code || d.code) || ''; throw er; }
+        if (!r.ok) { var er = new Error((d && (d.msg || d.message || d.error_description || d.error)) || (L('Ошибка ', 'Error ') + r.status)); er.status = r.status; er.code = d && (d.error_code || d.code) || ''; throw er; }
         return d;
       });
-    }, function () { var er = new Error('Нет связи с сервером. Проверьте интернет и попробуйте ещё раз.'); er.status = 0; throw er; });
+    }, function () { var er = new Error(L('Нет связи с сервером. Проверьте интернет и попробуйте ещё раз.', 'Cannot reach the server. Check your internet connection and try again.')); er.status = 0; throw er; });
   }
   function take(d) {
     if (d && d.access_token && d.user) keep({ access_token: d.access_token, refresh_token: d.refresh_token, expires_at: Date.now() + (d.expires_in || 3600) * 1000, user: { id: d.user.id, email: d.user.email } });
     return d;
   }
   function token() {
-    if (!sess) return Promise.reject(new Error('Вход не выполнен'));
+    if (!sess) return Promise.reject(new Error(L('Вход не выполнен', 'Not signed in')));
     if (Date.now() < sess.expires_at - 60000) return Promise.resolve(sess.access_token);
     if (!refreshing) {
       refreshing = raw('POST', '/auth/v1/token?grant_type=refresh_token', { refresh_token: sess.refresh_token }).then(function (d) { take(d); refreshing = null; return sess.access_token; },
@@ -334,7 +359,7 @@ function total(S, from, to) { var s = 0; S.forEach(function (x) { var a = Math.m
 var Report = (function () {
   var range = 7, S = [], bound = false, tip;
   var PAL = ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#0aac23', '#9887ef', '#eb6263'], OTHER = '#6f6f6f', COL = {}, order = [];
-  var RANGES = [[7, '7 дней'], [14, '14 дней'], [30, '30 дней'], [0, 'Всё время']];
+  function ranges() { return [[7, L('7 дней', '7 days')], [14, L('14 дней', '14 days')], [30, L('30 дней', '30 days')], [0, L('Всё время', 'All time')]]; }
   var HASART = false, ART = {};                                      // game name -> Steam app number (sent by the tracker for Steam games)
   function capUrl(id) { return 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/' + id + '/capsule_231x87.jpg'; }
   // ---- the colour of a game's picture: Steam app number -> '#rrggbb' ('' = could not tell), remembered in this browser
@@ -432,10 +457,10 @@ var Report = (function () {
       c.addEventListener('mouseleave', function () { tip.style.display = 'none'; });
     });
   }
-  function tickLabel(v) { return v < 1 ? Math.round(v * 60) + ' мин' : (Math.round(v * 100) / 100) + ' ч'; }
+  function tickLabel(v) { return v < 1 ? Math.round(v * 60) + L(' мин', ' min') : (Math.round(v * 100) / 100) + L(' ч', ' h'); }
   function chart(el, cols) {                         // cols: [{label, show, segs: [{color, v (seconds)}], tip}]
     var max = 0; cols.forEach(function (c) { c.t = c.segs.reduce(function (a, s) { return a + s.v; }, 0); if (c.t > max) max = c.t; });
-    if (max <= 0) { el.innerHTML = '<div class="empty">За этот период игр не было</div>'; return; }
+    if (max <= 0) { el.innerHTML = '<div class="empty">' + L('За этот период игр не было', 'No games in this period') + '</div>'; return; }
     var maxH = max / 3600, steps = [1 / 12, 0.25, 0.5, 1, 2, 3, 4, 6, 8, 12, 24], step = 24;
     for (var i = 0; i < steps.length; i++) if (maxH / steps[i] <= 4) { step = steps[i]; break; }
     var top = Math.max(step, Math.ceil(maxH / step - 1e-9) * step), h = '<div class="plot">';
@@ -470,29 +495,29 @@ var Report = (function () {
       slices(x, from, function (d, sec) { var k = byDay[dkey(d)]; if (!k) return; k[x.g] = (k[x.g] || 0) + sec; hours[d.getHours()] += sec; wd[(d.getDay() + 6) % 7] += sec; g.t += sec; });
     });
     var present = order.filter(function (n) { return st[n] && st[n].t > 0; }), sum = present.reduce(function (a, n) { return a + st[n].t; }, 0);
-    var periodName = (range ? 'За ' + range + ' дней' : 'За всё время') + ' · ' + dm(from) + '.' + from.getFullYear() + ' — ' + dm(today) + '.' + today.getFullYear();
-    $('gamesSub').textContent = periodName + ' · всего ' + fmt(sum);
-    $('dailySub').textContent = 'Часы за день · ' + dm(from) + ' — ' + dm(today) + ' · всего ' + fmt(sum) + ', в среднем ' + fmt(sum / days.length) + ' в день';
+    var periodName = (range ? L('За ' + range + ' дней', 'Last ' + range + ' days') : L('За всё время', 'All time')) + ' · ' + dm(from) + '.' + from.getFullYear() + ' — ' + dm(today) + '.' + today.getFullYear();
+    $('gamesSub').textContent = periodName + L(' · всего ', ' · total ') + fmt(sum);
+    $('dailySub').textContent = L('Часы за день · ', 'Hours per day · ') + dm(from) + ' — ' + dm(today) + L(' · всего ', ' · total ') + fmt(sum) + L(', в среднем ' + fmt(sum / days.length) + ' в день', ', ' + fmt(sum / days.length) + ' a day on average');
     $('legend').innerHTML = present.length > 1 ? present.map(function (n) { return '<span><i style="background:' + COL[n] + '"></i>' + esc(n) + '</span>'; }).join('') : '';
     var dw = $('daily').clientWidth || 600, every = Math.ceil(days.length / Math.max(3, Math.min(12, Math.floor((dw - 46) / 44))));
     chart($('daily'), days.map(function (d, i) {
       var k = byDay[dkey(d)], t = 0, rows = '', n = 0;
       present.forEach(function (g) { if (k[g]) { t += k[g]; n++; rows += '<div><span><i style="background:' + COL[g] + '"></i>' + esc(g) + '</span><span>' + fmt(k[g]) + '</span></div>'; } });
       return { label: dm(d), show: (days.length - 1 - i) % every === 0, segs: present.map(function (g) { return { color: COL[g], v: k[g] || 0 }; }),
-               tip: '<b>' + dm(d) + ', ' + WDL[(d.getDay() + 6) % 7] + '</b>' + (t ? rows + (n > 1 ? '<div class="tot"><span>Всего</span><span>' + fmt(t) + '</span></div>' : '') : '<span class="muted">игр не было</span>') };
+               tip: '<b>' + dm(d) + ', ' + WDL[(d.getDay() + 6) % 7] + '</b>' + (t ? rows + (n > 1 ? '<div class="tot"><span>' + L('Всего', 'Total') + '</span><span>' + fmt(t) + '</span></div>' : '') : '<span class="muted">' + L('игр не было', 'no games') + '</span>') };
     }));
     chart($('hours'), hours.map(function (v, h) {
-      return { label: pad(h), show: h % 3 === 0, segs: [{ color: 'var(--hue)', v: v }], tip: '<b>' + pad(h) + ':00 — ' + pad((h + 1) % 24) + ':00</b><div><span>За период</span><span>' + fmt(v) + '</span></div>' };
+      return { label: pad(h), show: h % 3 === 0, segs: [{ color: 'var(--hue)', v: v }], tip: '<b>' + pad(h) + ':00 — ' + pad((h + 1) % 24) + ':00</b><div><span>' + L('За период', 'In the period') + '</span><span>' + fmt(v) + '</span></div>' };
     }));
     chart($('week'), wd.map(function (v, i) {
       var avg = wdN[i] ? v / wdN[i] : 0;
-      return { label: WD[i], show: true, segs: [{ color: 'var(--hue)', v: avg }], tip: '<b>' + WDL[i] + '</b><div><span>В среднем</span><span>' + fmt(avg) + '</span></div><div><span>Всего за период</span><span>' + fmt(v) + '</span></div>' };
+      return { label: WD[i], show: true, segs: [{ color: 'var(--hue)', v: avg }], tip: '<b>' + WDL[i] + '</b><div><span>' + L('В среднем', 'Average') + '</span><span>' + fmt(avg) + '</span></div><div><span>' + L('Всего за период', 'Total in the period') + '</span><span>' + fmt(v) + '</span></div>' };
     }));
 
     var gh = '';
-    if (!present.length) gh = '<div class="empty">За этот период игр не было</div>';
+    if (!present.length) gh = '<div class="empty">' + L('За этот период игр не было', 'No games in this period') + '</div>';
     else {
-      gh = '<table><tr><th>Игра</th><th>Время</th><th>Доля</th><th class="r">Сессий</th><th class="r m-hide">Средняя сессия</th><th class="r m-hide">Самая длинная</th><th class="r m-hide">В фокусе</th><th class="r m-hide">Последний раз</th></tr>';
+      gh = '<table><tr><th>' + L('Игра', 'Game') + '</th><th>' + L('Время', 'Time') + '</th><th>' + L('Доля', 'Share') + '</th><th class="r">' + L('Сессий', 'Sessions') + '</th><th class="r m-hide">' + L('Средняя сессия', 'Average session') + '</th><th class="r m-hide">' + L('Самая длинная', 'Longest') + '</th><th class="r m-hide">' + L('В фокусе', 'In focus') + '</th><th class="r m-hide">' + L('Последний раз', 'Last played') + '</th></tr>';
       present.slice().sort(function (a, b) { return st[b].t - st[a].t; }).forEach(function (n) {
         var g = st[n], p = sum ? g.t / sum : 0;
         gh += '<tr><td class="gcell">' + cap(n) + sw(n) + esc(n) + '</td><td>' + fmt(g.t) + '</td><td><span class="share" style="--p:' + p.toFixed(3) + ';background:' + COL[n] + '"></span>' + Math.round(p * 100) + '%</td>' +
@@ -504,13 +529,13 @@ var Report = (function () {
     $('games').innerHTML = gh;
 
     var list = S.filter(function (x) { return x.e > from; }).reverse(), shown = list.slice(0, 60), sh = '';
-    $('sessSub').textContent = periodName + (list.length ? (' · показано ' + shown.length + ' из ' + list.length + ', новые сверху') : '');
-    if (!shown.length) sh = '<div class="empty">За этот период игр не было</div>';
+    $('sessSub').textContent = periodName + (list.length ? L(' · показано ' + shown.length + ' из ' + list.length + ', новые сверху', ' · showing ' + shown.length + ' of ' + list.length + ', newest first') : '');
+    if (!shown.length) sh = '<div class="empty">' + L('За этот период игр не было', 'No games in this period') + '</div>';
     else {
-      sh = '<table><tr><th>Дата</th><th>Игра</th><th>Начало — конец</th><th class="r">Длительность</th><th class="r m-hide">В фокусе</th></tr>';
+      sh = '<table><tr><th>' + L('Дата', 'Date') + '</th><th>' + L('Игра', 'Game') + '</th><th>' + L('Начало — конец', 'Start — end') + '</th><th class="r">' + L('Длительность', 'Duration') + '</th><th class="r m-hide">' + L('В фокусе', 'In focus') + '</th></tr>';
       shown.forEach(function (x) {
         var dur = (x.e - x.s) / 1000;
-        sh += '<tr><td>' + dm(x.s) + ', ' + WD[(x.s.getDay() + 6) % 7] + '</td><td class="gcell">' + cap(x.g) + sw(x.g) + esc(x.g) + '</td><td>' + hm(x.s) + ' — ' + (x.live ? 'идёт сейчас' : hm(x.e)) + '</td><td class="r">' + fmt(dur) + '</td>' +
+        sh += '<tr><td>' + dm(x.s) + ', ' + WD[(x.s.getDay() + 6) % 7] + '</td><td class="gcell">' + cap(x.g) + sw(x.g) + esc(x.g) + '</td><td>' + hm(x.s) + ' — ' + (x.live ? L('идёт сейчас', 'in progress') : hm(x.e)) + '</td><td class="r">' + fmt(dur) + '</td>' +
               '<td class="r m-hide">' + (x.a >= 0 ? Math.round(Math.min(x.a, dur) / dur * 100) + '%' : '<span class="muted">—</span>') + '</td></tr>';
       });
       sh += '</table>';
@@ -547,10 +572,10 @@ var Report = (function () {
         COL[n] = pick || OTHER; if (pick) used.push(pick);
       });
 
-      $('sub').textContent = S.length ? 'Данные с ' + dm(first) + '.' + first.getFullYear() + ' · последняя сессия ' + dm(S[S.length - 1].e) + ' в ' + hm(S[S.length - 1].e) : '';
+      $('sub').textContent = S.length ? L('Данные с ', 'Data since ') + dm(first) + '.' + first.getFullYear() + L(' · последняя сессия ', ' · last session ') + dm(S[S.length - 1].e) + L(' в ', ' at ') + hm(S[S.length - 1].e) : '';
       var live = S.filter(function (x) { return x.live; });
       $('now').innerHTML = live.map(function (x) {
-        return '<div class="card now"><div class="l"><span class="dot" style="background:' + COL[x.g] + '"></span>' + cap(x.g, true) + '<div><b>Сейчас в игре: ' + esc(x.g) + '</b> <span class="muted">· с ' + hm(x.s) + ', уже ' + fmt((x.e - x.s) / 1000) + '</span></div></div></div>';
+        return '<div class="card now"><div class="l"><span class="dot" style="background:' + COL[x.g] + '"></span>' + cap(x.g, true) + '<div><b>' + L('Сейчас в игре: ', 'Playing now: ') + esc(x.g) + '</b> <span class="muted">' + L('· с ' + hm(x.s) + ', уже ' + fmt((x.e - x.s) / 1000), '· since ' + hm(x.s) + ', ' + fmt((x.e - x.s) / 1000) + ' so far') + '</span></div></div></div>';
       }).join('');
       var tToday = total(S, today, tomorrow), tYest = total(S, addDays(today, -1), today), t7 = total(S, addDays(today, -6), tomorrow), t7p = total(S, addDays(today, -13), addDays(today, -6)),
           t30 = total(S, addDays(today, -29), tomorrow), tAll = total(S, new Date(0), tomorrow);
@@ -558,13 +583,13 @@ var Report = (function () {
       S.forEach(function (x) { if (!longest || x.e - x.s > longest.e - longest.s) longest = x; });
       function tile(k, v, d) { return '<div class="card tile"><div class="k">' + k + '</div><div class="v">' + v + '</div><div class="d">' + d + '</div></div>'; }
       $('tiles').innerHTML =
-        tile('Сегодня', fmt(tToday), 'вчера ' + fmt(tYest)) +
-        tile('За 7 дней', fmt(t7), 'в среднем ' + fmt(t7 / 7) + ' в день · неделей раньше ' + fmt(t7p)) +
-        tile('За 30 дней', fmt(t30), 'в среднем ' + fmt(t30 / Math.min(30, daysAll)) + ' в день') +
-        tile('За всё время', fmt(tAll), S.length + ' сессий' + (longest ? ' · самая длинная ' + fmt((longest.e - longest.s) / 1000) : ''));
+        tile(L('Сегодня', 'Today'), fmt(tToday), L('вчера ', 'yesterday ') + fmt(tYest)) +
+        tile(L('За 7 дней', 'Last 7 days'), fmt(t7), L('в среднем ' + fmt(t7 / 7) + ' в день · неделей раньше ', fmt(t7 / 7) + ' a day on average · the week before ') + fmt(t7p)) +
+        tile(L('За 30 дней', 'Last 30 days'), fmt(t30), L('в среднем ' + fmt(t30 / Math.min(30, daysAll)) + ' в день', fmt(t30 / Math.min(30, daysAll)) + ' a day on average')) +
+        tile(L('За всё время', 'All time'), fmt(tAll), S.length + L(' сессий', S.length === 1 ? ' session' : ' sessions') + (longest ? L(' · самая длинная ', ' · longest ') + fmt((longest.e - longest.s) / 1000) : ''));
 
-      var fl = $('filters'); fl.innerHTML = '<span>Период</span>';
-      RANGES.forEach(function (r) {
+      var fl = $('filters'); fl.innerHTML = '<span>' + L('Период', 'Period') + '</span>';
+      ranges().forEach(function (r) {
         var b = document.createElement('button'); b.type = 'button'; b.textContent = r[1]; b.setAttribute('data-r', r[0]);
         b.addEventListener('click', function () { range = r[0]; render(); }); fl.appendChild(b);
       });
@@ -589,8 +614,8 @@ var App = (function () {
   var view = 'stats', watching = null;               // watching = id of the friend whose statistics are open (null = mine)
   var loadSeq = 0;
 
-  function label(p) { return p ? (p.display_name || p.username) : 'пользователь'; }
-  function nameHtml(p) { return p ? (p.display_name ? esc(p.display_name) + ' <span class="muted">@' + esc(p.username) + '</span>' : '@' + esc(p.username)) : 'пользователь'; }
+  function label(p) { return p ? (p.display_name || p.username) : L('пользователь', 'user'); }
+  function nameHtml(p) { return p ? (p.display_name ? esc(p.display_name) + ' <span class="muted">@' + esc(p.username) + '</span>' : '@' + esc(p.username)) : L('пользователь', 'user'); }
   function say(el, text, kind) { el.textContent = text || ''; el.className = 'msg' + (kind ? ' ' + kind : ''); }
   function friendIds() { return links.filter(function (l) { return l.status === 'accepted'; }).map(function (l) { return l.requester === me.id ? l.addressee : l.requester; }); }
   function incoming() { return links.filter(function (l) { return l.status === 'pending' && l.addressee === me.id; }); }
@@ -609,8 +634,8 @@ var App = (function () {
   function loadStats() {
     var seq = ++loadSeq, id = watching || me.id, who = watching ? people[watching] : me;
     $('friendBar').hidden = !watching;
-    if (watching) { $('friendTitle').textContent = 'Статистика: ' + label(who); $('friendSub').textContent = who && who.display_name ? '@' + who.username : ''; }
-    $('sub').textContent = 'Загрузка…'; $('now').innerHTML = ''; $('startCard').hidden = true; $('report').hidden = true;
+    if (watching) { $('friendTitle').textContent = L('Статистика: ', 'Statistics: ') + label(who); $('friendSub').textContent = who && who.display_name ? '@' + who.username : ''; }
+    $('sub').textContent = L('Загрузка…', 'Loading…'); $('now').innerHTML = ''; $('startCard').hidden = true; $('report').hidden = true;
     // the pictures are an extra: if they cannot be read, the statistics still open, just without them
     var pics = Api.get('game_art?select=game,steam_app&user_id=eq.' + id).then(function (r) { var m = {}; (r || []).forEach(function (a) { m[a.game] = a.steam_app; }); return m; }, function () { return {}; });
     Promise.all([Api.sessions([id]), pics]).then(function (both) {
@@ -620,14 +645,17 @@ var App = (function () {
       if (!S.length) {
         $('sub').textContent = '';
         card.hidden = false;
-        if (watching) card.innerHTML = '<h2>Пока пусто</h2><div class="h2s" style="margin-bottom:0">' + (who && who.share_with_friends === false ? 'Этот пользователь не показывает свою статистику друзьям.' : 'У этого пользователя ещё нет записанных игровых сессий.') + '</div>';
-        else card.innerHTML = '<h2>Здесь появится ваша статистика</h2><div class="h2s">Пока у вас нет ни одной записанной игровой сессии.</div>' +
+        if (watching) card.innerHTML = '<h2>' + L('Пока пусто', 'Nothing here yet') + '</h2><div class="h2s" style="margin-bottom:0">' + (who && who.share_with_friends === false ? L('Этот пользователь не показывает свою статистику друзьям.', 'This user does not show their statistics to friends.') : L('У этого пользователя ещё нет записанных игровых сессий.', 'This user has no recorded game sessions yet.')) + '</div>';
+        else card.innerHTML = L('<h2>Здесь появится ваша статистика</h2><div class="h2s">Пока у вас нет ни одной записанной игровой сессии.</div>' +
           '<ol class="steps"><li>Установите программу учёта — она считает время в играх на вашем компьютере и отправляет его сюда: <a class="link" href="GameTime.exe" download>скачать для Windows</a>. При первом запуске Windows покажет синее окно с предупреждением — как его пройти, показано в разделе «Настройки».</li>' +
-          '<li>А пока можно добавить друзей в разделе «Друзья» — ваше имя пользователя: <b>@' + esc(me.username) + '</b>.</li></ol>';
+          '<li>А пока можно добавить друзей в разделе «Друзья» — ваше имя пользователя: <b>@' + esc(me.username) + '</b>.</li></ol>',
+          '<h2>Your statistics will appear here</h2><div class="h2s">You have no recorded game sessions yet.</div>' +
+          '<ol class="steps"><li>Install the tracking program — it counts the time you spend in games on your computer and sends it here: <a class="link" href="GameTime.exe" download>download for Windows</a>. On the first run Windows shows a blue warning window — the “Settings” section shows how to get past it.</li>' +
+          '<li>Meanwhile you can add friends in the “Friends” section — your user name is <b>@' + esc(me.username) + '</b>.</li></ol>');
         return;
       }
       $('report').hidden = false; Report.show(S, art);
-    }).catch(function (e) { if (seq === loadSeq) $('sub').textContent = 'Не удалось загрузить статистику: ' + e.message; });
+    }).catch(function (e) { if (seq === loadSeq) $('sub').textContent = L('Не удалось загрузить статистику: ', 'Could not load the statistics: ') + e.message; });
   }
 
   // ----- friends -----
@@ -643,8 +671,8 @@ var App = (function () {
   function drawRequests() {
     var inc = incoming(), out = outgoing();
     $('inCard').hidden = !inc.length; $('outCard').hidden = !out.length;
-    $('inList').innerHTML = inc.map(function (l) { return personRow(l.requester, '<button type="button" class="btn" data-act="accept" data-id="' + l.requester + '">Принять</button><button type="button" class="ghost" data-act="decline" data-id="' + l.requester + '">Отклонить</button>'); }).join('');
-    $('outList').innerHTML = out.map(function (l) { return personRow(l.addressee, '<button type="button" class="ghost" data-act="cancel" data-id="' + l.addressee + '">Отменить</button>'); }).join('');
+    $('inList').innerHTML = inc.map(function (l) { return personRow(l.requester, '<button type="button" class="btn" data-act="accept" data-id="' + l.requester + '">' + L('Принять', 'Accept') + '</button><button type="button" class="ghost" data-act="decline" data-id="' + l.requester + '">' + L('Отклонить', 'Decline') + '</button>'); }).join('');
+    $('outList').innerHTML = out.map(function (l) { return personRow(l.addressee, '<button type="button" class="ghost" data-act="cancel" data-id="' + l.addressee + '">' + L('Отменить', 'Cancel') + '</button>'); }).join('');
   }
   function drawCompare(S, art) {
     // the Steam picture of a person's game, if their tracker told which Steam game it is
@@ -662,21 +690,21 @@ var App = (function () {
       return { id: i, p: i === me.id ? me : people[i], t7: total(L, addDays(today, -6), tomorrow), t30: total(L, from30, tomorrow), all: total(L, new Date(0), tomorrow), top: top, live: live, n: L.length };
     }).sort(function (a, b) { return b.t7 - a.t7 || b.t30 - a.t30; });
     var max = rows.reduce(function (m, r) { return Math.max(m, r.t7); }, 0);
-    if (ids.length < 2) { $('cmp').innerHTML = '<div class="empty">Пока сравнивать не с кем — добавьте друга по имени пользователя.<br>Ваше имя: <b style="color:var(--ink)">@' + esc(me.username) + '</b></div>'; return; }
-    var h = '<table><tr><th>Игрок</th><th>За 7 дней</th><th class="r m-hide">За 30 дней</th><th class="r m-hide">За всё время</th><th class="m-hide" style="padding-left:16px">Чаще всего (30 дней)</th><th class="r"></th></tr>';
+    if (ids.length < 2) { $('cmp').innerHTML = '<div class="empty">' + L('Пока сравнивать не с кем — добавьте друга по имени пользователя.<br>Ваше имя: ', 'Nobody to compare with yet — add a friend by user name.<br>Your user name: ') + '<b style="color:var(--ink)">@' + esc(me.username) + '</b></div>'; return; }
+    var h = '<table><tr><th>' + L('Игрок', 'Player') + '</th><th>' + L('За 7 дней', 'Last 7 days') + '</th><th class="r m-hide">' + L('За 30 дней', 'Last 30 days') + '</th><th class="r m-hide">' + L('За всё время', 'All time') + '</th><th class="m-hide" style="padding-left:16px">' + L('Чаще всего (30 дней)', 'Most played (30 days)') + '</th><th class="r"></th></tr>';
     rows.forEach(function (r) {
       var hiddenStats = r.id !== me.id && r.p && r.p.share_with_friends === false;
-      var who = r.id === me.id ? esc(label(me)) + ' <span class="muted">· вы</span>' : '<button type="button" class="link" data-act="open" data-id="' + r.id + '">' + esc(label(r.p)) + '</button>' + (r.p && r.p.display_name ? ' <span class="muted m-hide">@' + esc(r.p.username) + '</span>' : '');
-      h += '<tr' + (r.id === me.id ? ' class="me"' : '') + '><td style="white-space:normal">' + who + (r.live ? ' <span class="muted" style="white-space:nowrap">· в игре: ' + pic(r.id, r.live.g).replace('class="cap"', 'class="cap" style="margin:-4px 6px -4px 2px"') + esc(r.live.g) + '</span>' : '') + '</td>';
-      if (hiddenStats) h += '<td colspan="4" class="muted">статистика скрыта</td>';
+      var who = r.id === me.id ? esc(label(me)) + ' <span class="muted">' + L('· вы', '· you') + '</span>' : '<button type="button" class="link" data-act="open" data-id="' + r.id + '">' + esc(label(r.p)) + '</button>' + (r.p && r.p.display_name ? ' <span class="muted m-hide">@' + esc(r.p.username) + '</span>' : '');
+      h += '<tr' + (r.id === me.id ? ' class="me"' : '') + '><td style="white-space:normal">' + who + (r.live ? ' <span class="muted" style="white-space:nowrap">' + L('· в игре: ', '· playing: ') + pic(r.id, r.live.g).replace('class="cap"', 'class="cap" style="margin:-4px 6px -4px 2px"') + esc(r.live.g) + '</span>' : '') + '</td>';
+      if (hiddenStats) h += '<td colspan="4" class="muted">' + L('статистика скрыта', 'statistics hidden') + '</td>';
       else h += '<td><span class="share" style="--p:' + (max ? r.t7 / max : 0).toFixed(3) + ';background:var(--hue)"></span>' + fmt(r.t7) + '</td><td class="r m-hide">' + fmt(r.t30) + '</td><td class="r m-hide">' + fmt(r.all) + '</td><td class="m-hide gcell" style="padding-left:16px">' + (r.top ? (pic(r.id, r.top) || (anyPic ? '<i class="cap"></i>' : '')) + esc(r.top) : '<span class="muted">—</span>') + '</td>';
-      h += '<td class="r">' + (r.id === me.id ? '' : '<button type="button" class="ghost" data-act="remove" data-id="' + r.id + '">Удалить</button>') + '</td></tr>';
+      h += '<td class="r">' + (r.id === me.id ? '' : '<button type="button" class="ghost" data-act="remove" data-id="' + r.id + '">' + L('Удалить', 'Remove') + '</button>') + '</td></tr>';
     });
     $('cmp').innerHTML = h + '</table>';
   }
   function loadFriends() {
     var seq = ++loadSeq;
-    $('cmp').innerHTML = '<div class="empty">Загрузка…</div>';
+    $('cmp').innerHTML = '<div class="empty">' + L('Загрузка…', 'Loading…') + '</div>';
     loadLinks().then(function () {
       if (seq !== loadSeq) return;
       drawRequests();
@@ -684,23 +712,23 @@ var App = (function () {
       // pictures are an extra: without them the table still shows
       var pics = Api.get('game_art?select=user_id,game,steam_app&user_id=in.(' + ids.join(',') + ')').then(function (r) { var m = {}; (r || []).forEach(function (a) { (m[a.user_id] = m[a.user_id] || {})[a.game] = a.steam_app; }); return m; }, function () { return {}; });
       return Promise.all([Api.sessions(ids), pics]).then(function (both) { if (seq === loadSeq) drawCompare(toSessions(both[0]), both[1]); });
-    }).catch(function (e) { if (seq === loadSeq) $('cmp').innerHTML = '<div class="empty">Не удалось загрузить: ' + esc(e.message) + '</div>'; });
+    }).catch(function (e) { if (seq === loadSeq) $('cmp').innerHTML = '<div class="empty">' + L('Не удалось загрузить: ', 'Could not load: ') + esc(e.message) + '</div>'; });
   }
   function pair(other) { return 'friendships?or=(and(requester.eq.' + me.id + ',addressee.eq.' + other + '),and(requester.eq.' + other + ',addressee.eq.' + me.id + '))'; }
   function addFriend(nameRaw) {
     var name = nameRaw.trim().replace(/^@/, ''), msg = $('addMsg');
-    if (!/^[A-Za-z0-9_]{3,20}$/.test(name)) { say(msg, 'Имя пользователя — 3–20 знаков: латинские буквы, цифры и «_».', 'bad'); return; }
-    if (name.toLowerCase() === me.username.toLowerCase()) { say(msg, 'Это ваше собственное имя.', 'bad'); return; }
-    $('addBtn').disabled = true; say(msg, 'Ищу…');
+    if (!/^[A-Za-z0-9_]{3,20}$/.test(name)) { say(msg, L('Имя пользователя — 3–20 знаков: латинские буквы, цифры и «_».', 'A user name is 3–20 characters: Latin letters, digits and “_”.'), 'bad'); return; }
+    if (name.toLowerCase() === me.username.toLowerCase()) { say(msg, L('Это ваше собственное имя.', 'That is your own user name.'), 'bad'); return; }
+    $('addBtn').disabled = true; say(msg, L('Ищу…', 'Searching…'));
     Api.get('profiles?select=id,username,display_name&username=ilike.' + encodeURIComponent(name.replace(/_/g, '\\_'))).then(function (ps) {
       var p = (ps || []).filter(function (x) { return x.username.toLowerCase() === name.toLowerCase(); })[0];
-      if (!p) { say(msg, 'Пользователь @' + name + ' не найден. Проверьте написание.', 'bad'); return; }
+      if (!p) { say(msg, L('Пользователь @' + name + ' не найден. Проверьте написание.', 'User @' + name + ' was not found. Check the spelling.'), 'bad'); return; }
       var have = links.filter(function (l) { return l.requester === p.id || l.addressee === p.id; })[0];
-      if (have && have.status === 'accepted') { say(msg, label(p) + ' уже у вас в друзьях.'); return; }
-      if (have && have.requester === me.id) { say(msg, 'Заявка уже отправлена и ждёт ответа.'); return; }
-      if (have) return Api.patch('friendships?requester=eq.' + p.id + '&addressee=eq.' + me.id, { status: 'accepted' }).then(function () { say(msg, label(p) + ' уже отправлял вам заявку — теперь вы друзья.', 'good'); $('addName').value = ''; loadFriends(); });
-      return Api.post('friendships', { requester: me.id, addressee: p.id }).then(function () { say(msg, 'Заявка отправлена: ' + label(p) + '.', 'good'); $('addName').value = ''; loadFriends(); });
-    }).catch(function (e) { say(msg, e.code === '23505' ? 'Заявка между вами уже существует — обновите страницу.' : 'Не получилось: ' + e.message, 'bad'); })
+      if (have && have.status === 'accepted') { say(msg, label(p) + L(' уже у вас в друзьях.', ' is already your friend.')); return; }
+      if (have && have.requester === me.id) { say(msg, L('Заявка уже отправлена и ждёт ответа.', 'The request has already been sent and is waiting for an answer.')); return; }
+      if (have) return Api.patch('friendships?requester=eq.' + p.id + '&addressee=eq.' + me.id, { status: 'accepted' }).then(function () { say(msg, label(p) + L(' уже отправлял вам заявку — теперь вы друзья.', ' had already sent you a request — you are friends now.'), 'good'); $('addName').value = ''; loadFriends(); });
+      return Api.post('friendships', { requester: me.id, addressee: p.id }).then(function () { say(msg, L('Заявка отправлена: ', 'Request sent: ') + label(p) + '.', 'good'); $('addName').value = ''; loadFriends(); });
+    }).catch(function (e) { say(msg, e.code === '23505' ? L('Заявка между вами уже существует — обновите страницу.', 'A request between you two already exists — reload the page.') : L('Не получилось: ', 'That did not work: ') + e.message, 'bad'); })
       .then(function () { $('addBtn').disabled = false; });
   }
   function friendAction(act, id, btn) {
@@ -708,25 +736,25 @@ var App = (function () {
     var job;
     if (act === 'accept') job = Api.patch('friendships?requester=eq.' + id + '&addressee=eq.' + me.id, { status: 'accepted' });
     else if (act === 'remove') {
-      if (btn.getAttribute('data-sure') !== '1') { btn.setAttribute('data-sure', '1'); btn.textContent = 'Точно удалить?'; setTimeout(function () { btn.removeAttribute('data-sure'); btn.textContent = 'Удалить'; }, 4000); return; }
+      if (btn.getAttribute('data-sure') !== '1') { btn.setAttribute('data-sure', '1'); btn.textContent = L('Точно удалить?', 'Really remove?'); setTimeout(function () { btn.removeAttribute('data-sure'); btn.textContent = L('Удалить', 'Remove'); }, 4000); return; }
       job = Api.del(pair(id));
     }
     else job = Api.del(pair(id));                    // decline / cancel
     btn.disabled = true;
-    job.then(loadFriends, function (e) { btn.disabled = false; say($('addMsg'), 'Не получилось: ' + e.message, 'bad'); });
+    job.then(loadFriends, function (e) { btn.disabled = false; say($('addMsg'), L('Не получилось: ', 'That did not work: ') + e.message, 'bad'); });
   }
 
   // ----- settings -----
   function fillSettings() {
-    $('setUser').textContent = 'Имя пользователя: @' + me.username + ' · ' + (Api.user() ? Api.user().email : '') + ' · имя пользователя не меняется';
+    $('setUser').textContent = L('Имя пользователя: @', 'User name: @') + me.username + ' · ' + (Api.user() ? Api.user().email : '') + L(' · имя пользователя не меняется', ' · the user name cannot be changed');
     $('setName').value = me.display_name || ''; $('setShare').checked = me.share_with_friends !== false; say($('setMsg'), '');
   }
   function saveSettings() {
-    var b = $('setSave'); b.disabled = true; say($('setMsg'), 'Сохраняю…');
+    var b = $('setSave'); b.disabled = true; say($('setMsg'), L('Сохраняю…', 'Saving…'));
     Api.patch('profiles?id=eq.' + me.id, { display_name: $('setName').value.trim() || null, share_with_friends: $('setShare').checked }).then(function (r) {
       if (r && r[0]) { me = r[0]; $('whoName').textContent = label(me); }
-      say($('setMsg'), 'Сохранено.', 'good');
-    }, function (e) { say($('setMsg'), 'Не получилось: ' + e.message, 'bad'); }).then(function () { b.disabled = false; });
+      say($('setMsg'), L('Сохранено.', 'Saved.'), 'good');
+    }, function (e) { say($('setMsg'), L('Не получилось: ', 'That did not work: ') + e.message, 'bad'); }).then(function () { b.disabled = false; });
   }
 
   // ----- sign in / sign up -----
@@ -735,46 +763,46 @@ var App = (function () {
     mode = m;
     Array.prototype.forEach.call($('authTabs').querySelectorAll('button'), function (b) { b.className = b.getAttribute('data-m') === m ? 'on' : ''; });
     $('upOnly').hidden = m !== 'up'; $('passHint').hidden = m !== 'up';
-    $('authBtn').textContent = m === 'up' ? 'Зарегистрироваться' : 'Войти';
-    $('auMailLabel').textContent = m === 'up' ? 'Электронная почта' : 'Почта или имя пользователя';
+    $('authBtn').textContent = m === 'up' ? L('Зарегистрироваться', 'Sign up') : L('Войти', 'Sign in');
+    $('auMailLabel').textContent = m === 'up' ? L('Электронная почта', 'E-mail') : L('Почта или имя пользователя', 'E-mail or user name');
     $('auMail').setAttribute('autocomplete', m === 'up' ? 'email' : 'username');
     $('auPass').setAttribute('autocomplete', m === 'up' ? 'new-password' : 'current-password'); $('authErr').textContent = '';
   }
   function authText(e) {
     var c = e.code || '', m = (e.message || '').toLowerCase();
-    if (c === 'invalid_credentials' || m.indexOf('invalid login') >= 0) return 'Неверная почта или пароль';
-    if (c === 'user_already_exists' || m.indexOf('already registered') >= 0) return 'Эта почта уже зарегистрирована — попробуйте войти';
-    if (c === 'weak_password') return 'Слишком простой пароль — нужен подлиннее';
-    if (c === 'email_address_invalid' || c === 'validation_failed') return 'Проверьте адрес почты';
-    if (c === 'over_request_rate_limit' || c === 'over_email_send_rate_limit' || e.status === 429) return 'Слишком много попыток — подождите минуту';
-    if (c === 'signup_disabled') return 'Регистрация сейчас закрыта';
-    if (m.indexOf('database error') >= 0) return 'Это имя пользователя уже занято';
-    return e.message || 'Не получилось, попробуйте ещё раз';
+    if (c === 'invalid_credentials' || m.indexOf('invalid login') >= 0) return L('Неверная почта или пароль', 'Wrong e-mail or password');
+    if (c === 'user_already_exists' || m.indexOf('already registered') >= 0) return L('Эта почта уже зарегистрирована — попробуйте войти', 'This e-mail is already registered — try signing in');
+    if (c === 'weak_password') return L('Слишком простой пароль — нужен подлиннее', 'The password is too simple — make it longer');
+    if (c === 'email_address_invalid' || c === 'validation_failed') return L('Проверьте адрес почты', 'Check the e-mail address');
+    if (c === 'over_request_rate_limit' || c === 'over_email_send_rate_limit' || e.status === 429) return L('Слишком много попыток — подождите минуту', 'Too many attempts — wait a minute');
+    if (c === 'signup_disabled') return L('Регистрация сейчас закрыта', 'Sign-up is closed at the moment');
+    if (m.indexOf('database error') >= 0) return L('Это имя пользователя уже занято', 'This user name is already taken');
+    return e.message || L('Не получилось, попробуйте ещё раз', 'That did not work, please try again');
   }
   function submitAuth() {
     var mail = $('auMail').value.trim(), pass = $('auPass').value, name = $('auName').value.trim(), err = $('authErr'), btn = $('authBtn');
     var isMail = /^\S+@\S+\.\S+$/.test(mail), login = mail.replace(/^@/, '');
     err.style.color = '';
-    if (mode === 'up' && !isMail) { err.textContent = 'Введите адрес электронной почты'; return; }
-    if (mode === 'in' && !isMail && !/^[A-Za-z0-9_]{3,20}$/.test(login)) { err.textContent = 'Введите почту или имя пользователя'; return; }
-    if (!pass) { err.textContent = 'Введите пароль'; return; }
+    if (mode === 'up' && !isMail) { err.textContent = L('Введите адрес электронной почты', 'Enter your e-mail address'); return; }
+    if (mode === 'in' && !isMail && !/^[A-Za-z0-9_]{3,20}$/.test(login)) { err.textContent = L('Введите почту или имя пользователя', 'Enter your e-mail or user name'); return; }
+    if (!pass) { err.textContent = L('Введите пароль', 'Enter your password'); return; }
     if (mode === 'up') {
-      if (!/^[A-Za-z0-9_]{3,20}$/.test(name)) { err.textContent = 'Имя пользователя: 3–20 знаков, латинские буквы, цифры и «_»'; return; }
-      if (pass.length < 8) { err.textContent = 'Пароль должен быть не короче 8 знаков'; return; }
+      if (!/^[A-Za-z0-9_]{3,20}$/.test(name)) { err.textContent = L('Имя пользователя: 3–20 знаков, латинские буквы, цифры и «_»', 'User name: 3–20 characters, Latin letters, digits and “_”'); return; }
+      if (pass.length < 8) { err.textContent = L('Пароль должен быть не короче 8 знаков', 'The password must be at least 8 characters long'); return; }
     }
     btn.disabled = true; err.textContent = '';
     // sign-in by user name: the server tells which e-mail the name was registered with, the rest is an ordinary sign-in
     var signIn = isMail ? Api.signIn(mail, pass) : Api.loginEmail(login).then(function (m) {
-      if (!m) { var e = new Error('Неверное имя пользователя или пароль'); e.code = 'name_taken'; throw e; }
-      return Api.signIn(m, pass).catch(function (e) { if (e.code === 'invalid_credentials') { e = new Error('Неверное имя пользователя или пароль'); e.code = 'name_taken'; } throw e; });
+      if (!m) { var e = new Error(L('Неверное имя пользователя или пароль', 'Wrong user name or password')); e.code = 'name_taken'; throw e; }
+      return Api.signIn(m, pass).catch(function (e) { if (e.code === 'invalid_credentials') { e = new Error(L('Неверное имя пользователя или пароль', 'Wrong user name or password')); e.code = 'name_taken'; } throw e; });
     });
     var job = mode === 'in' ? signIn : Api.nameFree(name).then(function (free) {
-      if (!free) { var e = new Error('Это имя пользователя уже занято'); e.code = 'name_taken'; throw e; }
+      if (!free) { var e = new Error(L('Это имя пользователя уже занято', 'This user name is already taken')); e.code = 'name_taken'; throw e; }
       return Api.signUp(mail, pass, name);
     });
     job.then(function (d) {
       $('auPass').value = '';
-      if (!Api.user()) { err.style.color = 'var(--good)'; err.textContent = 'Почти готово: откройте письмо, которое мы отправили на ' + mail + ', и подтвердите адрес.'; return; }
+      if (!Api.user()) { err.style.color = 'var(--good)'; err.textContent = L('Почти готово: откройте письмо, которое мы отправили на ' + mail + ', и подтвердите адрес.', 'Almost done: open the message we sent to ' + mail + ' and confirm your address.'); return; }
       return start();
     }).catch(function (e) { err.style.color = ''; err.textContent = e.code === 'name_taken' ? e.message : authText(e); }).then(function () { btn.disabled = false; });
   }
@@ -786,19 +814,24 @@ var App = (function () {
   }
   function openProfile(u) {
     return Api.get('profiles?select=id,username,display_name,share_with_friends&id=eq.' + u.id).then(function (r) {
-      if (!r || !r[0]) throw new Error('Профиль не найден');
+      if (!r || !r[0]) throw new Error(L('Профиль не найден', 'Profile not found'));
       me = r[0]; $('whoName').textContent = label(me);
       $('auth').hidden = true; $('main').hidden = false; watching = null;
       var want = location.hash.slice(1);             // a link may open a section directly: …/#friends, …/#settings
       go(want === 'friends' || want === 'settings' ? want : 'stats'); if (view !== 'friends') loadLinks().catch(function () {});
     }).catch(function (e) {
       if (!Api.user()) { showAuth(); return; }
-      $('auth').hidden = false; $('main').hidden = true; setMode('in'); $('authErr').textContent = 'Не удалось открыть профиль: ' + e.message;
+      $('auth').hidden = false; $('main').hidden = true; setMode('in'); $('authErr').textContent = L('Не удалось открыть профиль: ', 'Could not open the profile: ') + e.message;
     });
   }
 
   function init() {
-    Api.lost(function () { showAuth(); $('authErr').textContent = 'Сеанс закончился — войдите снова'; });
+    applyLang();
+    // switching the language: the fixed texts change at once, the open section is drawn again in the new language
+    function relang(l) { setLang(l); if (me) { go(view); } else setMode(mode); }
+    Array.prototype.forEach.call(document.querySelectorAll('.langsw'), function (b) { b.addEventListener('click', function () { relang(LANG === 'en' ? 'ru' : 'en'); }); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-lang]'), function (b) { b.addEventListener('click', function () { if (b.getAttribute('data-lang') !== LANG) relang(b.getAttribute('data-lang')); }); });
+    Api.lost(function () { showAuth(); $('authErr').textContent = L('Сеанс закончился — войдите снова', 'Your session has ended — sign in again'); });
     Array.prototype.forEach.call($('authTabs').querySelectorAll('button'), function (b) { b.addEventListener('click', function () { setMode(b.getAttribute('data-m')); }); });
     $('authForm').addEventListener('submit', function (e) { e.preventDefault(); submitAuth(); });
     $('logout').addEventListener('click', function () { Api.signOut(); showAuth(); });
@@ -811,7 +844,7 @@ var App = (function () {
     document.addEventListener('visibilitychange', function () {
       if (document.hidden || !me || Date.now() - lastCheck < 15000) return;
       lastCheck = Date.now();
-      Api.alive().then(function (ok) { if (!ok && me) { showAuth(); $('authErr').textContent = 'Вы вышли из учётной записи — войдите снова'; } });
+      Api.alive().then(function (ok) { if (!ok && me) { showAuth(); $('authErr').textContent = L('Вы вышли из учётной записи — войдите снова', 'You have signed out — sign in again'); } });
     });
     if (location.hash === '#logout') {               // …/#logout signs this browser out and shows the sign-in form
       Api.signOut(); try { history.replaceState(null, '', location.pathname); } catch (e) {}
