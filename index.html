@@ -2,8 +2,8 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<title>Игровое время</title>
-<meta name="description" content="Игровое время: учёт часов в играх для вас и ваших друзей.">
+<title>Экранное время</title>
+<meta name="description" content="Экранное время: учёт часов в играх для вас и ваших друзей.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0b0b">
 <link rel="icon" type="image/png" sizes="48x48" href="favicon.png">
@@ -144,7 +144,7 @@
 <!-- ============ sign in / sign up ============ -->
 <div class="lock" id="auth" hidden>
   <form class="lockbox" id="authForm" novalidate>
-    <h1 data-en="Game Time" data-fr="Temps de jeu">Игровое время</h1>
+    <h1 data-en="Screen Time" data-fr="Temps d’écran">Экранное время</h1>
     <div class="rule"></div>
     <div class="locksub" data-en="Track your hours in games — for you and your friends" data-fr="Le suivi de vos heures de jeu — pour vous et vos amis">Учёт часов в играх — для вас и ваших друзей</div>
     <div class="tabs" id="authTabs"><button type="button" data-m="in" class="on" data-en="Sign in" data-fr="Connexion">Вход</button><button type="button" data-m="up" data-en="Sign up" data-fr="Inscription">Регистрация</button></div>
@@ -166,7 +166,7 @@
 
 <!-- ============ the service ============ -->
 <div class="wrap" id="main" hidden>
-  <div class="head"><h1 data-en="Game Time" data-fr="Temps de jeu">Игровое время</h1><div class="who"><span id="whoName"></span><select class="ghost langsel" aria-label="Язык / Language / Langue"></select><button type="button" class="ghost" id="logout" data-en="Sign out" data-fr="Déconnexion">Выйти</button></div></div>
+  <div class="head"><h1 data-en="Screen Time" data-fr="Temps d’écran">Экранное время</h1><div class="who"><span id="whoName"></span><select class="ghost langsel" aria-label="Язык / Language / Langue"></select><button type="button" class="ghost" id="logout" data-en="Sign out" data-fr="Déconnexion">Выйти</button></div></div>
   <div class="rule"></div>
   <div class="nav" id="nav">
     <button type="button" data-v="stats" data-en="Statistics" data-fr="Statistiques">Статистика</button>
@@ -274,7 +274,7 @@ function L(ru, en, fr) { return LANG === 'ru' ? ru : LANG === 'fr' && fr !== und
 function attrLang(el, suffix, ru) { var v = LANG === 'ru' ? null : el.getAttribute('data-' + LANG + suffix); if (v === null && LANG !== 'ru') v = el.getAttribute('data-en' + suffix); return v === null ? ru : v; }
 function applyLang() {
   var each = function (sel, f) { Array.prototype.forEach.call(document.querySelectorAll(sel), f); };
-  document.documentElement.lang = LANG; document.title = L('Игровое время', 'Game Time', 'Temps de jeu');
+  document.documentElement.lang = LANG; document.title = L('Экранное время', 'Screen Time', 'Temps d’écran');
   WD = L(['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'], ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], ['lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.', 'dim.']);
   WDL = L(['понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота', 'воскресенье'], ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche']);
   each('[data-en]', function (el) { if (el._ru === undefined) el._ru = el.innerHTML; el.innerHTML = attrLang(el, '', el._ru); });
