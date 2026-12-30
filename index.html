@@ -98,6 +98,11 @@
   .check input { width: 17px; height: 17px; flex: none; margin: 2px 0 0; accent-color: var(--gold); }
   .form label.l { display: block; color: var(--ink2); font-size: 12.5px; margin: 12px 0 5px; }
   ol.steps { margin: 6px 0 0; padding-left: 20px; } ol.steps li { margin: 4px 0; }
+  .cap { display: inline-block; width: 69px; height: 26px; object-fit: cover; border-radius: 4px; vertical-align: middle; margin: -4px 10px -4px 0; }
+  img.cap { background: var(--border); }
+  img.cap.big { width: 106px; height: 40px; margin: 0 2px 0 0; flex: none; }
+  td.gcell { white-space: nowrap; }
+  @media (max-width: 560px) { .cap { width: 48px; height: 18px; margin-right: 6px; } img.cap.big { width: 80px; height: 30px; } }
   img.shot { display: block; width: 100%; max-width: 560px; height: auto; margin: 8px 0 6px; border-radius: 8px; border: 1px solid var(--border); }
   @media (max-width: 860px) { .tiles { grid-template-columns: repeat(2, 1fr); } .grid2 { grid-template-columns: 1fr; } }
   @media (max-width: 560px) {
@@ -329,7 +334,14 @@ var Report = (function () {
   var range = 7, S = [], bound = false, tip;
   var PAL = ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#0aac23', '#9887ef', '#eb6263'], OTHER = '#6f6f6f', COL = {}, order = [];
   var RANGES = [[7, '7 дней'], [14, '14 дней'], [30, '30 дней'], [0, 'Всё время']];
+  var HASART = false, ART = {};                                      // game name -> Steam app number (sent by the tracker for Steam games)
   function sw(g) { return '<i class="sw" style="background:' + COL[g] + '"></i>'; }
+  // the game's Steam picture (the wide "capsule" the Steam shop and library show); nothing for games that are not from Steam
+  function cap(g, big) {
+    var id = parseInt(ART[g], 10);
+    if (!(id > 0)) return !big && HASART ? '<i class="cap"></i>' : '';      // keeps the names in one column when other games have a picture
+    return '<img class="cap' + (big ? ' big' : '') + '" src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/' + id + '/capsule_231x87.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">';
+  }
   function slices(x, from, cb) {                     // walk a session hour by hour: cb(date at the start of the piece, seconds)
     var t = Math.max(x.s.getTime(), from.getTime()), e = x.e.getTime();
     while (t < e) { var d = new Date(t), nh = new Date(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours() + 1).getTime(), u = Math.min(nh, e); cb(d, (u - t) / 1000); t = u; }
@@ -408,7 +420,7 @@ var Report = (function () {
       gh = '<table><tr><th>Игра</th><th>Время</th><th>Доля</th><th class="r">Сессий</th><th class="r m-hide">Средняя сессия</th><th class="r m-hide">Самая длинная</th><th class="r m-hide">В фокусе</th><th class="r m-hide">Последний раз</th></tr>';
       present.slice().sort(function (a, b) { return st[b].t - st[a].t; }).forEach(function (n) {
         var g = st[n], p = sum ? g.t / sum : 0;
-        gh += '<tr><td>' + sw(n) + esc(n) + '</td><td>' + fmt(g.t) + '</td><td><span class="share" style="--p:' + p.toFixed(3) + ';background:' + COL[n] + '"></span>' + Math.round(p * 100) + '%</td>' +
+        gh += '<tr><td class="gcell">' + cap(n) + sw(n) + esc(n) + '</td><td>' + fmt(g.t) + '</td><td><span class="share" style="--p:' + p.toFixed(3) + ';background:' + COL[n] + '"></span>' + Math.round(p * 100) + '%</td>' +
               '<td class="r">' + g.n + '</td><td class="r m-hide">' + fmt(g.t / g.n) + '</td><td class="r m-hide">' + fmt(g.longest) + '</td><td class="r m-hide">' + (g.actBase ? Math.round(g.act / g.actBase * 100) + '%' : '<span class="muted">—</span>') + '</td>' +
               '<td class="r m-hide">' + dm(g.last) + ' ' + hm(g.last) + '</td></tr>';
       });
@@ -423,7 +435,7 @@ var Report = (function () {
       sh = '<table><tr><th>Дата</th><th>Игра</th><th>Начало — конец</th><th class="r">Длительность</th><th class="r m-hide">В фокусе</th></tr>';
       shown.forEach(function (x) {
         var dur = (x.e - x.s) / 1000;
-        sh += '<tr><td>' + dm(x.s) + ', ' + WD[(x.s.getDay() + 6) % 7] + '</td><td>' + sw(x.g) + esc(x.g) + '</td><td>' + hm(x.s) + ' — ' + (x.live ? 'идёт сейчас' : hm(x.e)) + '</td><td class="r">' + fmt(dur) + '</td>' +
+        sh += '<tr><td>' + dm(x.s) + ', ' + WD[(x.s.getDay() + 6) % 7] + '</td><td class="gcell">' + cap(x.g) + sw(x.g) + esc(x.g) + '</td><td>' + hm(x.s) + ' — ' + (x.live ? 'идёт сейчас' : hm(x.e)) + '</td><td class="r">' + fmt(dur) + '</td>' +
               '<td class="r m-hide">' + (x.a >= 0 ? Math.round(Math.min(x.a, dur) / dur * 100) + '%' : '<span class="muted">—</span>') + '</td></tr>';
       });
       sh += '</table>';
@@ -432,8 +444,8 @@ var Report = (function () {
   }
 
   return {
-    show: function (sessions) {
-      S = sessions; tip = $('tip');
+    show: function (sessions, art) {
+      S = sessions; ART = art || {}; HASART = Object.keys(ART).length > 0; tip = $('tip');
       var now = new Date(), today = sod(now), tomorrow = addDays(today, 1), first = S.length ? S[0].s : now;
       // colour follows the game, not its rank: games take the palette in alphabetical order
       var names = []; S.forEach(function (x) { if (names.indexOf(x.g) < 0) names.push(x.g); });
@@ -443,7 +455,7 @@ var Report = (function () {
       $('sub').textContent = S.length ? 'Данные с ' + dm(first) + '.' + first.getFullYear() + ' · последняя сессия ' + dm(S[S.length - 1].e) + ' в ' + hm(S[S.length - 1].e) : '';
       var live = S.filter(function (x) { return x.live; });
       $('now').innerHTML = live.map(function (x) {
-        return '<div class="card now"><div class="l"><span class="dot" style="background:' + COL[x.g] + '"></span><div><b>Сейчас в игре: ' + esc(x.g) + '</b> <span class="muted">· с ' + hm(x.s) + ', уже ' + fmt((x.e - x.s) / 1000) + '</span></div></div></div>';
+        return '<div class="card now"><div class="l"><span class="dot" style="background:' + COL[x.g] + '"></span>' + cap(x.g, true) + '<div><b>Сейчас в игре: ' + esc(x.g) + '</b> <span class="muted">· с ' + hm(x.s) + ', уже ' + fmt((x.e - x.s) / 1000) + '</span></div></div></div>';
       }).join('');
       var tToday = total(S, today, tomorrow), tYest = total(S, addDays(today, -1), today), t7 = total(S, addDays(today, -6), tomorrow), t7p = total(S, addDays(today, -13), addDays(today, -6)),
           t30 = total(S, addDays(today, -29), tomorrow), tAll = total(S, new Date(0), tomorrow);
@@ -504,8 +516,11 @@ var App = (function () {
     $('friendBar').hidden = !watching;
     if (watching) { $('friendTitle').textContent = 'Статистика: ' + label(who); $('friendSub').textContent = who && who.display_name ? '@' + who.username : ''; }
     $('sub').textContent = 'Загрузка…'; $('now').innerHTML = ''; $('startCard').hidden = true; $('report').hidden = true;
-    Api.sessions([id]).then(function (rows) {
+    // the pictures are an extra: if they cannot be read, the statistics still open, just without them
+    var pics = Api.get('game_art?select=game,steam_app&user_id=eq.' + id).then(function (r) { var m = {}; (r || []).forEach(function (a) { m[a.game] = a.steam_app; }); return m; }, function () { return {}; });
+    Promise.all([Api.sessions([id]), pics]).then(function (both) {
       if (seq !== loadSeq) return;
+      var rows = both[0], art = both[1];
       var S = toSessions(rows), card = $('startCard');
       if (!S.length) {
         $('sub').textContent = '';
@@ -516,7 +531,7 @@ var App = (function () {
           '<li>А пока можно добавить друзей в разделе «Друзья» — ваше имя пользователя: <b>@' + esc(me.username) + '</b>.</li></ol>';
         return;
       }
-      $('report').hidden = false; Report.show(S);
+      $('report').hidden = false; Report.show(S, art);
     }).catch(function (e) { if (seq === loadSeq) $('sub').textContent = 'Не удалось загрузить статистику: ' + e.message; });
   }
 
