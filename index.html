@@ -91,6 +91,15 @@
   .field:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(226,184,96,.18); }
   .msg { min-height: 20px; margin-top: 8px; font-size: 13px; color: var(--ink2); }
   .msg.bad { color: var(--bad); } .msg.good { color: var(--good); }
+  .lib { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+  .game { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; min-width: 0; }
+  .game .art { position: relative; aspect-ratio: 460 / 215; background: linear-gradient(135deg, #2b2b2b, #1b1b1b); display: flex; align-items: center; justify-content: center; color: var(--ink2); font-size: 30px; font-weight: 700; letter-spacing: 1px; }
+  .game .art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .game .live { position: absolute; left: 8px; top: 8px; background: var(--good); color: #06210f; font-size: 11.5px; font-weight: 700; border-radius: 6px; padding: 2px 7px; letter-spacing: 0; }
+  .game .gi { padding: 10px 12px 12px; } .game .gi b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-bottom: 4px; }
+  .game .row { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--ink2); margin-top: 2px; } .game .row span:last-child { color: var(--ink); text-align: right; white-space: nowrap; }
+  #reload b { font-weight: 400; }
+  @media (max-width: 560px) { .lib { grid-template-columns: 1fr 1fr; gap: 8px; } .game .row { display: block; } .game .row span:last-child { display: block; text-align: left; } .nav button { font-size: 13.5px; } }
   .people { display: grid; gap: 8px; margin-top: 4px; }
   .person { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--grid); }
   .person:last-child { border-bottom: 0; }
@@ -167,10 +176,11 @@
 
 <!-- ============ the service ============ -->
 <div class="wrap" id="main" hidden>
-  <div class="head"><h1 data-en="Screen Time" data-fr="Temps d’écran">Экранное время</h1><div class="who"><span id="whoName"></span><select class="ghost langsel" aria-label="Язык / Language / Langue"></select><button type="button" class="ghost" id="logout" data-en="Sign out" data-fr="Déconnexion">Выйти</button></div></div>
+  <div class="head"><h1 data-en="Screen Time" data-fr="Temps d’écran">Экранное время</h1><div class="who"><span id="whoName"></span><button type="button" class="ghost" id="reload" aria-label="Обновить страницу / Reload / Actualiser"><b>&#8635;</b><span data-en=" Reload" data-fr=" Actualiser"> Обновить</span></button><select class="ghost langsel" aria-label="Язык / Language / Langue"></select><button type="button" class="ghost" id="logout" data-en="Sign out" data-fr="Déconnexion">Выйти</button></div></div>
   <div class="rule"></div>
   <div class="nav" id="nav">
     <button type="button" data-v="stats" data-en="Statistics" data-fr="Statistiques">Статистика</button>
+    <button type="button" data-v="library" data-en="Library" data-fr="Bibliothèque">Библиотека</button>
     <button type="button" data-v="friends"><span data-en="Friends" data-fr="Amis">Друзья</span><span class="badge" id="reqBadge" hidden></span></button>
     <button type="button" data-v="settings" data-en="Settings" data-fr="Paramètres">Настройки</button>
   </div>
@@ -223,6 +233,12 @@
       </details>
       <div class="foot" data-en="“In focus” is the share of time the game window was active (not minimised)." data-fr="« Au premier plan » : part du temps pendant laquelle la fenêtre du jeu était active (non réduite).">«В фокусе» — доля времени, когда окно игры было активным (не свёрнуто).</div>
     </div>
+  </section>
+
+  <section id="v-library" hidden>
+    <div class="sub" id="libSub"></div>
+    <div class="filters" id="libSort"></div>
+    <div class="lib" id="lib"></div>
   </section>
 
   <section id="v-friends" hidden>
@@ -757,9 +773,9 @@ var App = (function () {
 
   function go(v) {
     view = v; tipOff();
-    ['stats', 'friends', 'settings'].forEach(function (n) { $('v-' + n).hidden = n !== v; });
+    ['stats', 'library', 'friends', 'settings'].forEach(function (n) { $('v-' + n).hidden = n !== v; });
     Array.prototype.forEach.call($('nav').querySelectorAll('button'), function (b) { b.className = b.getAttribute('data-v') === v ? 'on' : ''; });
-    if (v === 'stats') loadStats(); else if (v === 'friends') loadFriends(); else fillSettings();
+    if (v === 'stats') loadStats(); else if (v === 'library') loadLibrary(); else if (v === 'friends') loadFriends(); else fillSettings();
     window.scrollTo(0, 0);
   }
   function tipOff() { $('tip').style.display = 'none'; }
@@ -800,6 +816,57 @@ var App = (function () {
       }
       $('report').hidden = false; Report.show(S, art, sc, own);
     }).catch(function (e) { if (seq === loadSeq) $('sub').textContent = L('Не удалось загрузить статистику: ', 'Could not load the statistics: ', 'Impossible de charger les statistiques : ') + e.message; });
+  }
+
+  // ----- library: every game with recorded time, like a shelf: picture, time played, last launch -----
+  var libSort = 'recent', libData = null;
+  function when(d) {
+    var today = sod(new Date()), day = sod(d), diff = Math.round((today - day) / 864e5);
+    var date = diff === 0 ? L('сегодня', 'today', 'aujourd’hui') : diff === 1 ? L('вчера', 'yesterday', 'hier') : dm(d) + '.' + d.getFullYear();
+    return date + L(' в ', ' at ', ' à ') + hm(d);
+  }
+  function drawLibrary() {
+    var G = libData || [], box = $('lib'), bar = $('libSort');
+    bar.innerHTML = '<span>' + L('Сортировка', 'Sort by', 'Trier par') + '</span>';
+    [['recent', L('Недавние', 'Recent', 'Récents')], ['time', L('По времени', 'Time played', 'Temps de jeu')], ['name', L('По названию', 'Name', 'Nom')]].forEach(function (m) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = m[1]; b.className = m[0] === libSort ? 'on' : '';
+      b.addEventListener('click', function () { libSort = m[0]; drawLibrary(); }); bar.appendChild(b);
+    });
+    bar.hidden = G.length < 2;
+    if (!G.length) {
+      $('libSub').textContent = '';
+      box.innerHTML = '<div class="card" style="grid-column:1/-1"><h2>' + L('В библиотеке пока пусто', 'The library is empty so far', 'La bibliothèque est encore vide') + '</h2><div class="h2s" style="margin-bottom:0">' +
+        L('Игра появится здесь после первой записанной сессии. Игры из Steam программа учёта находит сама; как добавить остальные — в разделе «Статистика», в карточке «Игры».',
+          'A game appears here after its first recorded session. The tracking program finds Steam games by itself; how to add the others is shown in “Statistics”, in the “Games” card.',
+          'Un jeu apparaît ici après sa première session enregistrée. Le programme de suivi trouve tout seul les jeux Steam ; pour ajouter les autres, voyez « Statistiques », carte « Jeux ».') + '</div></div>';
+      return;
+    }
+    var sum = G.reduce(function (a, g) { return a + g.t; }, 0);
+    $('libSub').textContent = L('Игр: ', 'Games: ', 'Jeux : ') + G.length + L(' · всего наиграно ', ' · total time played ', ' · temps de jeu total ') + fmt(sum);
+    var list = G.slice().sort(libSort === 'time' ? function (a, b) { return b.t - a.t; } : libSort === 'name' ? function (a, b) { return a.name.localeCompare(b.name); } : function (a, b) { return b.last - a.last; });
+    box.innerHTML = list.map(function (g) {
+      var letters = g.name.split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase();
+      var base = 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/' + g.app + '/';
+      var pic = g.app ? '<img src="' + base + 'header.jpg" alt="" loading="lazy" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=\'' + base + 'capsule_231x87.jpg\'}else{this.remove()}">' : '';
+      return '<div class="game"><div class="art">' + esc(letters) + pic + (g.live ? '<span class="live">' + L('идёт сейчас', 'playing now', 'en cours') + '</span>' : '') + '</div><div class="gi"><b title="' + esc(g.name) + '">' + esc(g.name) + '</b>' +
+        '<div class="row"><span>' + L('Наиграно', 'Time played', 'Temps de jeu') + '</span><span>' + fmt(g.t) + '</span></div>' +
+        '<div class="row"><span>' + L('Последний запуск', 'Last launched', 'Dernier lancement') + '</span><span>' + when(g.last) + '</span></div>' +
+        '<div class="row"><span>' + L('Запусков', 'Sessions', 'Sessions') + '</span><span>' + g.n + '</span></div></div></div>';
+    }).join('');
+  }
+  function loadLibrary() {
+    var seq = ++loadSeq;
+    if (!libData) { $('libSub').textContent = L('Загрузка…', 'Loading…', 'Chargement…'); $('lib').innerHTML = ''; $('libSort').hidden = true; } else drawLibrary();
+    var pics = Api.get('game_art?select=game,steam_app&user_id=eq.' + me.id).then(function (r) { var m = {}; (r || []).forEach(function (a) { m[a.game] = a.steam_app; }); return m; }, function () { return {}; });
+    Promise.all([Api.sessions([me.id]), pics]).then(function (both) {
+      if (seq !== loadSeq) return;
+      var by = {};
+      toSessions(both[0]).forEach(function (x) {
+        var g = by[x.g] || (by[x.g] = { name: x.g, t: 0, n: 0, last: x.s, live: false, app: parseInt(both[1][x.g], 10) || 0 });
+        g.t += (x.e - x.s) / 1000; g.n++; if (x.s > g.last) g.last = x.s; if (x.live) g.live = true;
+      });
+      libData = Object.keys(by).map(function (k) { return by[k]; }); drawLibrary();
+    }).catch(function (e) { if (seq === loadSeq) $('libSub').textContent = L('Не удалось загрузить библиотеку: ', 'Could not load the library: ', 'Impossible de charger la bibliothèque : ') + e.message; });
   }
 
   // ----- friends -----
@@ -951,7 +1018,7 @@ var App = (function () {
     }).catch(function (e) { err.style.color = ''; err.textContent = e.code === 'name_taken' ? e.message : authText(e); }).then(function () { btn.disabled = false; });
   }
 
-  function showAuth() { me = null; watching = null; $('main').hidden = true; $('auth').hidden = false; setMode(mode); }
+  function showAuth() { me = null; watching = null; libData = null; $('main').hidden = true; $('auth').hidden = false; setMode(mode); }
   function start() {
     var u = Api.user(); if (!u) { showAuth(); return Promise.resolve(); }
     return Api.alive().then(function (ok) { if (!ok) { showAuth(); return; } return openProfile(u); });
@@ -980,6 +1047,7 @@ var App = (function () {
     $('authForm').addEventListener('submit', function (e) { e.preventDefault(); submitAuth(); });
     $('logout').addEventListener('click', function () { Api.signOut(); showAuth(); });
     Array.prototype.forEach.call($('nav').querySelectorAll('button'), function (b) { b.addEventListener('click', function () { if (b.getAttribute('data-v') === 'stats') watching = null; go(b.getAttribute('data-v')); }); });
+    $('reload').addEventListener('click', function () { location.reload(); });
     $('backMine').addEventListener('click', function () { watching = null; go('stats'); });
     $('addForm').addEventListener('submit', function (e) { e.preventDefault(); addFriend($('addName').value); });
     $('v-friends').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-act]'); if (b) friendAction(b.getAttribute('data-act'), b.getAttribute('data-id'), b); });
