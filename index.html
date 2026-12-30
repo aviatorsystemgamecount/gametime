@@ -679,6 +679,9 @@ var App = (function () {
     $('addForm').addEventListener('submit', function (e) { e.preventDefault(); addFriend($('addName').value); });
     $('v-friends').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-act]'); if (b) friendAction(b.getAttribute('data-act'), b.getAttribute('data-id'), b); });
     $('setSave').addEventListener('click', saveSettings);
+    if (location.hash === '#logout') {               // …/#logout signs this browser out and shows the sign-in form
+      Api.signOut(); try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    }
     start();
   }
   return { init: init };
