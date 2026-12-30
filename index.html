@@ -290,6 +290,12 @@ var Api = (function () {
     signUp: function (email, password, username) { return raw('POST', '/auth/v1/signup', { email: email, password: password, data: { username: username } }).then(take); },
     signIn: function (email, password) { return raw('POST', '/auth/v1/token?grant_type=password', { email: email, password: password }).then(take); },
     signOut: function () { var t = sess && sess.access_token; keep(null); return t ? raw('POST', '/auth/v1/logout', undefined, t).catch(function () {}) : Promise.resolve(); },
+    // asks the server whether this sign-in is still good (signing out in the tracker or on another device ends it); false = it is over
+    alive: function () {
+      if (!sess) return Promise.resolve(false);
+      return token().then(function (t) { return raw('GET', '/auth/v1/user', undefined, t); }).then(function () { return true; },
+        function (e) { if (e.status === 401 || e.status === 403) { keep(null); return false; } return !!sess; });
+    },
     nameFree: function (name) { return raw('POST', '/rest/v1/rpc/username_free', { name: name }); },
     loginEmail: function (name) { return raw('POST', '/rest/v1/rpc/login_email', { name: name }); },
     get: function (path) { return rest('GET', path); },
@@ -657,6 +663,9 @@ var App = (function () {
   function showAuth() { me = null; watching = null; $('main').hidden = true; $('auth').hidden = false; setMode(mode); }
   function start() {
     var u = Api.user(); if (!u) { showAuth(); return Promise.resolve(); }
+    return Api.alive().then(function (ok) { if (!ok) { showAuth(); return; } return openProfile(u); });
+  }
+  function openProfile(u) {
     return Api.get('profiles?select=id,username,display_name,share_with_friends&id=eq.' + u.id).then(function (r) {
       if (!r || !r[0]) throw new Error('Профиль не найден');
       me = r[0]; $('whoName').textContent = label(me);
@@ -679,6 +688,12 @@ var App = (function () {
     $('addForm').addEventListener('submit', function (e) { e.preventDefault(); addFriend($('addName').value); });
     $('v-friends').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-act]'); if (b) friendAction(b.getAttribute('data-act'), b.getAttribute('data-id'), b); });
     $('setSave').addEventListener('click', saveSettings);
+    var lastCheck = Date.now();                      // coming back to an open tab: see whether the sign-in was ended elsewhere
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden || !me || Date.now() - lastCheck < 15000) return;
+      lastCheck = Date.now();
+      Api.alive().then(function (ok) { if (!ok && me) { showAuth(); $('authErr').textContent = 'Вы вышли из учётной записи — войдите снова'; } });
+    });
     if (location.hash === '#logout') {               // …/#logout signs this browser out and shows the sign-in form
       Api.signOut(); try { history.replaceState(null, '', location.pathname); } catch (e) {}
     }
