@@ -144,8 +144,8 @@
       <input class="field" id="auName" type="text" maxlength="20" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username">
       <div class="hint">3–20 знаков: латинские буквы, цифры и «_». По этому имени вас найдут друзья.</div>
     </div>
-    <label class="l" for="auMail">Электронная почта</label>
-    <input class="field" id="auMail" type="email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="email">
+    <label class="l" for="auMail" id="auMailLabel">Почта или имя пользователя</label>
+    <input class="field" id="auMail" type="text" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username">
     <label class="l" for="auPass">Пароль</label>
     <input class="field" id="auPass" type="password" autocomplete="current-password">
     <div class="hint" id="passHint" hidden>Не короче 8 знаков.</div>
@@ -283,6 +283,7 @@ var Api = (function () {
     signIn: function (email, password) { return raw('POST', '/auth/v1/token?grant_type=password', { email: email, password: password }).then(take); },
     signOut: function () { var t = sess && sess.access_token; keep(null); return t ? raw('POST', '/auth/v1/logout', undefined, t).catch(function () {}) : Promise.resolve(); },
     nameFree: function (name) { return raw('POST', '/rest/v1/rpc/username_free', { name: name }); },
+    loginEmail: function (name) { return raw('POST', '/rest/v1/rpc/login_email', { name: name }); },
     get: function (path) { return rest('GET', path); },
     post: function (path, body) { return rest('POST', path, body, 'return=representation'); },
     patch: function (path, body) { return rest('PATCH', path, body, 'return=representation'); },
@@ -602,6 +603,8 @@ var App = (function () {
     Array.prototype.forEach.call($('authTabs').querySelectorAll('button'), function (b) { b.className = b.getAttribute('data-m') === m ? 'on' : ''; });
     $('upOnly').hidden = m !== 'up'; $('passHint').hidden = m !== 'up';
     $('authBtn').textContent = m === 'up' ? 'Зарегистрироваться' : 'Войти';
+    $('auMailLabel').textContent = m === 'up' ? 'Электронная почта' : 'Почта или имя пользователя';
+    $('auMail').setAttribute('autocomplete', m === 'up' ? 'email' : 'username');
     $('auPass').setAttribute('autocomplete', m === 'up' ? 'new-password' : 'current-password'); $('authErr').textContent = '';
   }
   function authText(e) {
@@ -617,14 +620,22 @@ var App = (function () {
   }
   function submitAuth() {
     var mail = $('auMail').value.trim(), pass = $('auPass').value, name = $('auName').value.trim(), err = $('authErr'), btn = $('authBtn');
-    if (!/^\S+@\S+\.\S+$/.test(mail)) { err.textContent = 'Введите адрес электронной почты'; return; }
+    var isMail = /^\S+@\S+\.\S+$/.test(mail), login = mail.replace(/^@/, '');
+    err.style.color = '';
+    if (mode === 'up' && !isMail) { err.textContent = 'Введите адрес электронной почты'; return; }
+    if (mode === 'in' && !isMail && !/^[A-Za-z0-9_]{3,20}$/.test(login)) { err.textContent = 'Введите почту или имя пользователя'; return; }
     if (!pass) { err.textContent = 'Введите пароль'; return; }
     if (mode === 'up') {
       if (!/^[A-Za-z0-9_]{3,20}$/.test(name)) { err.textContent = 'Имя пользователя: 3–20 знаков, латинские буквы, цифры и «_»'; return; }
       if (pass.length < 8) { err.textContent = 'Пароль должен быть не короче 8 знаков'; return; }
     }
     btn.disabled = true; err.textContent = '';
-    var job = mode === 'in' ? Api.signIn(mail, pass) : Api.nameFree(name).then(function (free) {
+    // sign-in by user name: the server tells which e-mail the name was registered with, the rest is an ordinary sign-in
+    var signIn = isMail ? Api.signIn(mail, pass) : Api.loginEmail(login).then(function (m) {
+      if (!m) { var e = new Error('Неверное имя пользователя или пароль'); e.code = 'name_taken'; throw e; }
+      return Api.signIn(m, pass).catch(function (e) { if (e.code === 'invalid_credentials') { e = new Error('Неверное имя пользователя или пароль'); e.code = 'name_taken'; } throw e; });
+    });
+    var job = mode === 'in' ? signIn : Api.nameFree(name).then(function (free) {
       if (!free) { var e = new Error('Это имя пользователя уже занято'); e.code = 'name_taken'; throw e; }
       return Api.signUp(mail, pass, name);
     });
