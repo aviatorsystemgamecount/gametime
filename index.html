@@ -2,8 +2,8 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<title>Игровое время</title>
-<meta name="description" content="Игровое время: учёт часов в играх для вас и ваших друзей.">
+<title>Экранное время</title>
+<meta name="description" content="Экранное время: учёт часов в играх для вас и ваших друзей.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0b0b">
 <link rel="icon" type="image/png" sizes="48x48" href="favicon.png">
@@ -142,7 +142,7 @@
 <!-- ============ sign in / sign up ============ -->
 <div class="lock" id="auth" hidden>
   <form class="lockbox" id="authForm" novalidate>
-    <h1 data-en="Game Time">Игровое время</h1>
+    <h1 data-en="Screen Time">Экранное время</h1>
     <div class="rule"></div>
     <div class="locksub" data-en="Track your hours in games — for you and your friends">Учёт часов в играх — для вас и ваших друзей</div>
     <div class="tabs" id="authTabs"><button type="button" data-m="in" class="on" data-en="Sign in">Вход</button><button type="button" data-m="up" data-en="Sign up">Регистрация</button></div>
@@ -164,7 +164,7 @@
 
 <!-- ============ the service ============ -->
 <div class="wrap" id="main" hidden>
-  <div class="head"><h1 data-en="Game Time">Игровое время</h1><div class="who"><span id="whoName"></span><button type="button" class="ghost langsw"></button><button type="button" class="ghost" id="logout" data-en="Sign out">Выйти</button></div></div>
+  <div class="head"><h1 data-en="Screen Time">Экранное время</h1><div class="who"><span id="whoName"></span><button type="button" class="ghost langsw"></button><button type="button" class="ghost" id="logout" data-en="Sign out">Выйти</button></div></div>
   <div class="rule"></div>
   <div class="nav" id="nav">
     <button type="button" data-v="stats" data-en="Statistics">Статистика</button>
@@ -267,7 +267,7 @@ if (LANG !== 'ru' && LANG !== 'en') LANG = /^(ru|uk|be|kk)/i.test(navigator.lang
 function L(ru, en) { return LANG === 'en' ? en : ru; }
 function applyLang() {
   var each = function (sel, f) { Array.prototype.forEach.call(document.querySelectorAll(sel), f); };
-  document.documentElement.lang = LANG; document.title = L('Игровое время', 'Game Time');
+  document.documentElement.lang = LANG; document.title = L('Экранное время', 'Screen Time');
   WD = L(['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'], ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
   WDL = L(['понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота', 'воскресенье'], ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']);
   each('[data-en]', function (el) { if (el._ru === undefined) el._ru = el.innerHTML; el.innerHTML = LANG === 'en' ? el.getAttribute('data-en') : el._ru; });
