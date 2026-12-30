@@ -87,7 +87,7 @@
   .fold[open] > summary .muted { display: none; }
   .h2s { color: var(--ink2); font-size: 12.5px; margin: 1px 0 10px; }
   .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 10px; color: var(--ink2); font-size: 12.5px; }
-  .legend i, td i.sw, .tip i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .legend i, td i.sw, .rec i.sw, .tip i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
   .plot { position: relative; height: 210px; margin-left: 46px; }
   .gl { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid var(--grid); }
   .gl.base { border-top-color: var(--axis); }
@@ -291,7 +291,7 @@
         </details>
 </div>
       <div class="card gap" id="cmpPCard" hidden><h2 data-en="Compared with the period before" data-fr="Par rapport à la période précédente">Сравнение с прошлым периодом</h2><div class="h2s" id="cmpPSub"></div><div id="cmpP"></div></div>
-      <div class="card gap" id="recCard"><h2 data-en="Records and streaks" data-fr="Records et séries">Рекорды и серии</h2><div class="h2s" data-en="Over all the recorded time" data-fr="Sur toute la durée enregistrée">За всё записанное время</div><div class="recs" id="recs"></div></div>
+      <div class="card gap" id="recCard"><h2 data-en="Records and streaks" data-fr="Records et séries">Рекорды и серии</h2><div class="h2s" data-en="Over all the recorded time · a streak is days in a row in one and the same game" data-fr="Sur toute la durée enregistrée · une série, ce sont des jours d’affilée dans un seul et même jeu">За всё записанное время · серия — это дни подряд в одной и той же игре</div><div class="recs" id="recs"></div></div>
       <details class="fold">
         <summary><b data-en="Sessions" data-fr="Sessions">Сессии</b> <span class="muted" data-en="· click to expand" data-fr="· cliquez pour développer">· нажмите, чтобы развернуть</span></summary>
         <div class="card gap"><div class="h2s" id="sessSub"></div><div id="sessions"></div></div>
@@ -876,35 +876,44 @@ var Report = (function () {
   function nDays(n) { var m = n % 100, k = n % 10; return n + L(m > 10 && m < 20 || k === 0 || k > 4 ? ' дней' : k === 1 ? ' день' : ' дня', n === 1 ? ' day' : ' days', n < 2 ? ' jour' : ' jours'); }
   function drawRecords() {
     var box = $('recs'); $('recCard').hidden = !S.length; if (!S.length) return;
-    var day = {}, week = {}, longest = null, late = null, lateV = -1;
+    var day = {}, week = {}, perGame = {}, longest = null, late = null, lateV = -1;
     S.forEach(function (x) {
       if (!longest || x.e - x.s > longest.e - longest.s) longest = x;
+      var mine = perGame[x.g] || (perGame[x.g] = {});
       slices(x, new Date(0), function (d, sec) {
-        var k = dkey(d); day[k] = (day[k] || 0) + sec;
+        var k = dkey(d); day[k] = (day[k] || 0) + sec; mine[k] = (mine[k] || 0) + sec;
         var mon = addDays(sod(d), -((d.getDay() + 6) % 7)), wk = dkey(mon); week[wk] = (week[wk] || 0) + sec;
       });
       // how far into the night a session ran: minutes after 6:00 of the evening's day (a session ending at 04:30 beats one ending at 23:50)
       var v = ((x.e.getHours() * 60 + x.e.getMinutes()) - 360 + 1440) % 1440; if (!x.live && v > lateV) { lateV = v; late = x; }
     });
-    var keys = Object.keys(day).filter(function (k) { return day[k] >= 60; }).sort(), best = 0, bestEnd = '', run = 0, prevD = null, topDay = '', topWeek = '';
     function dateOf(k) { var q = k.split('-'); return new Date(+q[0], +q[1] - 1, +q[2]); }
-    keys.forEach(function (k) {
-      var d = dateOf(k); run = prevD && Math.round((d - prevD) / 864e5) === 1 ? run + 1 : 1; prevD = d;
-      if (run > best) { best = run; bestEnd = k; }
-      if (!topDay || day[k] > day[topDay]) topDay = k;
-    });
+    var topDay = '', topWeek = '';
+    Object.keys(day).forEach(function (k) { if (day[k] >= 60 && (!topDay || day[k] > day[topDay])) topDay = k; });
     Object.keys(week).forEach(function (k) { if (!topWeek || week[k] > week[topWeek]) topWeek = k; });
-    var today = sod(new Date()), cur = 0, c = day[dkey(today)] >= 60 ? today : addDays(today, -1);       // today may still be ahead: a streak that reached yesterday is alive
-    while (day[dkey(c)] >= 60) { cur++; c = addDays(c, -1); }
+    // Streaks belong to a game: days in a row on which that very game was played (a minute or more).
+    // The record is the longest such run of any game; "now" is the longest run that is still going.
+    var today = sod(new Date()), best = null, cur = null;
+    Object.keys(perGame).forEach(function (g) {
+      var d = perGame[g], keys = Object.keys(d).filter(function (k) { return d[k] >= 60; }).sort(), run = 0, prev = null;
+      keys.forEach(function (k) {
+        var dt = dateOf(k); run = prev && Math.round((dt - prev) / 864e5) === 1 ? run + 1 : 1; prev = dt;
+        if (!best || run > best.n || (run === best.n && dt > best.end)) best = { g: g, n: run, end: dt };
+      });
+      var n = 0, c = d[dkey(today)] >= 60 ? today : addDays(today, -1);            // today may still be ahead: a run that reached yesterday is alive
+      while (d[dkey(c)] >= 60) { n++; c = addDays(c, -1); }
+      if (n && (!cur || n > cur.n)) cur = { g: g, n: n, start: addDays(c, 1) };
+    });
     function full(d) { return dm(d) + '.' + d.getFullYear(); }
     function rec(k, v, d) { return '<div class="rec"><div class="k">' + k + '</div><div class="v">' + v + '</div><div class="d">' + d + '</div></div>'; }
-    var bEnd = bestEnd ? dateOf(bestEnd) : today, bStart = addDays(bEnd, -(best - 1)), tw = topWeek ? dateOf(topWeek) : today;
+    function game(g) { return '<span style="color:var(--ink)">' + sw(g) + esc(g) + '</span>'; }
+    var tw = topWeek ? dateOf(topWeek) : today;
     box.innerHTML =
       rec(L('Самая длинная сессия', 'Longest session', 'Session la plus longue'), fmt((longest.e - longest.s) / 1000), esc(longest.g) + ' · ' + full(longest.s)) +
       rec(L('Рекордный день', 'Record day', 'Journée record'), topDay ? fmt(day[topDay]) : '—', topDay ? full(dateOf(topDay)) + ', ' + WDL[(dateOf(topDay).getDay() + 6) % 7] : '') +
       rec(L('Рекордная неделя', 'Record week', 'Semaine record'), topWeek ? fmt(week[topWeek]) : '—', topWeek ? full(tw) + ' — ' + full(addDays(tw, 6)) : '') +
-      rec(L('Дней подряд сейчас', 'Current streak', 'Série en cours'), nDays(cur), cur ? L('игра каждый день с ', 'a game every day since ', 'un jeu chaque jour depuis le ') + full(addDays(c, 1)) : L('серия прервалась', 'the streak has ended', 'la série s’est arrêtée')) +
-      rec(L('Лучшая серия', 'Best streak', 'Meilleure série'), nDays(best), best ? full(bStart) + ' — ' + full(bEnd) : '') +
+      rec(L('Серия сейчас', 'Current streak', 'Série en cours'), nDays(cur ? cur.n : 0), cur ? game(cur.g) + '<br>' + L('каждый день с ', 'every day since ', 'chaque jour depuis le ') + full(cur.start) : L('ни одна игра не идёт несколько дней подряд', 'no game is on a run of days right now', 'aucun jeu n’est joué plusieurs jours de suite en ce moment')) +
+      rec(L('Рекордная серия', 'Record streak', 'Série record'), nDays(best ? best.n : 0), best ? game(best.g) + '<br>' + full(addDays(best.end, -(best.n - 1))) + ' — ' + full(best.end) : '') +
       rec(L('Самая поздняя сессия', 'Latest night', 'Session la plus tardive'), late ? L('до ', 'until ', 'jusqu’à ') + hm(late.e) : '—', late ? esc(late.g) + ' · ' + full(late.s) : '');
   }
 
