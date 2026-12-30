@@ -515,6 +515,32 @@
 // Project address and publishable key of the Supabase project. Both are public by design: the database itself decides
 // who may read or write what (row level security, see schema.sql), this key only says which project to talk to.
 var CFG = { url: 'https://vybesnroildqwbihucds.supabase.co', key: 'sb_publishable_goE60jwtHcx0_Nu7AB8ITg_PeYh8iHG' };
+// Steam pictures. Older games keep them at a plain address (…/apps/<number>/header.jpg); newer ones under a per-picture code
+// (…/apps/<number>/<code>/header.jpg) that only Steam's shop tells. The tracking programs look the codes up and the server keeps
+// them in one list for everybody (table steam_pics); a picture that fails waits for that list and tries the coded address.
+var Pics = (function () {
+  var KEY = 'gametime-pics-1', BASE = 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/', map = {};
+  try { map = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { map = {}; }
+  function code(h) { return /^[0-9a-f]{40}$/.test(h || '') ? h + '/' : ''; }
+  function url(id, kind) { var p = map[id] || {}; return BASE + id + '/' + (kind === 'header' ? code(p.h) + 'header.jpg' : code(p.c) + 'capsule_231x87.jpg'); }
+  var ready = fetch(CFG.url + '/rest/v1/steam_pics?select=app,header,capsule', { headers: { apikey: CFG.key, Authorization: 'Bearer ' + CFG.key } })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (rows) { if (!rows) return; var m = {}; rows.forEach(function (x) { m[x.app] = { h: x.header, c: x.capsule }; }); map = m; try { localStorage.setItem(KEY, JSON.stringify(m)); } catch (e) {} })
+    .then(null, function () {});
+  return {
+    ready: ready, url: url,
+    img: function (id, kind, cls) { return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="' + url(id, kind) + '" data-app="' + id + '" data-kind="' + kind + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="Pics.fail(this)">'; },
+    // a picture did not load: with the list read, try the addresses not tried yet (a wide picture falls back to the small one), then give up
+    fail: function (im) {
+      ready.then(function () {
+        var id = im.getAttribute('data-app'), kind = im.getAttribute('data-kind'), c = [url(id, kind)], t = im._t || (im._t = [im.getAttribute('src')]);
+        if (kind === 'header') c.push(url(id, 'capsule'));
+        for (var i = 0; i < c.length; i++) if (t.indexOf(c[i]) < 0) { t.push(c[i]); im.src = c[i]; return; }
+        im.remove();
+      });
+    }
+  };
+})();
 
 function $(id) { return document.getElementById(id); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -652,7 +678,7 @@ var Report = (function () {
   var PAL = ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#0aac23', '#9887ef', '#eb6263'], OTHER = '#6f6f6f', COL = {}, order = [];
   function ranges() { return [[7, L('7 дней', '7 days', '7 jours')], [14, L('14 дней', '14 days', '14 jours')], [30, L('30 дней', '30 days', '30 jours')], [0, L('Всё время', 'All time', 'Depuis le début')]]; }
   var HASART = false, ART = {};                                      // game name -> Steam app number (sent by the tracker for Steam games)
-  function capUrl(id) { return 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/' + id + '/capsule_231x87.jpg'; }
+  function capUrl(id) { return Pics.url(id, 'capsule'); }
   // ---- the colour of a game's picture: Steam app number -> '#rrggbb' ('' = could not tell), remembered in this browser
   var TONE = {}, TONEKEY = 'gametime-tones-1';
   try { TONE = JSON.parse(localStorage.getItem(TONEKEY) || '{}') || {}; } catch (e) { TONE = {}; }
@@ -724,14 +750,14 @@ var Report = (function () {
       done(!!t);
     };
     im.onerror = function () { TONE[id] = ''; done(false); };
-    im.src = capUrl(id) + '?c=1';                    // its own address, so the browser asks for a copy the page may read
+    Pics.ready.then(function () { im.src = capUrl(id) + '?c=1'; });                    // its own address, so the browser asks for a copy the page may read
   }
   function sw(g) { return '<i class="sw" style="background:' + COL[g] + '"></i>'; }
   // the game's Steam picture (the wide "capsule" the Steam shop and library show); nothing for games that are not from Steam
   function cap(g, big) {
     var id = parseInt(ART[g], 10);
     if (!(id > 0)) return !big && HASART ? '<i class="cap"></i>' : '';      // keeps the names in one column when other games have a picture
-    return '<img class="cap' + (big ? ' big' : '') + '" src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/' + id + '/capsule_231x87.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">';
+    return Pics.img(id, 'capsule', 'cap' + (big ? ' big' : ''));
   }
   function slices(x, from, cb) {                     // walk a session hour by hour: cb(date at the start of the piece, seconds)
     var t = Math.max(x.s.getTime(), from.getTime()), e = x.e.getTime();
@@ -1274,8 +1300,7 @@ var App = (function () {
   }
   function letters(name) { return name.split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase(); }
   function gamePic(g) {
-    var base = 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/' + g.app + '/';
-    return g.app ? '<img src="' + base + 'header.jpg" alt="" loading="lazy" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=\'' + base + 'capsule_231x87.jpg\'}else{this.remove()}">' : '';
+    return g.app ? Pics.img(g.app, 'header', '') : '';
   }
   function isFav(g) { return prefs.fav.indexOf(g.name) >= 0; }
   function isHid(g) { return prefs.hidden.indexOf(g.name) >= 0; }
@@ -1327,7 +1352,7 @@ var App = (function () {
       box.className = 'card';
       box.innerHTML = '<table><tr><th>' + L('Игра', 'Game', 'Jeu') + '</th><th>' + label + '</th><th>' + L('Последний запуск', 'Last launched', 'Dernier lancement') + '</th><th class="r m-hide">' + L('Запусков', 'Sessions', 'Sessions') + '</th></tr>' +
         libShown.map(function (g, i) {
-          return '<tr class="pick' + (isHid(g) ? ' dim' : '') + '" data-game="' + i + '"><td class="gcell" style="white-space:normal">' + starBtn(g, i) + hideBtn(g, i) +(g.app ? '<img class="cap" src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/' + g.app + '/capsule_231x87.jpg" alt="" loading="lazy" onerror="this.remove()">' : '<i class="cap"></i>') + esc(g.name) +
+          return '<tr class="pick' + (isHid(g) ? ' dim' : '') + '" data-game="' + i + '"><td class="gcell" style="white-space:normal">' + starBtn(g, i) + hideBtn(g, i) +(g.app ? Pics.img(g.app, 'capsule', 'cap') : '<i class="cap"></i>') + esc(g.name) +
             (g.live ? ' <span class="muted" style="white-space:nowrap">· ' + liveTag + '</span>' : '') + '</td><td>' + value(g) + '</td><td>' + last(g) + '</td><td class="r m-hide">' + g.n + '</td></tr>';
         }).join('') + '</table>';
       return;
@@ -1461,7 +1486,7 @@ var App = (function () {
     // the Steam picture of a person's game, if their tracker told which Steam game it is
     function pic(u, g) {
       var id = parseInt(art && art[u] && art[u][g], 10);
-      return id > 0 ? '<img class="cap" src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/' + id + '/capsule_231x87.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '';
+      return id > 0 ? Pics.img(id, 'capsule', 'cap') : '';
     }
     var anyPic = Object.keys(art || {}).length > 0;   // then games without a picture get a blank of the same width, so names line up
     var now = new Date(), today = sod(now), tomorrow = addDays(today, 1), ids = [me.id].concat(groupIds()), by = {};
@@ -1492,7 +1517,7 @@ var App = (function () {
     $('weekCard').hidden = $('feedCard').hidden = $('commonCard').hidden = !many; if (!many) return;
     function who(i) { return i === me.id ? me : people[i]; }
     function nm(i) { return ava(who(i), 22) + esc(label(who(i))) + (i === me.id ? ' <span class="muted">' + L('· вы', '· you', '· vous') + '</span>' : ''); }
-    function pic(u, g) { var id = parseInt(art && art[u] && art[u][g], 10); return id > 0 ? '<img class="cap" src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/' + id + '/capsule_231x87.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '<i class="cap"></i>'; }
+    function pic(u, g) { var id = parseInt(art && art[u] && art[u][g], 10); return id > 0 ? Pics.img(id, 'capsule', 'cap') : '<i class="cap"></i>'; }
     var by = {}; ids.forEach(function (i) { by[i] = []; }); S.forEach(function (x) { if (by[x.u]) by[x.u].push(x); });
     var now = new Date(), today = sod(now), tomorrow = addDays(today, 1), mon = addDays(today, -((today.getDay() + 6) % 7)), prevMon = addDays(mon, -7);
 
@@ -1902,7 +1927,7 @@ var App = (function () {
         h += '<div class="card"><h2>' + L('Любимые игры', 'Most played games', 'Jeux les plus joués') + '</h2><div class="h2s">' + L('По записанному времени', 'By recorded time', 'Selon le temps enregistré') + '</div><table><tr><th>' + L('Игра', 'Game', 'Jeu') + '</th><th>' + L('Время', 'Time', 'Temps') + '</th><th class="r m-hide">' + L('Последний запуск', 'Last launched', 'Dernier lancement') + '</th></tr>' +
           games.map(function (g) {
             var id = parseInt(g.steam_app, 10);
-            return '<tr><td class="gcell" style="white-space:normal">' + (id > 0 ? '<img class="cap" src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/' + id + '/capsule_231x87.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '<i class="cap"></i>') + esc(g.game) + '</td><td><span class="share" style="--p:' + (g.seconds / max).toFixed(3) + ';background:var(--hue)"></span>' + fmt(g.seconds) + '</td><td class="r m-hide">' + when(new Date(g.last)) + '</td></tr>';
+            return '<tr><td class="gcell" style="white-space:normal">' + (id > 0 ? Pics.img(id, 'capsule', 'cap') : '<i class="cap"></i>') + esc(g.game) + '</td><td><span class="share" style="--p:' + (g.seconds / max).toFixed(3) + ';background:var(--hue)"></span>' + fmt(g.seconds) + '</td><td class="r m-hide">' + when(new Date(g.last)) + '</td></tr>';
           }).join('') + '</table></div>';
       }
       box.innerHTML = h + home;
