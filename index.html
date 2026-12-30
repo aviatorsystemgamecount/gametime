@@ -98,6 +98,7 @@
   .check { display: flex; align-items: flex-start; gap: 9px; margin: 14px 0 0; cursor: pointer; }
   .check input { width: 17px; height: 17px; flex: none; margin: 2px 0 0; accent-color: var(--gold); }
   .form label.l { display: block; color: var(--ink2); font-size: 12.5px; margin: 12px 0 5px; }
+  details.guide { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); } details.guide > summary { cursor: pointer; user-select: none; }
   ol.steps { margin: 6px 0 0; padding-left: 20px; } ol.steps li { margin: 4px 0; }
   .cap { display: inline-block; width: 69px; height: 26px; object-fit: cover; border-radius: 4px; vertical-align: middle; margin: -4px 10px -4px 0; }
   img.cap { background: var(--border); }
@@ -201,7 +202,21 @@
           <div class="card"><h2 data-en="By day of the week" data-fr="Par jour de la semaine">По дням недели</h2><div class="h2s" data-en="Average time on one such day in the period" data-fr="Temps moyen pour un tel jour sur la période">Среднее время за один такой день в периоде</div><div id="week"></div></div>
         </div>
       </details>
-      <div class="card gap"><h2 data-en="Games" data-fr="Jeux">Игры</h2><div class="h2s" id="gamesSub"></div><div id="games"></div></div>
+      <div class="card gap"><h2 data-en="Games" data-fr="Jeux">Игры</h2><div class="h2s" id="gamesSub"></div><div id="games"></div>
+        <details class="guide" id="addGuide">
+          <summary><span class="link" data-en="Your game is missing? How to add a game that is not from Steam" data-fr="Votre jeu n’y est pas ? Comment ajouter un jeu hors Steam">Нет вашей игры? Как добавить игру не из Steam</span></summary>
+          <div class="h2s" style="margin:8px 0 0" data-en="The tracking program finds Steam games by itself. Any other game — from Epic Games, Battle.net, Riot, Game Pass or installed on its own — is added once by hand, in the program on your computer (its windows are in Russian for now):" data-fr="Le programme de suivi trouve tout seul les jeux Steam. Tout autre jeu — Epic Games, Battle.net, Riot, Game Pass ou installé à part — s’ajoute une fois à la main, dans le programme sur votre ordinateur (ses fenêtres sont en russe pour l’instant) :">Игры из Steam программа учёта находит сама. Любую другую игру — из Epic Games, Battle.net, Riot, Game Pass или установленную отдельно — нужно один раз добавить вручную, в программе на вашем компьютере:</div>
+          <ol class="steps">
+            <li data-en="Start the game and leave it running." data-fr="Lancez le jeu et laissez-le ouvert.">Запустите игру и оставьте её открытой.</li>
+            <li data-en="Right-click the program’s icon near the clock (a red letter “A” on black; if it is not visible, click the “^” arrow) and choose «Мои игры (не из Steam)…» — “My games (not from Steam)”." data-fr="Faites un clic droit sur l’icône du programme près de l’horloge (un « A » rouge sur fond noir ; si elle n’est pas visible, cliquez sur la flèche « ^ ») et choisissez «Мои игры (не из Steam)…» — « Mes jeux (hors Steam) ».">Щёлкните правой кнопкой по значку программы возле часов (красная буква «A» на чёрном; если его не видно — нажмите стрелку «^») и выберите «Мои игры (не из Steam)…».</li>
+            <li data-en="In the window, under «Добавить игру» (“Add a game”), open the list and pick your game. If it is not there, press «Обновить» (“Refresh”), or «Или выбрать файл игры…» (“Or choose the game’s file…”) and point to the game’s .exe file." data-fr="Dans la fenêtre, sous «Добавить игру» (« Ajouter un jeu »), ouvrez la liste et choisissez votre jeu. S’il n’y figure pas, appuyez sur «Обновить» (« Actualiser »), ou sur «Или выбрать файл игры…» (« Ou choisir le fichier du jeu… ») et indiquez le fichier .exe du jeu.">В окне, в разделе «Добавить игру», откройте список и выберите свою игру. Если её там нет — нажмите «Обновить» или «Или выбрать файл игры…» и укажите .exe-файл игры.</li>
+            <li data-en="Check the name in «Название в статистике» (“Name in the statistics”) — this is how the game will be shown here — and press «Добавить» (“Add”)." data-fr="Vérifiez le nom dans «Название в статистике» (« Nom dans les statistiques ») — c’est ainsi que le jeu apparaîtra ici — et appuyez sur «Добавить» (« Ajouter »).">Проверьте название в поле «Название в статистике» — так игра будет называться здесь — и нажмите «Добавить».</li>
+            <li data-en="Done: the time counts whenever the game is running, and the game appears here about a minute after you start playing. To stop counting it, select it in the same window and press «Удалить из списка» (“Remove from the list”) — the time already recorded stays." data-fr="C’est fait : le temps est compté dès que le jeu est lancé, et le jeu apparaît ici environ une minute après le début de la partie. Pour ne plus le compter, sélectionnez-le dans la même fenêtre et appuyez sur «Удалить из списка» (« Retirer de la liste ») — le temps déjà enregistré reste.">Готово: время считается, пока игра запущена, а сама игра появится здесь примерно через минуту после начала. Чтобы перестать её учитывать, выделите её в том же окне и нажмите «Удалить из списка» — уже записанное время останется.</li>
+          </ol>
+          <a href="add-game.png" target="_blank" rel="noopener"><img class="shot" style="max-width:380px" src="add-game.png" width="462" height="497" loading="lazy" alt="Окно «Мои игры»: список добавленных игр, ниже — выбор запущенной игры, поле названия и кнопка «Добавить»" data-en-alt="The “My games” window: the list of added games, below it the choice of a running game, the name field and the “Add” button" data-fr-alt="La fenêtre « Mes jeux » : la liste des jeux ajoutés, en dessous le choix d’un jeu lancé, le champ du nom et le bouton « Ajouter »"></a>
+          <div class="h2s" style="margin:4px 0 0" data-en="No such item in the menu? Then the program is older than version 2.4 — download the current one in “Settings”." data-fr="Pas d’élément de ce nom dans le menu ? Le programme est alors antérieur à la version 2.4 — téléchargez la version actuelle dans « Paramètres ».">Нет такого пункта в меню? Значит, программа старше версии 2.4 — скачайте актуальную в разделе «Настройки».</div>
+        </details>
+</div>
       <details class="fold">
         <summary><b data-en="Sessions" data-fr="Sessions">Сессии</b> <span class="muted" data-en="· click to expand" data-fr="· cliquez pour développer">· нажмите, чтобы развернуть</span></summary>
         <div class="card gap"><div class="h2s" id="sessSub"></div><div id="sessions"></div></div>
@@ -756,7 +771,7 @@ var App = (function () {
   // ----- statistics (mine or a friend's) -----
   function loadStats() {
     var seq = ++loadSeq, id = watching || me.id, who = watching ? people[watching] : me;
-    $('friendBar').hidden = !watching;
+    $('friendBar').hidden = !watching; $('addGuide').hidden = !!watching;       // the how-to is about one's own computer
     if (watching) { $('friendTitle').textContent = L('Статистика: ', 'Statistics: ', 'Statistiques : ') + label(who); $('friendSub').textContent = who && who.display_name ? '@' + who.username : ''; }
     $('sub').textContent = L('Загрузка…', 'Loading…', 'Chargement…'); $('now').innerHTML = ''; $('startCard').hidden = true; $('report').hidden = true;
     // the pictures are an extra: if they cannot be read, the statistics still open, just without them
