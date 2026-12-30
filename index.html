@@ -79,6 +79,22 @@
   .filters button { font: inherit; color: var(--ink); background: transparent; border: 1px solid var(--border); border-radius: 8px; padding: 5px 12px; cursor: pointer; }
   .filters button:hover { background: var(--hover); }
   .filters button.on { background: var(--ink); color: var(--page); border-color: var(--ink); font-weight: 600; }
+  /* drop-down choices (the library): one short button per choice in a single row, the options slide out below it */
+  .drops { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 12px; }
+  .drop { position: relative; } .drop[hidden] { display: none; }
+  .dropbtn { font: inherit; color: var(--ink); background: transparent; border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; cursor: pointer; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .dropbtn:hover, .dropbtn[aria-expanded="true"] { background: var(--hover); }
+  .dropbtn .t { color: var(--ink2); } .dropbtn b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+  .dropbtn i { font-style: normal; font-size: 9px; color: var(--ink2); transition: transform .12s; } .dropbtn[aria-expanded="true"] i { transform: rotate(180deg); }
+  .droppanel { position: absolute; z-index: 30; left: 0; top: calc(100% + 6px); min-width: 100%; box-sizing: border-box; background: var(--raise); border: 1px solid var(--border); border-radius: 10px; padding: 6px; box-shadow: 0 10px 30px rgba(0,0,0,.35); display: flex; flex-direction: column; gap: 2px; animation: dropin .12s ease-out; }
+  .droppanel[hidden] { display: none; }
+  @keyframes dropin { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+  .droppanel button { font: inherit; color: var(--ink); background: transparent; border: 0; border-radius: 7px; padding: 7px 10px; text-align: left; cursor: pointer; white-space: nowrap; }
+  .droppanel button:hover { background: var(--hover); } .droppanel button.on { background: var(--ink); color: var(--page); font-weight: 600; }
+  .dropslide { padding: 10px 10px 6px; min-width: 230px; border-top: 1px solid var(--border); margin-top: 4px; }
+  .dropslide .cap2 { display: flex; justify-content: space-between; gap: 12px; color: var(--ink2); font-size: 13px; margin-bottom: 8px; } .dropslide .cap2 b { color: var(--ink); }
+  .dropslide input { display: block; width: 100%; margin: 0; accent-color: var(--hue); cursor: pointer; }
+  .dropslide .ends { display: flex; justify-content: space-between; font-size: 11px; color: var(--ink2); margin-top: 4px; }
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
   .grid2 .card + .card { margin-top: 0; }
   .fold { margin-top: 12px; }
@@ -209,6 +225,8 @@
     h1 { font-size: 21px; }
     .tiles { gap: 8px; margin-bottom: 14px; } .card { padding: 12px; } .tile .v { font-size: 21px; white-space: normal; } .tile .d { font-size: 12px; }
     .filters { gap: 6px; } .filters span { display: none; } .filters button { flex: 1 1 0; padding: 9px 0; font-size: 13px; white-space: nowrap; }
+    .drops { gap: 6px; flex-wrap: nowrap; } .drop { flex: 1 1 0; min-width: 0; } .dropbtn { width: 100%; box-sizing: border-box; justify-content: center; padding: 9px 6px; font-size: 13px; } .dropbtn .t { display: none; }
+    .drop:last-child .droppanel { left: auto; right: 0; }
     .nav button { flex: 1 1 0; padding: 10px 4px; }
     .fold > summary { padding: 13px 12px; }
     .plot { height: 180px; margin-left: 40px; margin-right: 12px; } .xl { margin-left: 40px; margin-right: 12px; font-size: 11px; } .gl span { font-size: 11px; margin-right: 6px; }
@@ -340,9 +358,7 @@
   <section id="v-library" hidden>
     <div id="libList">
       <div class="sub" id="libSub"></div>
-      <div class="filters" id="libRange"></div>
-      <div class="filters" id="libSort"></div>
-      <div class="filters" id="libView"></div>
+      <div class="drops"><div class="drop" id="libRange"></div><div class="drop" id="libSort"></div><div class="drop" id="libView"></div></div>
       <div class="lib" id="lib"></div>
       <div class="h2s" id="libNote" style="margin:12px 0 0" hidden></div>
     </div>
@@ -1291,13 +1307,33 @@ var App = (function () {
     return date + L(' в ', ' at ', ' à ') + hm(d);
   }
   function steamHours(min) { return min < 60 ? min + L(' мин', ' min', ' min') : (min / 60).toFixed(1).replace('.', LANG === 'en' ? '.' : ',') + L(' ч', ' h', ' h'); }   // the way Steam writes it
-  function libButtons(bar, title, list, cur, pick) {
-    bar.innerHTML = '<span>' + title + '</span>';
+  var libOpen = null, libSliding = false, libSlideT = 0;      // which drop-down is open; the period slider is being moved
+  function nDays(n) { return n + ' ' + L(n % 10 === 1 && n % 100 !== 11 ? 'день' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'дня' : 'дней', n === 1 ? 'day' : 'days', n > 1 ? 'jours' : 'jour'); }
+  // one drop-down choice: a short button showing what is chosen; pressing it slides the options out below.
+  // slide = { min, max, title, value, label(v) } adds a slider under the options (the period in days).
+  function libButtons(bar, title, list, cur, pick, slide) {
+    var open = libOpen === bar.id, now = list.filter(function (m) { return m[0] === cur; })[0];
+    bar.innerHTML = '<button type="button" class="dropbtn" aria-haspopup="true" aria-expanded="' + open + '"><span class="t">' + title + ':</span><b>' + esc(now ? now[1] : slide ? slide.label(cur) : '') + '</b><i>&#9660;</i></button><div class="droppanel"' + (open ? '' : ' hidden') + '></div>';
+    var head = bar.firstChild, panel = bar.lastChild;
+    head.addEventListener('click', function () { libOpen = open ? null : bar.id; drawLibrary(); });
     list.forEach(function (m) {
       var b = document.createElement('button'); b.type = 'button'; b.textContent = m[1]; b.className = (m[2] !== undefined ? m[2] : m[0] === cur) ? 'on' : '';
-      b.addEventListener('click', function () { pick(m[0]); drawLibrary(); }); bar.appendChild(b);
+      b.addEventListener('click', function () { pick(m[0]); libOpen = null; drawLibrary(); }); panel.appendChild(b);
+    });
+    if (!slide) return;
+    var box = document.createElement('div'); box.className = 'dropslide';
+    box.innerHTML = '<div class="cap2"><span>' + slide.title + '</span><b>' + esc(slide.label(slide.value)) + '</b></div><input type="range" min="' + slide.min + '" max="' + slide.max + '" step="1" value="' + slide.value + '" aria-label="' + slide.title + '"><div class="ends"><span>' + slide.min + '</span><span>' + slide.max + '</span></div>';
+    panel.appendChild(box);
+    var inp = box.querySelector('input'), out = box.querySelector('b');
+    // while the slider moves only the numbers follow at once; the shelf below is redrawn a moment later and the open panel is left alone
+    inp.addEventListener('input', function () {
+      var v = +inp.value; out.textContent = slide.label(v); head.querySelector('b').textContent = slide.label(v);
+      Array.prototype.forEach.call(panel.querySelectorAll('button'), function (b) { b.className = ''; });
+      pick(v); clearTimeout(libSlideT);
+      libSlideT = setTimeout(function () { libSliding = true; try { drawLibrary(); } finally { libSliding = false; } }, 90);
     });
   }
+  function libClose() { if (!libOpen) return; libOpen = null; if (view === 'library' && !libGame) drawLibrary(); }
   function letters(name) { return name.split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase(); }
   function gamePic(g) {
     return g.app ? Pics.img(g.app, 'header', '') : '';
@@ -1312,11 +1348,14 @@ var App = (function () {
     $('libList').hidden = !!libGame; $('libGame').hidden = !libGame;
     if (libGame) { var cur = G.filter(function (g) { return g.name === libGame && g.S.length; })[0]; if (cur) { drawGame(cur); return; } libGame = null; $('libList').hidden = false; $('libGame').hidden = true; }
     var nHid = G.filter(isHid).length; if (!nHid) libHidden = false;
-    libButtons($('libRange'), L('Период', 'Period', 'Période'), [[0, L('Всё время', 'All time', 'Depuis le début')], [7, L('7 дней', '7 days', '7 jours')], [14, L('14 дней', '14 days', '14 jours')], [30, L('30 дней', '30 days', '30 jours')]], libRange, function (v) { libRange = v; });
-    libButtons($('libSort'), L('Сортировка', 'Sort by', 'Trier par'), [['recent', L('Недавние', 'Recent', 'Récents')], ['time', L('По времени', 'Time played', 'Temps de jeu')], ['name', L('По названию', 'Name', 'Nom')]], libSort, function (v) { libSort = v; });
-    var views = [['tiles', L('Плитки', 'Tiles', 'Vignettes')], ['list', L('Список', 'List', 'Liste')]];
-    if (nHid) views.push(['hidden', L('Скрытые: ', 'Hidden: ', 'Masqués : ') + nHid, libHidden]);
-    libButtons($('libView'), L('Вид', 'View', 'Affichage'), views, libMode, function (v) { if (v === 'hidden') libHidden = !libHidden; else { libMode = v; try { localStorage.setItem('gametime-libview', v); } catch (e) {} } });
+    if (!libSliding) {
+      libButtons($('libRange'), L('Период', 'Period', 'Période'), [[0, L('Всё время', 'All time', 'Depuis le début')]], libRange, function (v) { libRange = v; },
+        { min: 1, max: 30, value: libRange || 30, title: L('Последние дни', 'Last days', 'Derniers jours'), label: function (v) { return v ? nDays(v) : L('Всё время', 'All time', 'Depuis le début'); } });
+      libButtons($('libSort'), L('Сортировка', 'Sort by', 'Trier par'), [['recent', L('Недавние', 'Recent', 'Récents')], ['time', L('По времени', 'Time played', 'Temps de jeu')], ['name', L('По названию', 'Name', 'Nom')]], libSort, function (v) { libSort = v; });
+      var views = [['tiles', L('Плитки', 'Tiles', 'Vignettes')], ['list', L('Список', 'List', 'Liste')]];
+      if (nHid) views.push(['hidden', L('Скрытые: ', 'Hidden: ', 'Masqués : ') + nHid, libHidden]);
+      libButtons($('libView'), L('Вид', 'View', 'Affichage'), views, libMode, function (v) { if (v === 'hidden') libHidden = !libHidden; else { libMode = v; try { localStorage.setItem('gametime-libview', v); } catch (e) {} } });
+    }
     $('libRange').hidden = !G.length; $('libSort').hidden = G.length < 2; $('libView').hidden = !G.length; $('libNote').hidden = !G.length;
     if (!G.length) {
       $('libSub').textContent = '';
@@ -1333,21 +1372,21 @@ var App = (function () {
       if (!from) { g.steam = g.min > 0; g.v = g.steam ? g.min * 60 : g.t; if (g.steam) anySteam = true; }
       else { g.steam = false; g.v = 0; g.S.forEach(function (x) { var a = Math.max(x.s, from), b = x.e; if (b > a) g.v += (b - a) / 1000; }); }
     });
-    var shown = G.filter(function (g) { return (libHidden || !isHid(g)) && (!from || g.n > 0); });      // a period shows only what was recorded
+    var shown = G.filter(function (g) { return (libHidden || !isHid(g)) && (!from || g.v > 0); });      // a period shows only what was recorded
     var sum = shown.reduce(function (a, g) { return a + g.v; }, 0);
-    $('libSub').textContent = L('Игр: ', 'Games: ', 'Jeux : ') + shown.length + ' · ' + (from ? L('за ' + libRange + ' дней наиграно ', 'played in the last ' + libRange + ' days: ', 'joué ces ' + libRange + ' derniers jours : ') : L('всего наиграно ', 'total time played ', 'temps de jeu total ')) + fmt(sum);
+    $('libSub').textContent = L('Игр: ', 'Games: ', 'Jeux : ') + shown.length + ' · ' + (from ? L('за ' + nDays(libRange) + ' наиграно ', 'played in ' + nDays(libRange) + ': ', 'joué en ' + nDays(libRange) + ' : ') : L('всего наиграно ', 'total time played ', 'temps de jeu total ')) + fmt(sum);
     $('libNote').textContent = (from
       ? L('Время за период считается по сессиям, записанным программой учёта.', 'Time in a period is counted from the sessions recorded by the tracking program.', 'Le temps sur une période est compté d’après les sessions enregistrées par le programme de suivi.')
       : anySteam ? L('Общее время игр из Steam — то же, что показывает сам Steam (обновляется после выхода из игры). У игр не из Steam — время, записанное программой учёта.', 'Total time of Steam games is what Steam itself shows (it updates after you leave the game). For games that are not from Steam it is the time recorded by the tracking program.', 'Le temps total des jeux Steam est celui qu’affiche Steam lui-même (mis à jour après la sortie du jeu). Pour les jeux hors Steam, c’est le temps enregistré par le programme de suivi.')
       : L('Показано время, записанное программой учёта. Часы из Steam появятся, когда программа обновится до версии 3.4 и вы поиграете в игру из Steam.', 'This is the time recorded by the tracking program. Steam’s own hours will appear once the program has updated to version 3.4 and you have played a Steam game.', 'Voici le temps enregistré par le programme de suivi. Les heures de Steam apparaîtront quand le programme sera passé en version 3.4 et que vous aurez joué à un jeu Steam.'))
-      + ' ' + L('Нажмите на игру, чтобы открыть её страницу; звёздочка ставит игру первой, крестик убирает игру из библиотеки (вернуть — кнопка «Скрытые»).', 'Click a game to open its page; the star puts a game first, the cross removes a game from the library (“Hidden” brings it back).', 'Cliquez sur un jeu pour ouvrir sa page ; l’étoile place un jeu en tête, la croix retire un jeu de la bibliothèque (« Masqués » le fait revenir).');
+      + ' ' + L('Нажмите на игру, чтобы открыть её страницу; звёздочка ставит игру первой, крестик убирает игру из библиотеки (вернуть — «Вид» → «Скрытые»).', 'Click a game to open its page; the star puts a game first, the cross removes a game from the library (“View” → “Hidden” brings it back).', 'Cliquez sur un jeu pour ouvrir sa page ; l’étoile place un jeu en tête, la croix retire un jeu de la bibliothèque (« Affichage » → « Masqués » le fait revenir).');
     var order = libSort === 'time' ? function (a, b) { return b.v - a.v || (b.last || 0) - (a.last || 0); } : libSort === 'name' ? function (a, b) { return a.name.localeCompare(b.name); } : function (a, b) { return (b.last || 0) - (a.last || 0) || b.v - a.v; };
     function last(g) { return g.last ? when(g.last) : '<span class="muted" title="' + L('Программа учёта ещё не видела запуска этой игры', 'The tracking program has not seen this game started yet', 'Le programme de suivi n’a pas encore vu ce jeu lancé') + '">—</span>'; }
     libShown = shown.slice().sort(function (a, b) { return (isFav(b) ? 1 : 0) - (isFav(a) ? 1 : 0) || order(a, b); });
-    var label = from ? L('За ' + libRange + ' дней', 'Last ' + libRange + ' days', libRange + ' derniers jours') : L('Наиграно', 'Time played', 'Temps de jeu');
+    var label = from ? L('За ' + nDays(libRange), 'In ' + nDays(libRange), 'En ' + nDays(libRange)) : L('Наиграно', 'Time played', 'Temps de jeu');
     function value(g) { return g.steam ? steamHours(g.min) : g.v > 0 ? fmt(g.v) : '<span class="muted">—</span>'; }
     var liveTag = L('идёт сейчас', 'playing now', 'en cours');
-    if (!libShown.length) { box.className = 'lib'; box.innerHTML = '<div class="empty" style="grid-column:1/-1">' + L('Все игры скрыты — нажмите «Скрытые», чтобы увидеть их.', 'All games are hidden — press “Hidden” to see them.', 'Tous les jeux sont masqués — appuyez sur « Masqués » pour les voir.') + '</div>'; return; }
+    if (!libShown.length) { box.className = 'lib'; box.innerHTML = '<div class="empty" style="grid-column:1/-1">' + (from ? L('За этот период игр не записано.', 'No games were recorded in this period.', 'Aucun jeu enregistré sur cette période.') : L('Все игры скрыты — откройте «Вид» и нажмите «Скрытые», чтобы увидеть их.', 'All games are hidden — open “View” and press “Hidden” to see them.', 'Tous les jeux sont masqués — ouvrez « Affichage » et appuyez sur « Masqués » pour les voir.')) + '</div>'; return; }
     if (libMode === 'list') {
       box.className = 'card';
       box.innerHTML = '<table><tr><th>' + L('Игра', 'Game', 'Jeu') + '</th><th>' + label + '</th><th>' + L('Последний запуск', 'Last launched', 'Dernier lancement') + '</th><th class="r m-hide">' + L('Запусков', 'Sessions', 'Sessions') + '</th></tr>' +
@@ -1654,6 +1693,9 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 11, d: '31.12.2026', t: ['Библиотека: выпадающие списки и ползунок периода', 'Library: drop-down lists and a period slider', 'Bibliothèque : listes déroulantes et curseur de période'], items: [
+      ['Период, сортировка и вид в «Библиотеке» теперь умещаются в одну строку: нажмите на кнопку — варианты выдвинутся под ней.', 'Period, sorting and view in the “Library” now fit in one row: press a button and its options slide out below it.', 'Période, tri et affichage de la « Bibliothèque » tiennent maintenant sur une ligne : appuyez sur un bouton et ses options se déroulent en dessous.'],
+      ['В «Периоде» появился ползунок: выберите любой срок от 1 до 30 дней — на полке останутся игры, в которые вы играли за это время.', 'The “Period” has a slider: choose any span from 1 to 30 days — the shelf keeps the games you played in that time.', 'La « Période » a un curseur : choisissez une durée de 1 à 30 jours — l’étagère garde les jeux auxquels vous avez joué pendant ce temps.']] },
     { id: 10, d: '30.12.2026', t: ['Убрать игру из библиотеки', 'Remove a game from the library', 'Retirer un jeu de la bibliothèque'], items: [
       ['В «Библиотеке» у каждой игры появился крестик: он убирает игру с полки. Убранные игры лежат под кнопкой «Скрытые» — оттуда их можно вернуть. В статистике игра остаётся.', 'Every game in the “Library” now has a cross that takes it off the shelf. Removed games sit under the “Hidden” button, where they can be brought back. The game stays in the statistics.', 'Chaque jeu de la « Bibliothèque » a maintenant une croix qui le retire de l’étagère. Les jeux retirés se trouvent sous le bouton « Masqués », d’où on peut les faire revenir. Le jeu reste dans les statistiques.']] },
     { id: 9, d: '30.12.2026', t: ['Вся библиотека Steam', 'The whole Steam library', 'Toute la bibliothèque Steam'], items: [
@@ -2161,6 +2203,9 @@ var App = (function () {
     Array.prototype.forEach.call($('nav').querySelectorAll('button'), function (b) { b.addEventListener('click', function () { if (b.getAttribute('data-v') === 'stats') watching = null; if (b.getAttribute('data-v') === 'library') libGame = null; go(b.getAttribute('data-v')); }); });
     $('reload').addEventListener('click', function () { location.reload(); });
     $('lib').addEventListener('click', libClick);
+    // an open drop-down closes on a click anywhere else and on Esc
+    document.addEventListener('click', function (e) { var p = e.composedPath ? e.composedPath() : []; if (!p.some(function (n) { return n.classList && n.classList.contains('drop'); })) libClose(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') libClose(); });
     $('backMine').addEventListener('click', function () { watching = null; go('stats'); });
     $('addForm').addEventListener('submit', function (e) { e.preventDefault(); addFriend($('addName').value); });
     $('v-friends').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-act]'); if (b) friendAction(b.getAttribute('data-act'), b.getAttribute('data-id'), b); });
