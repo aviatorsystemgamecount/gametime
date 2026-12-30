@@ -99,6 +99,11 @@
   .game .gi { padding: 10px 12px 12px; } .game .gi b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-bottom: 4px; }
   .game .row { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--ink2); margin-top: 2px; } .game .row span:last-child { color: var(--ink); text-align: right; white-space: nowrap; }
   #reload b { font-weight: 400; }
+  .place { display: inline-block; min-width: 22px; color: var(--ink2); } .place.p1 { color: var(--gold); font-weight: 700; }
+  .feed-i { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--grid); min-width: 0; } .feed-i:last-child { border-bottom: 0; }
+  .feed-i .t { margin-left: auto; color: var(--ink2); white-space: nowrap; font-size: 12.5px; } .feed-i .w { min-width: 0; }
+  .feed-i .on { color: var(--good); }
+  .pl { color: var(--ink2); } .pl b { color: var(--ink); font-weight: 600; }
   .recs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; } .rec { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; min-width: 0; }
   .rec .k { color: var(--ink2); font-size: 12.5px; } .rec .v { font-size: 20px; font-weight: 650; margin-top: 2px; } .rec .d { color: var(--ink2); font-size: 12.5px; margin-top: 2px; }
   .up { color: var(--gold); } .down { color: var(--ink2); }
@@ -273,6 +278,9 @@
     <div class="card" id="inCard" hidden><h2 data-en="Requests to you" data-fr="Demandes reçues">Заявки вам</h2><div class="people" id="inList"></div></div>
     <div class="card" id="outCard" hidden><h2 data-en="Your requests" data-fr="Vos demandes">Ваши заявки</h2><div class="h2s" data-en="Waiting for an answer" data-fr="En attente de réponse">Ждут ответа</div><div class="people" id="outList"></div></div>
     <div class="card"><h2 data-en="Comparison" data-fr="Comparaison">Сравнение</h2><div class="h2s" id="cmpSub" data-en="You and your friends · click a name to open that friend’s statistics" data-fr="Vous et vos amis · cliquez sur un nom pour ouvrir les statistiques de cet ami">Вы и ваши друзья · нажмите на имя, чтобы открыть статистику друга</div><div id="cmp"></div></div>
+    <div class="card" id="weekCard" hidden><h2 data-en="Leaderboard of the week" data-fr="Classement de la semaine">Таблица недели</h2><div class="h2s" id="weekSub"></div><div id="weekTbl"></div></div>
+    <div class="card" id="feedCard" hidden><h2 data-en="Feed" data-fr="Fil d’activité">Лента</h2><div class="h2s" data-en="Who is playing now and what your friends played lately" data-fr="Qui joue en ce moment et à quoi vos amis ont joué récemment">Кто играет сейчас и во что друзья играли недавно</div><div class="people" id="feed"></div></div>
+    <div class="card" id="commonCard" hidden><h2 data-en="Games in common" data-fr="Jeux en commun">Общие игры</h2><div class="h2s" data-en="Games both you and your friends play · all the recorded time" data-fr="Jeux auxquels vous et vos amis jouez · sur toute la durée enregistrée">Игры, в которые играете и вы, и друзья · за всё записанное время</div><div id="common"></div></div>
   </section>
 
   <section id="v-settings" hidden>
@@ -1149,6 +1157,46 @@ var App = (function () {
     });
     $('cmp').innerHTML = h + '</table>';
   }
+  // ----- friends: the week's leaderboard, the feed, games in common (all from the sessions friends let each other see)
+  function drawSocial(S, art) {
+    var ids = [me.id].concat(friendIds()), many = ids.length > 1;
+    $('weekCard').hidden = $('feedCard').hidden = $('commonCard').hidden = !many; if (!many) return;
+    function who(i) { return i === me.id ? me : people[i]; }
+    function nm(i) { return esc(label(who(i))) + (i === me.id ? ' <span class="muted">' + L('· вы', '· you', '· vous') + '</span>' : ''); }
+    function pic(u, g) { var id = parseInt(art && art[u] && art[u][g], 10); return id > 0 ? '<img class="cap" src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/' + id + '/capsule_231x87.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '<i class="cap"></i>'; }
+    var by = {}; ids.forEach(function (i) { by[i] = []; }); S.forEach(function (x) { if (by[x.u]) by[x.u].push(x); });
+    var now = new Date(), today = sod(now), tomorrow = addDays(today, 1), mon = addDays(today, -((today.getDay() + 6) % 7)), prevMon = addDays(mon, -7);
+
+    // the week: Monday to now, and who won the week before
+    var rows = ids.map(function (i) { return { id: i, t: total(by[i], mon, tomorrow), p: total(by[i], prevMon, mon) }; }).sort(function (a, b) { return b.t - a.t || b.p - a.p; });
+    var max = rows[0].t, champ = rows.slice().sort(function (a, b) { return b.p - a.p; })[0], left = 7 - ((today.getDay() + 6) % 7) - 1;
+    $('weekSub').innerHTML = L('С понедельника, ', 'Since Monday, ', 'Depuis lundi ') + dm(mon) + ' · ' + (left ? L('до конца недели ' + left + ' дн.', left + (left === 1 ? ' day' : ' days') + ' left', 'encore ' + left + ' j') : L('сегодня последний день', 'today is the last day', 'dernier jour aujourd’hui')) +
+      (champ.p >= 60 ? L(' · прошлую неделю выиграл(а) ', ' · last week’s winner: ', ' · vainqueur de la semaine dernière : ') + '<b style="color:var(--ink)">' + esc(label(who(champ.id))) + '</b> — ' + fmt(champ.p) : '');
+    var place = 0;
+    $('weekTbl').innerHTML = '<table><tr><th>' + L('Место', 'Place', 'Rang') + '</th><th>' + L('Игрок', 'Player', 'Joueur') + '</th><th>' + L('Эта неделя', 'This week', 'Cette semaine') + '</th><th class="r m-hide">' + L('Прошлая неделя', 'Last week', 'Semaine dernière') + '</th></tr>' +
+      rows.map(function (r, i) {
+        if (!i || r.t < rows[i - 1].t) place = i + 1;                      // equal time shares a place
+        var hid = r.id !== me.id && who(r.id) && who(r.id).share_with_friends === false;
+        return '<tr' + (r.id === me.id ? ' class="me"' : '') + '><td><span class="place' + (place === 1 && r.t >= 60 ? ' p1' : '') + '">' + (r.t >= 60 ? place : '—') + '</span></td><td>' + nm(r.id) + '</td>' +
+          (hid ? '<td colspan="2" class="muted">' + L('статистика скрыта', 'statistics hidden', 'statistiques masquées') + '</td>' : '<td><span class="share" style="--p:' + (max ? r.t / max : 0).toFixed(3) + ';background:var(--hue)"></span>' + fmt(r.t) + '</td><td class="r m-hide">' + fmt(r.p) + '</td>') + '</tr>';
+      }).join('') + '</table>';
+
+    // the feed: friends in a game right now first, then their latest sessions
+    var F = S.filter(function (x) { return x.u !== me.id && by[x.u]; }).sort(function (a, b) { return (b.live ? 1 : 0) - (a.live ? 1 : 0) || b.e - a.e; }).slice(0, 12);
+    $('feed').innerHTML = F.length ? F.map(function (x) {
+      var dur = fmt((x.e - x.s) / 1000);
+      return '<div class="feed-i">' + pic(x.u, x.g) + '<div class="w pl"><b>' + esc(label(who(x.u))) + '</b> ' + (x.live ? '<span class="on">' + L('играет сейчас', 'is playing now', 'joue en ce moment') + '</span>' + L(' в ', ': ', ' à ') : L('— ', '— ', '— ')) + '<b>' + esc(x.g) + '</b>' + (x.live ? '' : ' · ' + dur) + '</div>' +
+        '<div class="t">' + (x.live ? L('с ', 'since ', 'depuis ') + hm(x.s) + ' · ' + dur : when(x.s)) + '</div></div>';
+    }).join('') : '<div class="empty">' + L('Друзья пока ничего не записали', 'Your friends have recorded nothing yet', 'Vos amis n’ont encore rien enregistré') + '</div>';
+
+    // games in common: a game I have, that at least one friend has too
+    var G = {}; S.forEach(function (x) { if (!by[x.u]) return; var g = G[x.g] || (G[x.g] = {}); g[x.u] = (g[x.u] || 0) + (x.e - x.s) / 1000; });
+    var names = Object.keys(G).filter(function (g) { return G[g][me.id] && Object.keys(G[g]).length > 1; }).sort(function (a, b) { return Object.keys(G[b]).length - Object.keys(G[a]).length || G[b][me.id] - G[a][me.id]; });
+    $('common').innerHTML = names.length ? '<table><tr><th>' + L('Игра', 'Game', 'Jeu') + '</th><th>' + L('Вы', 'You', 'Vous') + '</th><th style="white-space:normal">' + L('Друзья', 'Friends', 'Amis') + '</th></tr>' + names.map(function (g) {
+      var others = Object.keys(G[g]).filter(function (i) { return i !== me.id; }).sort(function (a, b) { return G[g][b] - G[g][a]; }), src = art && art[me.id] && art[me.id][g] ? me.id : others[0];
+      return '<tr><td class="gcell">' + pic(src, g) + esc(g) + '</td><td>' + fmt(G[g][me.id]) + '</td><td class="pl" style="white-space:normal">' + others.map(function (i) { return '<b>' + esc(label(who(i))) + '</b> ' + fmt(G[g][i]); }).join(' · ') + '</td></tr>';
+    }).join('') + '</table>' : '<div class="empty">' + L('Общих игр пока нет', 'No games in common yet', 'Pas encore de jeux en commun') + '</div>';
+  }
   function loadFriends() {
     var seq = ++loadSeq;
     $('cmp').innerHTML = '<div class="empty">' + L('Загрузка…', 'Loading…', 'Chargement…') + '</div>';
@@ -1158,7 +1206,7 @@ var App = (function () {
       var ids = [me.id].concat(friendIds());
       // pictures are an extra: without them the table still shows
       var pics = Api.get('game_art?select=user_id,game,steam_app&user_id=in.(' + ids.join(',') + ')').then(function (r) { var m = {}; (r || []).forEach(function (a) { (m[a.user_id] = m[a.user_id] || {})[a.game] = a.steam_app; }); return m; }, function () { return {}; });
-      return Promise.all([Api.sessions(ids), pics]).then(function (both) { if (seq === loadSeq) drawCompare(toSessions(both[0]), both[1]); });
+      return Promise.all([Api.sessions(ids), pics]).then(function (both) { if (seq === loadSeq) { var all = toSessions(both[0]); drawCompare(all, both[1]); drawSocial(all, both[1]); } });
     }).catch(function (e) { if (seq === loadSeq) $('cmp').innerHTML = '<div class="empty">' + L('Не удалось загрузить: ', 'Could not load: ', 'Impossible de charger : ') + esc(e.message) + '</div>'; });
   }
   function pair(other) { return 'friendships?or=(and(requester.eq.' + me.id + ',addressee.eq.' + other + '),and(requester.eq.' + other + ',addressee.eq.' + me.id + '))'; }
