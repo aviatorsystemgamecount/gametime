@@ -747,6 +747,24 @@ var Report = (function () {
   function drawPrev(from, end, n, periodName) {
     var card = $('cmpPCard'), all = !range && !custom; card.hidden = all; if (all) return;
     var pFrom = addDays(from, -n), cur = {}, prev = {}, tc = 0, tp = 0;
+    // Two full periods must have been measured: a "period before" that starts earlier than the first recorded session
+    // would look like "you played nothing then", which is not known. For 7 days that means 14 days of tracking.
+    var began = null; S.forEach(function (x) { if (!began || x.s < began) began = x.s; }); began = began ? sod(began) : null;
+    if (!began || pFrom < began) {
+      var msg, fullD = function (d) { return dm(d) + '.' + d.getFullYear(); };
+      $('cmpPSub').textContent = periodName;
+      if (!began) msg = L('Сравнивать пока нечего: нет записанных сессий.', 'Nothing to compare yet: there are no recorded sessions.', 'Rien à comparer pour l’instant : aucune session enregistrée.');
+      else if (custom) msg = L('Для этих дат сравнения нет: предыдущий период (' + fullD(pFrom) + ' — ' + fullD(addDays(from, -1)) + ') начинается раньше, чем начался учёт (' + fullD(began) + ').',
+        'No comparison for these dates: the period before (' + fullD(pFrom) + ' — ' + fullD(addDays(from, -1)) + ') starts earlier than the tracking did (' + fullD(began) + ').',
+        'Pas de comparaison pour ces dates : la période précédente (' + fullD(pFrom) + ' — ' + fullD(addDays(from, -1)) + ') commence avant le début du suivi (' + fullD(began) + ').');
+      else {
+        var opens = addDays(began, 2 * n - 1), left = Math.max(1, Math.round((opens - sod(new Date())) / 864e5));
+        msg = L('Сравнение будет доступно после ' + 2 * n + ' дней учёта: нужны два полных периода по ' + n + ' дней.<br>Учёт ведётся с ' + fullD(began) + ' — сравнение откроется ' + fullD(opens) + ' (через ' + left + ' дн.).',
+          'The comparison becomes available after ' + 2 * n + ' days of tracking: it needs two full periods of ' + n + ' days.<br>Tracking started on ' + fullD(began) + ' — the comparison opens on ' + fullD(opens) + ' (in ' + left + (left === 1 ? ' day' : ' days') + ').',
+          'La comparaison sera disponible après ' + 2 * n + ' jours de suivi : il faut deux périodes complètes de ' + n + ' jours.<br>Le suivi a commencé le ' + fullD(began) + ' — la comparaison s’ouvrira le ' + fullD(opens) + ' (dans ' + left + ' j).');
+      }
+      $('cmpP').innerHTML = '<div class="empty">' + msg + '</div>'; return;
+    }
     S.forEach(function (x) {
       var a = Math.max(x.s, from), b = Math.min(x.e, end); if (b > a) { cur[x.g] = (cur[x.g] || 0) + (b - a) / 1000; tc += (b - a) / 1000; }
       a = Math.max(x.s, pFrom); b = Math.min(x.e, from); if (b > a) { prev[x.g] = (prev[x.g] || 0) + (b - a) / 1000; tp += (b - a) / 1000; }
@@ -846,7 +864,7 @@ var Report = (function () {
       function tile(k, v, d) { return '<div class="card tile"><div class="k">' + k + '</div><div class="v">' + v + '</div><div class="d">' + d + '</div></div>'; }
       $('tiles').innerHTML =
         tile(L('Игры сегодня', 'Games today', 'Jeux aujourd’hui'), fmt(tToday), L('вчера ', 'yesterday ', 'hier ') + fmt(tYest)) +
-        tile(L('Игры за 7 дней', 'Games, last 7 days', 'Jeux, 7 derniers jours'), fmt(t7), L('в среднем ' + fmt(t7 / 7) + ' в день · неделей раньше ', fmt(t7 / 7) + ' a day on average · the week before ', fmt(t7 / 7) + ' par jour en moyenne · la semaine d’avant ') + fmt(t7p)) +
+        tile(L('Игры за 7 дней', 'Games, last 7 days', 'Jeux, 7 derniers jours'), fmt(t7), L('в среднем ' + fmt(t7 / 7) + ' в день', fmt(t7 / 7) + ' a day on average', fmt(t7 / 7) + ' par jour en moyenne') + (addDays(today, -13) >= sod(first) ? L(' · неделей раньше ', ' · the week before ', ' · la semaine d’avant ') + fmt(t7p) : L(' · сравнение — после 14 дней учёта', ' · comparison after 14 days of tracking', ' · comparaison après 14 jours de suivi'))) +
         tile(L('Игры за 30 дней', 'Games, last 30 days', 'Jeux, 30 derniers jours'), fmt(t30), L('в среднем ' + fmt(t30 / Math.min(30, daysAll)) + ' в день', fmt(t30 / Math.min(30, daysAll)) + ' a day on average', fmt(t30 / Math.min(30, daysAll)) + ' par jour en moyenne')) +
         tile(L('Игры за всё время', 'Games, all time', 'Jeux, depuis le début'), fmt(tAll), S.length + L(' сессий', S.length === 1 ? ' session' : ' sessions', S.length === 1 ? ' session' : ' sessions') + (longest ? L(' · самая длинная ', ' · longest ', ' · la plus longue ') + fmt((longest.e - longest.s) / 1000) : ''));
 
@@ -1044,7 +1062,9 @@ var App = (function () {
     function span(a, b) { var s = 0; g.S.forEach(function (x) { var p = Math.max(x.s, a), q = Math.min(x.e, b); if (q > p) s += (q - p) / 1000; }); return s; }
     var t7 = span(addDays(today, -6), tomorrow), t7p = span(addDays(today, -13), addDays(today, -6)), t30 = span(addDays(today, -29), tomorrow), longest = 0, first = g.S[0].s;
     g.S.forEach(function (x) { longest = Math.max(longest, (x.e - x.s) / 1000); if (x.s < first) first = x.s; });
-    var steam = g.min > 0, fav = isFav(g), hid = isHid(g);
+    var steam = g.min > 0, fav = isFav(g), hid = isHid(g), began = first;
+    (libData || []).forEach(function (o) { o.S.forEach(function (x) { if (x.s < began) began = x.s; }); });     // when the tracking started, whatever the game
+    var twoWeeks = addDays(today, -13) >= sod(began);
     function tile(k, v, d) { return '<div class="card tile"><div class="k">' + k + '</div><div class="v">' + v + '</div><div class="d">' + d + '</div></div>'; }
     var h = '<div class="filters"><button type="button" id="gBack">&#8592; ' + L('Библиотека', 'Library', 'Bibliothèque') + '</button></div>' +
       '<div class="card ghead"><div class="gart">' + esc(letters(g.name)) + gamePic(g).replace(' loading="lazy"', '') + '</div><div style="min-width:0"><h2>' + esc(g.name) + (g.live ? ' <span class="muted" style="font-size:13px;font-weight:400">· ' + L('идёт сейчас', 'playing now', 'en cours') + '</span>' : '') + '</h2>' +
@@ -1054,7 +1074,7 @@ var App = (function () {
       (hid ? '<div class="h2s" style="margin:8px 0 0">' + L('Игра скрыта: в библиотеке её не видно, пока не нажата кнопка «Скрытые». В статистике она остаётся.', 'The game is hidden: the library does not show it until “Hidden” is pressed. It stays in the statistics.', 'Le jeu est masqué : la bibliothèque ne l’affiche pas tant que « Masqués » n’est pas activé. Il reste dans les statistiques.') + '</div>' : '') + '</div></div>' +
       '<div class="tiles" style="margin-top:12px">' +
       tile(L('Наиграно', 'Time played', 'Temps de jeu'), steam ? steamHours(g.min) : fmt(g.t), steam ? L('по данным Steam · программой записано ', 'according to Steam · recorded by the program: ', 'selon Steam · enregistré par le programme : ') + fmt(g.t) : L('записано программой учёта', 'recorded by the tracking program', 'enregistré par le programme de suivi')) +
-      tile(L('За 7 дней', 'Last 7 days', '7 derniers jours'), fmt(t7), L('неделей раньше ', 'the week before ', 'la semaine d’avant ') + fmt(t7p)) +
+      tile(L('За 7 дней', 'Last 7 days', '7 derniers jours'), fmt(t7), twoWeeks ? L('неделей раньше ', 'the week before ', 'la semaine d’avant ') + fmt(t7p) : L('сравнение — после 14 дней учёта', 'comparison after 14 days of tracking', 'comparaison après 14 jours de suivi')) +
       tile(L('За 30 дней', 'Last 30 days', '30 derniers jours'), fmt(t30), L('в среднем ' + fmt(t30 / 30) + ' в день', fmt(t30 / 30) + ' a day on average', fmt(t30 / 30) + ' par jour en moyenne')) +
       tile(L('Запусков', 'Sessions', 'Sessions'), g.n, L('средняя ', 'average ', 'moyenne ') + fmt(g.t / g.n) + L(' · самая длинная ', ' · longest ', ' · la plus longue ') + fmt(longest)) + '</div>' +
       '<div class="card"><h2>' + L('По дням', 'By day', 'Par jour') + '</h2><div class="h2s">' + L('Последние 30 дней · всего ', 'The last 30 days · total ', 'Les 30 derniers jours · total ') + fmt(t30) + '</div><div id="gDaily"></div></div>' +
