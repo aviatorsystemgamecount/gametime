@@ -129,6 +129,9 @@
   .game .gi { padding: 10px 12px 12px; } .game .gi b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-bottom: 4px; }
   .game .row { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--ink2); margin-top: 2px; } .game .row span:last-child { color: var(--ink); text-align: right; white-space: nowrap; }
   #reload b { font-weight: 400; }
+  .sess { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--grid); } .sess:last-child { border-bottom: 0; }
+  .sess .i { font-size: 24px; width: 30px; text-align: center; flex: none; } .sess .t { min-width: 0; flex: 1; } .sess .t b { font-weight: 600; } .sess .t div { color: var(--ink2); font-size: 12.5px; }
+  .sess .cur { color: var(--good); font-size: 12.5px; white-space: nowrap; }
   #bell { position: relative; padding-left: 9px; padding-right: 9px; } #bell .badge { position: absolute; right: -6px; top: -7px; font-style: normal; margin: 0; }
   .notes { position: fixed; z-index: 15; top: 66px; right: max(16px, calc((100vw - 1120px) / 2 + 24px)); width: min(380px, calc(100vw - 32px)); max-height: min(70vh, 520px); overflow: auto;
            background: var(--raise); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 10px 40px var(--shadow); padding: 6px; }
@@ -393,6 +396,14 @@
       <div class="row" style="margin-top:8px"><select class="field" id="pvAdd" style="flex:0 1 300px;font-size:14px"></select><button class="ghost" type="button" id="pvAddBtn" data-en="Hide this game" data-fr="Masquer ce jeu">Скрыть эту игру</button></div>
       <div class="row" style="margin-top:16px"><button class="btn" type="button" id="pvSave" data-en="Save" data-fr="Enregistrer">Сохранить</button></div>
       <div class="msg" id="pvMsg" role="status"></div>
+    </div>
+    <div class="card form" id="sessCard">
+      <h2 data-en="My sessions" data-fr="Mes sessions">Мои сеансы</h2>
+      <div class="h2s" data-en="Devices and programs signed in to your account. If you do not recognise one — end it and change your password." data-fr="Appareils et programmes connectés à votre compte. Si vous n’en reconnaissez pas un — terminez-le et changez votre mot de passe.">Устройства и программы, на которых выполнен вход в ваш аккаунт. Если какое-то вам незнакомо — завершите его и смените пароль.</div>
+      <div id="sessList"></div>
+      <div class="row" style="margin-top:14px"><button class="ghost" type="button" id="sessOthers" hidden data-en="End all other sessions" data-fr="Terminer toutes les autres sessions">Завершить все другие сеансы</button><button class="ghost" type="button" id="sessReload" data-en="Refresh the list" data-fr="Actualiser la liste">Обновить список</button></div>
+      <div class="h2s" style="margin:10px 0 0" data-en="An ended session loses access within a few minutes on the site and within an hour in the tracking program; that device will have to sign in again." data-fr="Une session terminée perd l’accès en quelques minutes sur le site et en moins d’une heure dans le programme de suivi ; il faudra se reconnecter sur cet appareil.">Завершённый сеанс теряет доступ в течение нескольких минут на сайте и в течение часа в программе учёта; на том устройстве придётся войти заново.</div>
+      <div class="msg" id="sessMsg" role="status"></div>
     </div>
     <div class="card">
       <h2 data-en="Language" data-fr="Langue">Язык</h2>
@@ -1264,7 +1275,7 @@ var App = (function () {
   function drawLibrary() {
     var G = libData || [], box = $('lib');
     $('libList').hidden = !!libGame; $('libGame').hidden = !libGame;
-    if (libGame) { var cur = G.filter(function (g) { return g.name === libGame; })[0]; if (cur) { drawGame(cur); return; } libGame = null; $('libList').hidden = false; $('libGame').hidden = true; }
+    if (libGame) { var cur = G.filter(function (g) { return g.name === libGame && g.S.length; })[0]; if (cur) { drawGame(cur); return; } libGame = null; $('libList').hidden = false; $('libGame').hidden = true; }
     var nHid = G.filter(isHid).length; if (!nHid) libHidden = false;
     libButtons($('libRange'), L('Период', 'Period', 'Période'), [[0, L('Всё время', 'All time', 'Depuis le début')], [7, L('7 дней', '7 days', '7 jours')], [14, L('14 дней', '14 days', '14 jours')], [30, L('30 дней', '30 days', '30 jours')]], libRange, function (v) { libRange = v; });
     libButtons($('libSort'), L('Сортировка', 'Sort by', 'Trier par'), [['recent', L('Недавние', 'Recent', 'Récents')], ['time', L('По времени', 'Time played', 'Temps de jeu')], ['name', L('По названию', 'Name', 'Nom')]], libSort, function (v) { libSort = v; });
@@ -1276,9 +1287,9 @@ var App = (function () {
       $('libSub').textContent = '';
       box.className = 'lib';
       box.innerHTML = '<div class="card" style="grid-column:1/-1"><h2>' + L('В библиотеке пока пусто', 'The library is empty so far', 'La bibliothèque est encore vide') + '</h2><div class="h2s" style="margin-bottom:0">' +
-        L('Игра появится здесь после первой записанной сессии. Игры из Steam программа учёта находит сама; как добавить остальные — в разделе «Статистика», в карточке «Игры».',
-          'A game appears here after its first recorded session. The tracking program finds Steam games by itself; how to add the others is shown in “Statistics”, in the “Games” card.',
-          'Un jeu apparaît ici après sa première session enregistrée. Le programme de suivi trouve tout seul les jeux Steam ; pour ajouter les autres, voyez « Statistiques », carte « Jeux ».') + '</div></div>';
+        L('Игры из Steam с их часами появятся здесь через минуту-две после входа в программе учёта (версия 3.6 или новее) — даже до первой игры. Остальные игры появляются после первой записанной сессии; как их добавить — в разделе «Статистика».',
+          'Steam games with their hours appear here a minute or two after you sign in to the tracking program (version 3.6 or newer) — even before you play. Other games appear after their first recorded session; “Statistics” shows how to add them.',
+          'Les jeux Steam et leurs heures apparaissent ici une à deux minutes après la connexion dans le programme de suivi (version 3.6 ou plus récente) — même avant de jouer. Les autres jeux apparaissent après leur première session enregistrée ; « Statistiques » explique comment les ajouter.') + '</div></div>';
       return;
     }
     var from = libRange ? addDays(sod(new Date()), -(libRange - 1)) : null, anySteam = false;
@@ -1287,7 +1298,7 @@ var App = (function () {
       if (!from) { g.steam = g.min > 0; g.v = g.steam ? g.min * 60 : g.t; if (g.steam) anySteam = true; }
       else { g.steam = false; g.v = 0; g.S.forEach(function (x) { var a = Math.max(x.s, from), b = x.e; if (b > a) g.v += (b - a) / 1000; }); }
     });
-    var shown = G.filter(function (g) { return libHidden || !isHid(g); });
+    var shown = G.filter(function (g) { return (libHidden || !isHid(g)) && (!from || g.n > 0); });      // a period shows only what was recorded
     var sum = shown.reduce(function (a, g) { return a + g.v; }, 0);
     $('libSub').textContent = L('Игр: ', 'Games: ', 'Jeux : ') + shown.length + ' · ' + (from ? L('за ' + libRange + ' дней наиграно ', 'played in the last ' + libRange + ' days: ', 'joué ces ' + libRange + ' derniers jours : ') : L('всего наиграно ', 'total time played ', 'temps de jeu total ')) + fmt(sum);
     $('libNote').textContent = (from
@@ -1295,7 +1306,8 @@ var App = (function () {
       : anySteam ? L('Общее время игр из Steam — то же, что показывает сам Steam (обновляется после выхода из игры). У игр не из Steam — время, записанное программой учёта.', 'Total time of Steam games is what Steam itself shows (it updates after you leave the game). For games that are not from Steam it is the time recorded by the tracking program.', 'Le temps total des jeux Steam est celui qu’affiche Steam lui-même (mis à jour après la sortie du jeu). Pour les jeux hors Steam, c’est le temps enregistré par le programme de suivi.')
       : L('Показано время, записанное программой учёта. Часы из Steam появятся, когда программа обновится до версии 3.4 и вы поиграете в игру из Steam.', 'This is the time recorded by the tracking program. Steam’s own hours will appear once the program has updated to version 3.4 and you have played a Steam game.', 'Voici le temps enregistré par le programme de suivi. Les heures de Steam apparaîtront quand le programme sera passé en version 3.4 et que vous aurez joué à un jeu Steam.'))
       + ' ' + L('Нажмите на игру, чтобы открыть её страницу; звёздочка ставит игру первой.', 'Click a game to open its page; the star puts a game first.', 'Cliquez sur un jeu pour ouvrir sa page ; l’étoile place un jeu en tête.');
-    var order = libSort === 'time' ? function (a, b) { return b.v - a.v || b.last - a.last; } : libSort === 'name' ? function (a, b) { return a.name.localeCompare(b.name); } : function (a, b) { return b.last - a.last; };
+    var order = libSort === 'time' ? function (a, b) { return b.v - a.v || (b.last || 0) - (a.last || 0); } : libSort === 'name' ? function (a, b) { return a.name.localeCompare(b.name); } : function (a, b) { return (b.last || 0) - (a.last || 0) || b.v - a.v; };
+    function last(g) { return g.last ? when(g.last) : '<span class="muted" title="' + L('Программа учёта ещё не видела запуска этой игры', 'The tracking program has not seen this game started yet', 'Le programme de suivi n’a pas encore vu ce jeu lancé') + '">—</span>'; }
     libShown = shown.slice().sort(function (a, b) { return (isFav(b) ? 1 : 0) - (isFav(a) ? 1 : 0) || order(a, b); });
     var label = from ? L('За ' + libRange + ' дней', 'Last ' + libRange + ' days', libRange + ' derniers jours') : L('Наиграно', 'Time played', 'Temps de jeu');
     function value(g) { return g.steam ? steamHours(g.min) : g.v > 0 ? fmt(g.v) : '<span class="muted">—</span>'; }
@@ -1306,7 +1318,7 @@ var App = (function () {
       box.innerHTML = '<table><tr><th>' + L('Игра', 'Game', 'Jeu') + '</th><th>' + label + '</th><th>' + L('Последний запуск', 'Last launched', 'Dernier lancement') + '</th><th class="r m-hide">' + L('Запусков', 'Sessions', 'Sessions') + '</th></tr>' +
         libShown.map(function (g, i) {
           return '<tr class="pick' + (isHid(g) ? ' dim' : '') + '" data-game="' + i + '"><td class="gcell" style="white-space:normal">' + starBtn(g, i) + (g.app ? '<img class="cap" src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/' + g.app + '/capsule_231x87.jpg" alt="" loading="lazy" onerror="this.remove()">' : '<i class="cap"></i>') + esc(g.name) +
-            (g.live ? ' <span class="muted" style="white-space:nowrap">· ' + liveTag + '</span>' : '') + '</td><td>' + value(g) + '</td><td>' + when(g.last) + '</td><td class="r m-hide">' + g.n + '</td></tr>';
+            (g.live ? ' <span class="muted" style="white-space:nowrap">· ' + liveTag + '</span>' : '') + '</td><td>' + value(g) + '</td><td>' + last(g) + '</td><td class="r m-hide">' + g.n + '</td></tr>';
         }).join('') + '</table>';
       return;
     }
@@ -1314,14 +1326,14 @@ var App = (function () {
     box.innerHTML = libShown.map(function (g, i) {
       return '<div class="game' + (isHid(g) ? ' dim' : '') + '" data-game="' + i + '"><div class="art">' + esc(letters(g.name)) + gamePic(g) + (g.live ? '<span class="live">' + liveTag + '</span>' : '') + starBtn(g, i) + '</div><div class="gi"><b title="' + esc(g.name) + '">' + esc(g.name) + '</b>' +
         '<div class="row"><span>' + label + '</span><span>' + value(g) + '</span></div>' +
-        '<div class="row"><span>' + L('Последний запуск', 'Last launched', 'Dernier lancement') + '</span><span>' + when(g.last) + '</span></div>' +
+        '<div class="row"><span>' + L('Последний запуск', 'Last launched', 'Dernier lancement') + '</span><span>' + last(g) + '</span></div>' +
         '<div class="row"><span>' + L('Запусков', 'Sessions', 'Sessions') + '</span><span>' + g.n + '</span></div></div></div>';
     }).join('');
   }
   function libClick(e) {
     var t = e.target, st = t.closest && t.closest('[data-fav]'), gm = t.closest && t.closest('[data-game]');
     if (st) { var g = libShown[+st.getAttribute('data-fav')]; if (g) { flip(prefs.fav, g.name); drawLibrary(); } return; }
-    if (gm) { var o = libShown[+gm.getAttribute('data-game')]; if (o) { libGame = o.name; drawLibrary(); window.scrollTo(0, 0); } }
+    if (gm) { var o = libShown[+gm.getAttribute('data-game')]; if (o && o.S.length) { libGame = o.name; drawLibrary(); window.scrollTo(0, 0); } }
   }
 
   // ----- one game's page: totals, a month by days, the same game at friends, its sessions -----
@@ -1390,12 +1402,17 @@ var App = (function () {
       var g = by[x.g] || (by[x.g] = { name: x.g, t: 0, n: 0, last: x.s, live: false, app: parseInt(a.steam_app, 10) || 0, min: parseInt(a.steam_minutes, 10) || 0, S: [] });
       g.t += (x.e - x.s) / 1000; g.n++; g.S.push(x); if (x.s > g.last) g.last = x.s; if (x.live) g.live = true;
     });
+    // Steam games the tracking program found on the computer but that were not played with it yet: Steam's own hours, no sessions
+    Object.keys(arts).forEach(function (k) {
+      var a = arts[k]; if (by[k] || !(parseInt(a.steam_app, 10) > 0)) return;
+      by[k] = { name: k, t: 0, n: 0, last: null, live: false, app: parseInt(a.steam_app, 10), min: parseInt(a.steam_minutes, 10) || 0, S: [] };
+    });
     return Object.keys(by).map(function (k) { return by[k]; });
   }
   function loadLibrary() {
     var seq = ++loadSeq, mine = loadPrefs(), saved = cacheGet('stats'), savedArt = cacheGet('libart');
     // the shelf opens at once from what this browser saved last time
-    if (!libData && saved && saved.v && saved.v.rows && saved.v.rows.length) libData = buildLib(saved.v.rows, (savedArt && savedArt.v) || {});
+    if (!libData && saved && saved.v && saved.v.rows && (saved.v.rows.length || (savedArt && savedArt.v))) libData = buildLib(saved.v.rows, (savedArt && savedArt.v) || {});
     if (!libData) { $('libList').hidden = false; $('libGame').hidden = true; $('libSub').textContent = L('Загрузка…', 'Loading…', 'Chargement…'); $('lib').innerHTML = ''; $('libSort').hidden = true; $('libRange').hidden = true; $('libView').hidden = true; $('libNote').hidden = true; } else drawLibrary();
     // Steam's minutes are an extra: if that column cannot be read, the pictures are still asked for without it
     function art(cols) { return Api.get('game_art?select=' + cols + '&user_id=eq.' + me.id); }
@@ -1558,6 +1575,8 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 9, d: '30.12.2026', t: ['Вся библиотека Steam', 'The whole Steam library', 'Toute la bibliothèque Steam'], items: [
+      ['В «Библиотеке» видны все установленные игры Steam с часами из Steam — даже те, в которые вы ещё не играли с программой учёта (нужна программа 3.6).', 'The “Library” shows every installed Steam game with Steam’s own hours — even those not yet played with the tracking program (needs program 3.6).', 'La « Bibliothèque » montre tous les jeux Steam installés avec les heures de Steam — même ceux pas encore joués avec le programme de suivi (programme 3.6 requis).']] },
     { id: 8, d: '30.12.2026', t: ['Программа учёта 3.5', 'Tracking program 3.5', 'Programme de suivi 3.5'], items: [
       ['Пауза учёта: на 30 минут, час, три часа или пока не включите снова — в меню значка возле часов.', 'Pause tracking: for 30 minutes, an hour, three hours or until you switch it back on — in the menu of the icon near the clock.', 'Pause du suivi : 30 minutes, une heure, trois heures ou jusqu’à réactivation — dans le menu de l’icône près de l’horloge.'],
       ['Мини-статистика: щёлкните левой кнопкой по значку — что запущено сейчас, сколько наиграно сегодня и за 7 дней.', 'Mini statistics: left-click the icon — what is running now, how much you played today and in the last 7 days.', 'Mini-statistiques : cliquez sur l’icône — ce qui tourne en ce moment, le temps joué aujourd’hui et sur 7 jours.'],
@@ -1893,6 +1912,7 @@ var App = (function () {
   }
   function pollNotes() {
     if (!me) return;
+    checkSession();
     loadLinks().then(function () {
       var ids = friendIds(); if (!ids.length) { noteLive = []; return; }
       return Api.get('sessions?select=user_id,game,started_at,updated_at&live=eq.true&user_id=in.(' + ids.join(',') + ')').then(function (rows) {
@@ -1901,7 +1921,53 @@ var App = (function () {
     }).then(buildNotes, function () {});
   }
 
+  // ----- "My sessions": where the account is signed in (browsers, the tracking program), and ending them -----
+  function sessName(ua) {
+    ua = ua || '';
+    var m = /^GameTime\/([\d.]+)(?: \(([^)]*)\))?/.exec(ua);
+    if (m) return { i: '🖥️', n: L('Программа учёта', 'Tracking program', 'Programme de suivi') + (m[2] ? ' · ' + m[2] : ''), d: L('версия ', 'version ', 'version ') + m[1] + ' · Windows' };
+    var b = /YaBrowser\//.test(ua) ? L('Яндекс Браузер', 'Yandex Browser', 'Yandex Browser') : /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : '';
+    var o = /Android/.test(ua) ? 'Android' : /iPhone|iPad|iPod/.test(ua) ? 'iOS' : /Windows/.test(ua) ? 'Windows' : /Mac OS X/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : '';
+    var phone = /Android|iPhone|iPad|iPod|Mobile/.test(ua);
+    if (!b && !o) return { i: '❔', n: L('Неизвестное устройство', 'Unknown device', 'Appareil inconnu'), d: ua.slice(0, 60) };
+    return { i: phone ? '📱' : '🌐', n: (b || L('Браузер', 'Browser', 'Navigateur')) + (o ? ' · ' + o : ''), d: L('сайт', 'the site', 'le site') };
+  }
+  var sessRows = null;
+  function drawSessions() {
+    var box = $('sessList'); if (!sessRows) return;
+    box.innerHTML = sessRows.map(function (r, i) {
+      var k = sessName(r.user_agent);
+      return '<div class="sess"><span class="i">' + k.i + '</span><div class="t"><b>' + esc(k.n) + '</b><div>' + esc(k.d) + (r.ip ? ' · IP ' + esc(r.ip) : '') + '</div><div>' +
+        L('вход ', 'signed in ', 'connexion ') + when(new Date(r.created_at)) + L(' · активность ', ' · last active ', ' · dernière activité ') + when(new Date(r.last_at)) + '</div></div>' +
+        (r.is_current ? '<span class="cur">' + L('это устройство', 'this device', 'cet appareil') + '</span>' : '<button type="button" class="ghost" data-s="' + i + '">' + L('Завершить', 'End', 'Terminer') + '</button>') + '</div>';
+    }).join('') || '<div class="empty">' + L('Сеансов нет', 'No sessions', 'Aucune session') + '</div>';
+    $('sessOthers').hidden = sessRows.filter(function (r) { return !r.is_current; }).length < 1;
+  }
+  function fillSessions(keepMsg) {
+    var id = me.id, msg = $('sessMsg'); if (!keepMsg) say(msg, '');
+    if (!sessRows) $('sessList').innerHTML = '<div class="empty">' + L('Загрузка…', 'Loading…', 'Chargement…') + '</div>';
+    Api.rpc('my_sessions').then(function (r) { if (!me || me.id !== id) return; $('sessCard').hidden = false; sessRows = r || []; drawSessions(); },
+      function (e) { $('sessList').innerHTML = ''; if (e.status === 404) { $('sessCard').hidden = true; return; }   /* the server does not have this yet */   say(msg, L('Не удалось загрузить список: ', 'Could not load the list: ', 'Impossible de charger la liste : ') + e.message, 'bad'); });
+  }
+  function endSession(i) {
+    var r = sessRows && sessRows[i], msg = $('sessMsg'); if (!r) return;
+    say(msg, L('Завершаю…', 'Ending…', 'Fermeture…'));
+    Api.rpc('end_session', { sid: r.id }).then(function () { say(msg, L('Сеанс завершён: ', 'Session ended: ', 'Session terminée : ') + sessName(r.user_agent).n + '.', 'good'); fillSessions(true); },
+      function (e) { say(msg, L('Не получилось: ', 'That did not work: ', 'Cela n’a pas fonctionné : ') + e.message, 'bad'); });
+  }
+  function endOthers() {
+    var msg = $('sessMsg'); say(msg, L('Завершаю…', 'Ending…', 'Fermeture…'));
+    Api.rpc('end_other_sessions').then(function (n) { say(msg, L('Завершено сеансов: ', 'Sessions ended: ', 'Sessions terminées : ') + (n || 0) + L('. Вход остался только на этом устройстве.', '. Only this device stays signed in.', '. Seul cet appareil reste connecté.'), 'good'); fillSessions(true); },
+      function (e) { say(msg, L('Не получилось: ', 'That did not work: ', 'Cela n’a pas fonctionné : ') + e.message, 'bad'); });
+  }
+  // was this sign-in ended from another device? then this page signs out too
+  function checkSession() {
+    if (!me) return; var id = me.id;
+    Api.rpc('session_ok').then(function (ok) { if (ok === false && me && me.id === id) { Api.forget(); showAuth(); } }, function () {});
+  }
+
   function fillSettings() {
+    fillSessions();
     fillLook(); fillNews(); delShow(false); say($('expMsg'), '');
     $('setUser').textContent = L('Имя пользователя: @', 'User name: @', 'Nom d’utilisateur : @') + me.username + ' · ' + (Api.user() ? Api.user().email : '') + L(' · имя пользователя не меняется', ' · the user name cannot be changed', ' · le nom d’utilisateur ne peut pas être modifié');
     $('setName').value = me.display_name || ''; $('setBio').value = me.bio || ''; draft = { avatar: me.avatar || null, color: me.color || null }; fillAva(); say($('setMsg'), '');
@@ -1966,7 +2032,7 @@ var App = (function () {
     }).catch(function (e) { err.style.color = ''; err.textContent = e.code === 'name_taken' ? e.message : authText(e); }).then(function () { btn.disabled = false; });
   }
 
-  function showAuth() { clearInterval(noteTimer); openNotes(false); $('bellN').hidden = true; priv = null; lastSoc = null; grpSel = -1; grpEdit = false; noteLive = []; inviteNote(); cacheWipe(); offline(false); $('tour').hidden = true; me = null; watching = null; libData = null; libGame = null; prefs = { fav: [], hidden: [] }; prefsFor = null; prefsOK = false; $('main').hidden = true; $('auth').hidden = false; setMode(mode); }
+  function showAuth() { sessRows = null; clearInterval(noteTimer); openNotes(false); $('bellN').hidden = true; priv = null; lastSoc = null; grpSel = -1; grpEdit = false; noteLive = []; inviteNote(); cacheWipe(); offline(false); $('tour').hidden = true; me = null; watching = null; libData = null; libGame = null; prefs = { fav: [], hidden: [] }; prefsFor = null; prefsOK = false; $('main').hidden = true; $('auth').hidden = false; setMode(mode); }
   function start() {
     var u = Api.user(); if (!u) { showAuth(); return Promise.resolve(); }
     return Api.alive().then(function (ok) { if (!ok) { showAuth(); return; } return openProfile(u); });
@@ -2032,6 +2098,9 @@ var App = (function () {
     $('pvAddBtn').addEventListener('click', function () { var g = $('pvAdd').value; if (priv && g && priv.private_games.indexOf(g) < 0) { priv.private_games.push(g); drawPrivacy(); } });
     $('pvGames').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-x]'); if (b && priv) { priv.private_games.splice(+b.getAttribute('data-x'), 1); drawPrivacy(); } });
     $('pvSave').addEventListener('click', savePrivacy);
+    $('sessList').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-s]'); if (b) endSession(+b.getAttribute('data-s')); });
+    $('sessOthers').addEventListener('click', endOthers);
+    $('sessReload').addEventListener('click', function () { fillSessions(); });
     $('pvCopy').addEventListener('click', function () { copyFrom($('pvLink'), $('pvMsg')); });
     $('pvLink').addEventListener('focus', function () { this.select(); });
     // system notifications
