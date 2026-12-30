@@ -307,7 +307,7 @@
     <div class="card" id="startCard" hidden></div>
     <div id="report">
       <div class="tiles" id="tiles"></div>
-      <div class="filters" id="filters"></div>
+      <div class="drops" id="filters"></div>
       <div class="filters" id="customRow" hidden></div>
       <div class="card" id="screenCard" hidden>
         <h2 data-en="Screen time" data-fr="Temps d’écran">Экранное время</h2><div class="h2s" id="screenSub"></div>
@@ -813,7 +813,7 @@ var Report = (function () {
   function render() {
     var now = new Date(), today = sod(now), tomorrow = addDays(today, 1), first = S.length ? S[0].s : now, fl = $('filters');
     if (SC.length && SC[0].d < first) first = SC[0].d;
-    Array.prototype.forEach.call(fl.querySelectorAll('button'), function (b) { var r = b.getAttribute('data-r'); b.className = (custom || customOpen ? r === 'c' : r !== 'c' && +r === range) ? 'on' : ''; });
+    if (!perSliding) drawPeriod();
     var from = range ? addDays(today, -(range - 1)) : sod(first), end = tomorrow, lastDay = today;
     if (!range && (tomorrow - from) / 864e5 > 120) from = addDays(today, -119);          // the daily chart shows at most 120 days
     if (custom) { from = custom.a; lastDay = custom.b; end = addDays(custom.b, 1); }
@@ -830,7 +830,7 @@ var Report = (function () {
       slices(x, from, function (d, sec) { var k = byDay[dkey(d)]; if (!k) return; k[x.g] = (k[x.g] || 0) + sec; hours[d.getHours()] += sec; wd[(d.getDay() + 6) % 7] += sec; g.t += sec; });
     });
     var present = order.filter(function (n) { return st[n] && st[n].t > 0; }), sum = present.reduce(function (a, n) { return a + st[n].t; }, 0);
-    var periodName = (custom ? L('Свои даты', 'Custom dates', 'Dates choisies') : range ? L('За ' + range + ' дней', 'Last ' + range + ' days', range + ' derniers jours') : L('За всё время', 'All time', 'Depuis le début')) + ' · ' + dm(from) + '.' + from.getFullYear() + ' — ' + dm(lastDay) + '.' + lastDay.getFullYear();
+    var periodName = (custom ? L('Свои даты', 'Custom dates', 'Dates choisies') : range ? L('За ' + nDays(range), range > 1 ? 'Last ' + range + ' days' : 'Last day', range > 1 ? range + ' derniers jours' : 'Dernier jour') : L('За всё время', 'All time', 'Depuis le début')) + ' · ' + dm(from) + '.' + from.getFullYear() + ' — ' + dm(lastDay) + '.' + lastDay.getFullYear();
     $('gamesSub').textContent = periodName + L(' · всего ', ' · total ', ' · total ') + fmt(sum);
     $('dailySub').textContent = L('Часы за день · ', 'Hours per day · ', 'Heures par jour · ') + dm(from) + ' — ' + dm(lastDay) + L(' · всего ', ' · total ', ' · total ') + fmt(sum) + L(', в среднем ' + fmt(sum / days.length) + ' в день', ', ' + fmt(sum / days.length) + ' a day on average', ', ' + fmt(sum / days.length) + ' par jour en moyenne');
     $('legend').innerHTML = present.length > 1 ? present.map(function (n) { return '<span><i style="background:' + COL[n] + '"></i>' + esc(n) + '</span>'; }).join('') : '';
@@ -933,6 +933,31 @@ var Report = (function () {
   }
 
   // ----- a hand-picked period: two dates under the period buttons
+  // ----- the period: one drop-down button; its panel holds the ready-made spans, "custom dates" and a 1-30 day slider
+  var perOpen = false, perSliding = false, perT = 0;
+  function perLabel() {
+    if (custom || customOpen) return L('Свои даты', 'Custom dates', 'Dates choisies');
+    var r = ranges().filter(function (x) { return x[0] === range; })[0]; return r ? r[1] : nDays(range);
+  }
+  function drawPeriod() {
+    var fl = $('filters'), cu = !!(custom || customOpen), slideName = L('Последние дни', 'Last days', 'Derniers jours');
+    fl.innerHTML = '<div class="drop"><button type="button" class="dropbtn" aria-haspopup="true" aria-expanded="' + perOpen + '"><span class="t">' + L('Период', 'Period', 'Période') + ':</span><b>' + esc(perLabel()) + '</b><i>&#9660;</i></button><div class="droppanel"' + (perOpen ? '' : ' hidden') + '></div></div>';
+    var head = fl.querySelector('.dropbtn'), panel = fl.querySelector('.droppanel');
+    head.addEventListener('click', function () { perOpen = !perOpen; drawPeriod(); });
+    function opt(text, on, act) { var b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.className = on ? 'on' : ''; b.addEventListener('click', function () { perOpen = false; act(); }); panel.appendChild(b); }
+    ranges().forEach(function (r) { opt(r[1], !cu && r[0] === range, function () { range = r[0]; custom = null; customOpen = false; drawCustom(); render(); }); });
+    opt(L('Свои даты', 'Custom dates', 'Dates choisies'), cu, function () { customOpen = !customOpen || !!custom; drawCustom(); render(); });
+    var v = range >= 1 && range <= 30 ? range : 30, box = document.createElement('div'); box.className = 'dropslide';
+    box.innerHTML = '<div class="cap2"><span>' + slideName + '</span><b>' + (!cu && range === v ? nDays(v) : '—') + '</b></div><input type="range" min="1" max="30" step="1" value="' + v + '" aria-label="' + slideName + '"><div class="ends"><span>1</span><span>30</span></div>';
+    panel.appendChild(box);
+    var inp = box.querySelector('input'), out = box.querySelector('b');
+    // while the slider moves only the numbers follow at once; the charts are redrawn a moment later and the open panel is left alone
+    inp.addEventListener('input', function () {
+      range = +inp.value; custom = null; customOpen = false; out.textContent = nDays(range); head.querySelector('b').textContent = perLabel();
+      var rs = ranges(); Array.prototype.forEach.call(panel.querySelectorAll('button'), function (b, i) { b.className = rs[i] && rs[i][0] === range ? 'on' : ''; });
+      clearTimeout(perT); perT = setTimeout(function () { perSliding = true; try { drawCustom(); render(); } finally { perSliding = false; } }, 120);
+    });
+  }
   function drawCustom() {
     var row = $('customRow'); row.hidden = !(customOpen || custom); if (row.hidden) { row.innerHTML = ''; return; }
     var today = sod(new Date()), a = custom ? custom.a : addDays(today, -(Math.max(range, 7) - 1)), b = custom ? custom.b : today;
@@ -1088,16 +1113,12 @@ var Report = (function () {
         tile(L('Игры за 30 дней', 'Games, last 30 days', 'Jeux, 30 derniers jours'), fmt(t30), L('в среднем ' + fmt(t30 / Math.min(30, daysAll)) + ' в день', fmt(t30 / Math.min(30, daysAll)) + ' a day on average', fmt(t30 / Math.min(30, daysAll)) + ' par jour en moyenne')) +
         tile(L('Игры за всё время', 'Games, all time', 'Jeux, depuis le début'), fmt(tAll), S.length + L(' сессий', S.length === 1 ? ' session' : ' sessions', S.length === 1 ? ' session' : ' sessions') + (longest ? L(' · самая длинная ', ' · longest ', ' · la plus longue ') + fmt((longest.e - longest.s) / 1000) : ''));
 
-      var fl = $('filters'); fl.innerHTML = '<span>' + L('Период', 'Period', 'Période') + '</span>';
-      ranges().forEach(function (r) {
-        var b = document.createElement('button'); b.type = 'button'; b.textContent = r[1]; b.setAttribute('data-r', r[0]);
-        b.addEventListener('click', function () { range = r[0]; custom = null; customOpen = false; drawCustom(); render(); }); fl.appendChild(b);
-      });
-      var cb = document.createElement('button'); cb.type = 'button'; cb.textContent = L('Свои даты', 'Custom dates', 'Dates choisies'); cb.setAttribute('data-r', 'c');
-      cb.addEventListener('click', function () { customOpen = !customOpen || !!custom; drawCustom(); render(); }); fl.appendChild(cb);
-      drawCustom(); drawRecords();
+      drawPeriod(); drawCustom(); drawRecords();
       if (!bound) {
         bound = true;
+        // the open period drop-down closes on a click anywhere else and on Esc
+        document.addEventListener('click', function (e) { var p = e.composedPath ? e.composedPath() : []; if (perOpen && !p.some(function (n) { return n.id === 'filters'; })) { perOpen = false; drawPeriod(); } });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && perOpen) { perOpen = false; drawPeriod(); } });
         // phone: a tap on a column shows its tooltip; a tap elsewhere or scrolling hides it
         document.addEventListener('touchstart', function (e) { if (!e.target.closest || !e.target.closest('.col')) tip.style.display = 'none'; }, { passive: true });
         window.addEventListener('scroll', function () { tip.style.display = 'none'; }, { passive: true });
@@ -1695,7 +1716,8 @@ var App = (function () {
   var NEWS = [
     { id: 11, d: '31.12.2026', t: ['Библиотека: выпадающие списки и ползунок периода', 'Library: drop-down lists and a period slider', 'Bibliothèque : listes déroulantes et curseur de période'], items: [
       ['Период, сортировка и вид в «Библиотеке» теперь умещаются в одну строку: нажмите на кнопку — варианты выдвинутся под ней.', 'Period, sorting and view in the “Library” now fit in one row: press a button and its options slide out below it.', 'Période, tri et affichage de la « Bibliothèque » tiennent maintenant sur une ligne : appuyez sur un bouton et ses options se déroulent en dessous.'],
-      ['В «Периоде» появился ползунок: выберите любой срок от 1 до 30 дней — на полке останутся игры, в которые вы играли за это время.', 'The “Period” has a slider: choose any span from 1 to 30 days — the shelf keeps the games you played in that time.', 'La « Période » a un curseur : choisissez une durée de 1 à 30 jours — l’étagère garde les jeux auxquels vous avez joué pendant ce temps.']] },
+      ['В «Периоде» появился ползунок: выберите любой срок от 1 до 30 дней — на полке останутся игры, в которые вы играли за это время.', 'The “Period” has a slider: choose any span from 1 to 30 days — the shelf keeps the games you played in that time.', 'La « Période » a un curseur : choisissez une durée de 1 à 30 jours — l’étagère garde les jeux auxquels vous avez joué pendant ce temps.'],
+      ['В «Статистике» период выбирается так же: одна кнопка, под ней — готовые сроки, свои даты и ползунок от 1 до 30 дней.', 'The period in “Statistics” is chosen the same way: one button with the ready-made spans, custom dates and a 1 to 30 day slider below it.', 'Dans les « Statistiques », la période se choisit de la même façon : un bouton, avec en dessous les durées toutes prêtes, les dates choisies et un curseur de 1 à 30 jours.']] },
     { id: 10, d: '30.12.2026', t: ['Убрать игру из библиотеки', 'Remove a game from the library', 'Retirer un jeu de la bibliothèque'], items: [
       ['В «Библиотеке» у каждой игры появился крестик: он убирает игру с полки. Убранные игры лежат под кнопкой «Скрытые» — оттуда их можно вернуть. В статистике игра остаётся.', 'Every game in the “Library” now has a cross that takes it off the shelf. Removed games sit under the “Hidden” button, where they can be brought back. The game stays in the statistics.', 'Chaque jeu de la « Bibliothèque » a maintenant une croix qui le retire de l’étagère. Les jeux retirés se trouvent sous le bouton « Masqués », d’où on peut les faire revenir. Le jeu reste dans les statistiques.']] },
     { id: 9, d: '30.12.2026', t: ['Вся библиотека Steam', 'The whole Steam library', 'Toute la bibliothèque Steam'], items: [
