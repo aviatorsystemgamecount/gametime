@@ -320,6 +320,7 @@
     <button type="button" data-v="library" data-en="Library" data-fr="Bibliothèque">Библиотека</button>
     <button type="button" data-v="friends"><span data-en="Friends" data-fr="Amis">Друзья</span><span class="badge" id="reqBadge" hidden></span></button>
     <button type="button" data-v="news"><span data-en="What’s new" data-fr="Nouveautés">Что нового</span><span class="badge" id="newsBadge" hidden></span></button>
+    <button type="button" data-v="owner" id="ownerTab" hidden data-en="Owner" data-fr="Propriétaire">Владелец</button>
   </div>
   <div class="offbar" id="offline" hidden><span id="offText"></span><button type="button" class="ghost" id="offRetry" data-en="Try again" data-fr="Réessayer">Повторить</button></div>
 
@@ -408,6 +409,16 @@
     <div class="card" id="commonCard" hidden><h2 data-en="Games in common" data-fr="Jeux en commun">Общие игры</h2><div class="h2s" data-en="Games both you and your friends play · all the recorded time" data-fr="Jeux auxquels vous et vos amis jouez · sur toute la durée enregistrée">Игры, в которые играете и вы, и друзья · за всё записанное время</div><div id="common"></div></div>
   </section>
 
+  <section id="v-owner" hidden>
+    <div class="sub" id="ownSub"></div>
+    <div class="tiles" id="ownTiles"></div>
+    <div class="card"><h2 data-en="Limits of the free Supabase plan" data-fr="Limites de l’offre gratuite Supabase">Лимиты бесплатного Supabase</h2><div id="ownLimits"></div></div>
+    <div class="card gap"><h2 data-en="Tracker versions" data-fr="Versions du programme de suivi">Версии программы учёта</h2><div class="h2s" data-en="People whose tracker was in touch during the last 30 days" data-fr="Personnes dont le programme s’est connecté au cours des 30 derniers jours">Люди, чья программа выходила на связь за последние 30 дней</div><div id="ownVers"></div></div>
+    <div class="card gap"><h2 data-en="By day, last 14 days" data-fr="Par jour, 14 derniers jours">По дням, последние 14 дней</h2><div id="ownDays"></div></div>
+    <div class="card gap"><h2 data-en="Most played, last 30 days" data-fr="Les plus joués, 30 derniers jours">Во что играют, последние 30 дней</h2><div id="ownGames"></div></div>
+    <div class="card gap"><h2 data-en="Feedback" data-fr="Retours">Отзывы</h2><div class="h2s" id="ownFbSub"></div><div id="ownFb"></div></div>
+    <div class="card gap"><h2 data-en="Database tables" data-fr="Tables de la base">Таблицы базы</h2><div id="ownTables"></div></div>
+  </section>
   <section id="v-news" hidden>
     <div class="card" id="newsCard">
       <h2 data-en="What’s new" data-fr="Nouveautés">Что нового</h2>
@@ -1264,12 +1275,65 @@ var App = (function () {
   function incoming() { return links.filter(function (l) { return l.status === 'pending' && l.addressee === me.id; }); }
   function outgoing() { return links.filter(function (l) { return l.status === 'pending' && l.requester === me.id; }); }
 
+  // ----- the owner's page: totals of the whole service; the server gives them to the owner only -----
+  var LIMIT_DB = 500 * 1024 * 1024, LIMIT_USERS = 50000;
+  function bytes(b) { return b >= 1048576 ? (b / 1048576).toFixed(b >= 10485760 ? 0 : 1) + L(' МБ', ' MB', ' Mo') : Math.max(1, Math.round(b / 1024)) + L(' КБ', ' KB', ' Ko'); }
+  function meter(label, used, max, text) {
+    var p = Math.min(100, used / max * 100), col = p >= 90 ? 'var(--bad)' : p >= 70 ? '#e0a030' : 'var(--gold)';
+    return '<div style="margin:10px 0 4px;display:flex;justify-content:space-between;gap:10px"><span>' + label + '</span><span class="muted">' + text + ' · ' + (p < 1 ? p.toFixed(1) : Math.round(p)) + '%</span></div>' +
+      '<div style="height:8px;border-radius:4px;background:var(--border)"><div style="width:' + Math.max(1, p).toFixed(1) + '%;height:100%;border-radius:4px;background:' + col + '"></div></div>';
+  }
+  function loadOwner() {
+    var seq = ++loadSeq; $('ownSub').textContent = L('Загрузка…', 'Loading…', 'Chargement…');
+    var latest = fetch('version.txt?x=' + Date.now()).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { return (t.split('\n')[0] || '').trim(); }, function () { return ''; });
+    Promise.all([Api.rpc('owner_stats'), latest]).then(function (both) {
+      if (seq !== loadSeq || view !== 'owner') return;
+      var d = both[0] || {}, cur = both[1], n = function (v) { return Number(v || 0).toLocaleString(LANG === 'en' ? 'en-US' : LANG === 'fr' ? 'fr-FR' : 'ru-RU'); };
+      $('ownSub').textContent = L('Данные на ', 'Data as of ', 'Données du ') + when(new Date(d.at)) + L(' · видно только вам', ' · visible to you only', ' · visible par vous seul');
+      function tile(k, v, sub) { return '<div class="card tile"><div class="k">' + k + '</div><div class="v">' + v + '</div><div class="d">' + sub + '</div></div>'; }
+      $('ownTiles').innerHTML =
+        tile(L('Зарегистрировано', 'Signed up', 'Inscrits'), n(d.users), L('за 7 дней: +', 'last 7 days: +', '7 derniers jours : +') + n(d.users_7d) + L(' · за 30: +', ' · last 30: +', ' · 30 derniers : +') + n(d.users_30d)) +
+        tile(L('Играли за 7 дней', 'Played in 7 days', 'Ont joué en 7 jours'), n(d.active_7d), L('за 30 дней: ', 'in 30 days: ', 'en 30 jours : ') + n(d.active_30d) + L(' · с программой: ', ' · with the tracker: ', ' · avec le programme : ') + n(d.with_tracker)) +
+        tile(L('Играют сейчас', 'Playing now', 'En jeu maintenant'), n(d.playing_now), L('дружб: ', 'friendships: ', 'amitiés : ') + n(d.friendships) + L(' · сообщений: ', ' · messages: ', ' · messages : ') + n(d.chat_messages)) +
+        tile(L('Часов за 7 дней', 'Hours in 7 days', 'Heures en 7 jours'), n(d.hours_7d), L('сессий: ', 'sessions: ', 'sessions : ') + n(d.sessions_7d) + L(' · всего часов: ', ' · hours in all: ', ' · heures au total : ') + n(d.hours));
+      var dbp = d.db_bytes / LIMIT_DB * 100, up = d.users / LIMIT_USERS * 100, worst = Math.max(dbp, up);
+      $('ownLimits').innerHTML =
+        meter(L('База данных', 'Database', 'Base de données'), d.db_bytes, LIMIT_DB, bytes(d.db_bytes) + L(' из 500 МБ', ' of 500 MB', ' sur 500 Mo')) +
+        meter(L('Пользователи', 'Users', 'Utilisateurs'), d.users, LIMIT_USERS, n(d.users) + L(' из 50 000 в месяц', ' of 50,000 a month', ' sur 50 000 par mois')) +
+        '<div class="h2s" style="margin-top:12px' + (worst >= 70 ? ';color:var(--bad)' : '') + '">' +
+        (worst >= 90 ? L('Лимит почти исчерпан — пора переходить на платный тариф или чистить данные.', 'A limit is almost reached — time to move to a paid plan or to clean up data.', 'Une limite est presque atteinte — il est temps de passer à une offre payante ou de nettoyer les données.')
+          : worst >= 70 ? L('Занято больше 70% — стоит запланировать переход на платный тариф.', 'More than 70% is used — worth planning the move to a paid plan.', 'Plus de 70 % utilisés — il faut prévoir le passage à une offre payante.')
+          : L('Запас большой.', 'Plenty of room.', 'Il reste beaucoup de marge.')) + ' ' +
+        L('Ещё два лимита отсюда не видны, они показаны в кабинете Supabase: исходящий трафик 5 ГБ в месяц и остановка проекта после 7 дней без единого обращения.', 'Two more limits cannot be seen from here, the Supabase dashboard shows them: 5 GB of outgoing traffic a month, and the project is paused after 7 days without a single request.', 'Deux autres limites ne sont pas visibles d’ici, le tableau de bord Supabase les affiche : 5 Go de trafic sortant par mois, et la mise en pause du projet après 7 jours sans aucune requête.') + '</div>';
+      var vs = d.versions || [], tot = vs.reduce(function (a, x) { return a + x.n; }, 0);
+      $('ownVers').innerHTML = vs.length ? '<table><tr><th>' + L('Версия', 'Version', 'Version') + '</th><th>' + L('Людей', 'People', 'Personnes') + '</th><th>' + L('Доля', 'Share', 'Part') + '</th></tr>' +
+        vs.map(function (x) { return '<tr><td>' + esc(x.v) + (cur && x.v === cur ? ' <span class="muted">' + L('— последняя', '— latest', '— la dernière') + '</span>' : '') + '</td><td>' + n(x.n) + '</td><td>' + Math.round(x.n / tot * 100) + '%</td></tr>'; }).join('') + '</table>'
+        : '<div class="empty">' + L('Пока никто не выходил на связь.', 'No tracker has been in touch yet.', 'Aucun programme ne s’est encore connecté.') + '</div>';
+      var days = [], sg = {}, ac = {}, mx = 1; (d.signups || []).forEach(function (x) { sg[x.d] = x.n; }); (d.active_days || []).forEach(function (x) { ac[x.d] = x.n; });
+      for (var i = 0; i < 14; i++) { var t = new Date(Date.now() - i * 86400000).toISOString().slice(0, 10); days.push(t); mx = Math.max(mx, ac[t] || 0); }
+      $('ownDays').innerHTML = '<table><tr><th>' + L('День', 'Day', 'Jour') + '</th><th>' + L('Новых', 'New', 'Nouveaux') + '</th><th>' + L('Играли', 'Played', 'Ont joué') + '</th><th style="width:50%"></th></tr>' +
+        days.map(function (t) { var a = ac[t] || 0; return '<tr><td>' + t.slice(8) + '.' + t.slice(5, 7) + '</td><td>' + (sg[t] ? '+' + n(sg[t]) : '<span class="muted">—</span>') + '</td><td>' + n(a) + '</td><td><div style="height:8px;border-radius:4px;background:var(--gold);width:' + (a / mx * 100).toFixed(1) + '%;min-width:' + (a ? 2 : 0) + 'px"></div></td></tr>'; }).join('') + '</table>';
+      var gs = d.top_games || [];
+      $('ownGames').innerHTML = gs.length ? '<table><tr><th>' + L('Игра', 'Game', 'Jeu') + '</th><th>' + L('Часов', 'Hours', 'Heures') + '</th><th>' + L('Игроков', 'Players', 'Joueurs') + '</th></tr>' +
+        gs.map(function (x) { return '<tr><td>' + esc(x.g) + '</td><td>' + n(x.h) + '</td><td>' + n(x.p) + '</td></tr>'; }).join('') + '</table>' : '<div class="empty">' + L('За 30 дней никто не играл.', 'Nobody played in 30 days.', 'Personne n’a joué en 30 jours.') + '</div>';
+      var fb = d.feedback || [];
+      $('ownFbSub').textContent = L('Всего: ', 'In all: ', 'Au total : ') + n(d.feedback_total) + (d.feedback_total > fb.length ? L(' · показаны последние ', ' · the latest ', ' · les derniers ') + fb.length + L('', ' are shown', ' sont affichés') : '');
+      $('ownFb').innerHTML = fb.length ? fb.map(function (x) {
+        return '<div style="padding:10px 0;border-top:1px solid var(--border)"><div class="muted" style="font-size:12.5px">' + (x.who ? '@' + esc(x.who) : L('аккаунт удалён', 'account deleted', 'compte supprimé')) + ' · ' + when(new Date(x.at)) + (x.page ? ' · ' + esc(x.page) : '') + (x.lang ? ' · ' + esc(x.lang) : '') + '</div><div style="white-space:pre-wrap;word-break:break-word;margin-top:3px">' + esc(x.m) + '</div></div>';
+      }).join('') : '<div class="empty">' + L('Отзывов пока нет.', 'No feedback yet.', 'Aucun retour pour l’instant.') + '</div>';
+      $('ownTables').innerHTML = '<table><tr><th>' + L('Таблица', 'Table', 'Table') + '</th><th>' + L('Размер', 'Size', 'Taille') + '</th><th>' + L('Строк (примерно)', 'Rows (roughly)', 'Lignes (environ)') + '</th></tr>' +
+        (d.tables || []).map(function (x) { return '<tr><td>' + esc(x.t) + '</td><td>' + bytes(x.b) + '</td><td>' + n(x.r) + '</td></tr>'; }).join('') + '</table>';
+    }).catch(function (e) {
+      if (seq !== loadSeq || view !== 'owner') return;
+      $('ownSub').textContent = L('Не удалось загрузить: ', 'Could not load: ', 'Impossible de charger : ') + e.message;
+    });
+  }
   function go(v) {
     if (v === 'settings') { openWin('set'); return; }
     closeWin(); view = v; tipOff(); chatMark();
-    ['stats', 'library', 'friends', 'news'].forEach(function (n) { $('v-' + n).hidden = n !== v; });
+    ['stats', 'library', 'friends', 'news', 'owner'].forEach(function (n) { $('v-' + n).hidden = n !== v; });
     Array.prototype.forEach.call($('nav').querySelectorAll('button'), function (b) { b.className = b.getAttribute('data-v') === v ? 'on' : ''; });
-    if (v === 'stats') loadStats(); else if (v === 'library') loadLibrary(); else if (v === 'friends') loadFriends(); else if (v === 'news') { newsAll = false; fillNews(); }
+    if (v === 'stats') loadStats(); else if (v === 'library') loadLibrary(); else if (v === 'friends') loadFriends(); else if (v === 'news') { newsAll = false; fillNews(); } else if (v === 'owner') loadOwner();
     window.scrollTo(0, 0);
   }
   var achIds = [];                                         /* my earned badges; the cup counts those not seen yet */
@@ -1774,6 +1838,8 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 28, d: '31.12.2026', t: ['Проверки перед публикацией', 'Checks before publishing', 'Vérifications avant publication'], items: [
+      ['Каждая новая версия сайта и программы теперь проходит автоматическую проверку перед выкладкой: страница открывается без ошибок на трёх языках, все тексты переведены, файл программы совпадает с подписью. Ошибочная версия до вас не дойдёт.', 'Every new version of the site and the tracker now passes an automatic check before it is published: the page opens without errors in three languages, every text is translated, the tracker’s file matches its signature. A broken version will not reach you.', 'Chaque nouvelle version du site et du programme passe désormais une vérification automatique avant publication : la page s’ouvre sans erreur dans les trois langues, tous les textes sont traduits, le fichier du programme correspond à sa signature. Une version défectueuse ne vous parviendra pas.']] },
     { id: 27, d: '31.12.2026', t: ['Discord в настройках', 'Discord in Settings', 'Discord dans les paramètres'], items: [
       ['В «Настройках» (шестерёнка) появился раздел Discord с кнопкой «Открыть привязку Discord» — она открывает окно программы учёта, где включается статус в профиле и итоги недели в канал. Нужна программа версии 3.15.', 'Settings (the gear) now have a Discord section with the button “Open the Discord link” — it opens the tracker’s window where the profile status and the week’s totals for a channel are switched on. Needs tracker version 3.15.', 'Les paramètres (la roue dentée) ont désormais une section Discord avec le bouton « Ouvrir la liaison Discord » — il ouvre la fenêtre du programme de suivi où l’on active le statut du profil et le bilan de la semaine pour un salon. Nécessite le programme 3.15.']] },
     { id: 26, d: '31.12.2026', t: ['Исправление: окно приложения', 'Fix: the app window', 'Correctif : la fenêtre de l’application'], items: [
@@ -2463,7 +2529,7 @@ var App = (function () {
     }).catch(function (e) { err.style.color = ''; err.textContent = e.code === 'name_taken' ? e.message : authText(e); }).then(function () { btn.disabled = false; });
   }
 
-  function showAuth() { closeWin(); openChat(false); clearInterval(chatsTimer); clearInterval(chatTimer); chatRows = []; chatId = null; cv = 'list'; $('fabLN').hidden = true; $('grpPanel').hidden = true; sessRows = null; clearInterval(noteTimer); openNotes(false); $('bellN').hidden = true; priv = null; lastSoc = null; grpSel = -1; grpEdit = false; noteLive = []; inviteNote(); cacheWipe(); offline(false); $('tour').hidden = true; me = null; watching = null; libData = null; libGame = null; prefs = { fav: [], hidden: [] }; prefsFor = null; prefsOK = false; $('main').hidden = true; $('auth').hidden = false; setMode(mode); }
+  function showAuth() { closeWin(); openChat(false); clearInterval(chatsTimer); clearInterval(chatTimer); chatRows = []; chatId = null; cv = 'list'; $('fabLN').hidden = true; $('grpPanel').hidden = true; sessRows = null; clearInterval(noteTimer); openNotes(false); $('bellN').hidden = true; priv = null; lastSoc = null; grpSel = -1; grpEdit = false; noteLive = []; inviteNote(); cacheWipe(); offline(false); $('tour').hidden = true; $('ownerTab').hidden = true; me = null; watching = null; libData = null; libGame = null; prefs = { fav: [], hidden: [] }; prefsFor = null; prefsOK = false; $('main').hidden = true; $('auth').hidden = false; setMode(mode); }
   function start() {
     var u = Api.user(); if (!u) { showAuth(); return Promise.resolve(); }
     return Api.alive().then(function (ok) { if (!ok) { showAuth(); return; } return openProfile(u); });
@@ -2486,6 +2552,7 @@ var App = (function () {
       go(invite ? 'friends' : want === 'friends' || want === 'settings' ? want : 'stats'); if (view !== 'friends') loadLinks().catch(function () {});
       clearInterval(noteTimer); noteTimer = setInterval(pollNotes, 180000); pollNotes();
       clearInterval(chatsTimer); chatsTimer = setInterval(function () { if (!document.hidden || bnOn()) loadChats(); }, 30000); loadChats();
+      Api.rpc('is_owner').then(function (r) { if (me) $('ownerTab').hidden = r !== true; }, function () {});   /* the owner's tab: the server decides, and it answers the numbers to the owner only */
       loadPrefs().then(function () {
         if (!me || !prefsOK) return;
         var fresh = false; try { fresh = localStorage.getItem('gametime-newacc') === '1'; localStorage.removeItem('gametime-newacc'); } catch (e) {}
