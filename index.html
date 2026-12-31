@@ -346,16 +346,16 @@
   @keyframes growX { from { transform: scaleX(0); } to { transform: none; } }
   @keyframes pop { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
   @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
-  html[data-glass] section.enter > *, html[data-glass] section.enter .tiles > .card, html[data-glass] section.enter .lib > .game { animation: rise .36s cubic-bezier(.2,.7,.2,1) both; }
-  html[data-glass] section.enter > :nth-child(2), html[data-glass] section.enter .tiles > :nth-child(2), html[data-glass] section.enter .lib > :nth-child(2) { animation-delay: 45ms; }
-  html[data-glass] section.enter > :nth-child(3), html[data-glass] section.enter .tiles > :nth-child(3), html[data-glass] section.enter .lib > :nth-child(3) { animation-delay: 90ms; }
-  html[data-glass] section.enter > :nth-child(4), html[data-glass] section.enter .tiles > :nth-child(4), html[data-glass] section.enter .lib > :nth-child(4) { animation-delay: 135ms; }
-  html[data-glass] section.enter > :nth-child(5), html[data-glass] section.enter .lib > :nth-child(5) { animation-delay: 180ms; }
-  html[data-glass] section.enter > :nth-child(6), html[data-glass] section.enter .lib > :nth-child(6) { animation-delay: 225ms; }
-  html[data-glass] section.enter > :nth-child(n+7), html[data-glass] section.enter .lib > :nth-child(n+7) { animation-delay: 270ms; }
-  html[data-glass] section.enter .stack { transform-origin: 50% 100%; animation: growY .55s cubic-bezier(.2,.8,.2,1) .12s both; }
-  html[data-glass] section.enter .col:nth-child(4n+2) .stack { animation-delay: .17s; } html[data-glass] section.enter .col:nth-child(4n+3) .stack { animation-delay: .22s; } html[data-glass] section.enter .col:nth-child(4n) .stack { animation-delay: .27s; }
-  html[data-glass] section.enter .share { transform-origin: 0 50%; animation: growX .5s cubic-bezier(.2,.8,.2,1) .2s both; }
+  html[data-glass] section.enter > * { animation: rise .36s cubic-bezier(.2,.7,.2,1) both; }
+  html[data-glass] section.enter > :nth-child(2) { animation-delay: 45ms; } html[data-glass] section.enter > :nth-child(3) { animation-delay: 90ms; } html[data-glass] section.enter > :nth-child(4) { animation-delay: 135ms; }
+  html[data-glass] section.enter > :nth-child(5) { animation-delay: 180ms; } html[data-glass] section.enter > :nth-child(6) { animation-delay: 225ms; } html[data-glass] section.enter > :nth-child(n+7) { animation-delay: 270ms; }
+  /* made anew on every drawing: --d is the part's own delay, --el the time already played (set by enter() in the script) */
+  html[data-glass] section.enter :is(.tile, .game) { --d: 0ms; animation: rise .36s cubic-bezier(.2,.7,.2,1) calc(var(--d) - var(--el, 0ms)) both; }
+  html[data-glass] section.enter :is(.tile, .game):nth-child(2) { --d: 45ms; } html[data-glass] section.enter :is(.tile, .game):nth-child(3) { --d: 90ms; } html[data-glass] section.enter :is(.tile, .game):nth-child(4) { --d: 135ms; }
+  html[data-glass] section.enter .game:nth-child(5) { --d: 180ms; } html[data-glass] section.enter .game:nth-child(6) { --d: 225ms; } html[data-glass] section.enter .game:nth-child(n+7) { --d: 270ms; }
+  html[data-glass] section.enter .stack { --d: 120ms; transform-origin: 50% 100%; animation: growY .55s cubic-bezier(.2,.8,.2,1) calc(var(--d) - var(--el, 0ms)) both; }
+  html[data-glass] section.enter .col:nth-child(4n+2) .stack { --d: 170ms; } html[data-glass] section.enter .col:nth-child(4n+3) .stack { --d: 220ms; } html[data-glass] section.enter .col:nth-child(4n) .stack { --d: 270ms; }
+  html[data-glass] section.enter .share { transform-origin: 0 50%; animation: growX .5s cubic-bezier(.2,.8,.2,1) calc(200ms - var(--el, 0ms)) both; }
   html[data-glass] .modal:not([hidden]) { animation: fade .18s ease-out; } html[data-glass] .modal:not([hidden]) > .mbox { animation: pop .24s cubic-bezier(.2,.7,.2,1); }
   html[data-glass] .notes:not([hidden]), html[data-glass] .chat:not([hidden]), html[data-glass] .tourbox { animation: pop .2s cubic-bezier(.2,.7,.2,1); }
   html[data-glass] details.fold[open] > :not(summary), html[data-glass] details.guide[open] > :not(summary) { animation: rise .3s cubic-bezier(.2,.7,.2,1); --dy: -8px; }
@@ -1298,7 +1298,7 @@ var App = (function () {
   var me = null;                                     // my profile row
   var people = {};                                   // id -> profile of everyone I have a friendship row with
   var links = [];                                    // my friendship rows
-  var shown = null, enterT = 0;                      // the section whose entrance was last played, and the timer that ends it
+  var shown = null, enterT = 0, enterObs = null;                      // the section whose entrance was last played, and the timer that ends it
   var view = 'stats', watching = null;               // watching = id of the friend whose statistics are open (null = mine)
   var loadSeq = 0;
 
@@ -1461,13 +1461,32 @@ var App = (function () {
     ['stats', 'library', 'friends', 'news', 'owner'].forEach(function (n) { $('v-' + n).hidden = n !== v; });
     Array.prototype.forEach.call($('nav').querySelectorAll('button'), function (b) { b.className = b.getAttribute('data-v') === v ? 'on' : ''; });
     var onTab = $('nav').querySelector('button.on span'); $('secT').textContent = onTab ? onTab.textContent : '';   // the top bar of the glass look names the open section
+    if (fresh) enter($('v-' + v), down);
     if (v === 'stats') loadStats(); else if (v === 'library') loadLibrary(); else if (v === 'friends') loadFriends(); else if (v === 'news') { newsAll = false; fillNews(); } else if (v === 'owner') loadOwner();
     window.scrollTo(0, 0);
-    if (fresh) {                                   // the entrance: blocks rise from below when moving down the menu, from above when moving up
-      var sec = $('v-' + v); sec.style.setProperty('--dy', down ? '14px' : '-14px'); sec.classList.remove('enter'); void sec.offsetWidth; sec.classList.add('enter');
-      clearTimeout(enterT); enterT = setTimeout(function () { sec.classList.remove('enter'); }, 1100);
-    }
   }
+  // The entrance of a section: its blocks rise from below when moving down the menu, from above when moving up; chart columns and bars grow.
+  // A section is drawn twice - at once from the saved copy, then again when the fresh answer arrives - and the second drawing makes new elements.
+  // So that they do not start the motion over, the section carries the time already played in --el and every delay in the styles subtracts it:
+  // the new elements pick the motion up at the very moment the old ones were at.
+  function enter(sec, down) {
+    var PARTS = '.stack, .share, .game, .tile', t0 = 0;
+    function end() { sec.classList.remove('enter'); if (enterObs) { enterObs.disconnect(); enterObs = null; } }
+    if (enterObs) { enterObs.disconnect(); enterObs = null; }
+    sec.style.setProperty('--dy', down ? '14px' : '-14px'); sec.style.setProperty('--el', '0ms');
+    sec.classList.remove('enter'); void sec.offsetWidth; sec.classList.add('enter');
+    clearTimeout(enterT); enterT = setTimeout(end, 3000);
+    if (!window.MutationObserver) { clearTimeout(enterT); enterT = setTimeout(end, 1100); return; }
+    enterObs = new MutationObserver(function (list) {
+      var hit = list.some(function (m) { return Array.prototype.some.call(m.addedNodes, function (n) { return n.nodeType === 1 && (n.matches(PARTS) || n.querySelector(PARTS)); }); });
+      if (!hit) return;
+      var now = performance.now();
+      if (!t0) { t0 = now; clearTimeout(enterT); enterT = setTimeout(end, 1100); }   // the first drawing: the clock starts here
+      else sec.style.setProperty('--el', Math.round(now - t0) + 'ms');              // drawn again: go on from the same moment
+    });
+    enterObs.observe(sec, { childList: true, subtree: true });
+  }
+
   var achIds = [];                                         /* my earned badges; the cup counts those not seen yet */
   function achNew() { var seen = prefs && prefs.seenB || []; return prefsOK ? achIds.filter(function (i) { return seen.indexOf(i) < 0; }).length : 0; }
   function achBadge() { var n = achNew(), b = $('achN'); b.hidden = !n; b.textContent = n; }
