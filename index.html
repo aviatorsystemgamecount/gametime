@@ -184,6 +184,7 @@
   .chat { position: fixed; z-index: 15; right: max(18px, env(safe-area-inset-right)); bottom: calc(80px + env(safe-area-inset-bottom)); width: min(360px, calc(100vw - 24px)); max-height: min(72vh, 540px); display: flex; flex-direction: column; background: var(--raise); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 10px 40px var(--shadow); padding: 12px; }
   .fab.left, .chat.left { right: auto; left: max(18px, env(safe-area-inset-left)); } .chat.left { width: min(440px, calc(100vw - 24px)); overflow-y: auto; display: block; }
   #grpRow { margin: 12px 0 0; }
+  #inviteCard:not([hidden]) + #addRow { margin-top: 12px; }
   .fab .badge { position: absolute; top: -4px; right: -4px; margin: 0; font-style: normal; font-size: 11.5px; line-height: 18px; background: #e5484d; color: #fff; }
   .chat-rows { display: flex; flex-direction: column; gap: 2px; max-height: min(46vh, 340px); overflow-y: auto; }
   .chat-row { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; font: inherit; color: var(--ink); background: transparent; border: 0; border-radius: 8px; padding: 7px 8px; cursor: pointer; }
@@ -389,16 +390,17 @@
 
   <section id="v-friends" hidden>
     <div class="card now" id="inviteCard" hidden><div class="l"><div><b id="inviteTitle"></b><div class="muted" data-en="You followed an invite link" data-fr="Vous avez suivi un lien d’invitation">Вы перешли по ссылке-приглашению</div></div></div><div class="acts" style="display:flex;gap:6px;flex:none"><button type="button" class="btn" id="inviteYes" data-en="Add as a friend" data-fr="Ajouter en ami">Добавить в друзья</button><button type="button" class="ghost" id="inviteNo" data-en="Not now" data-fr="Pas maintenant">Не сейчас</button></div></div>
-    <div class="card">
-      <h2 data-en="Add a friend" data-fr="Ajouter un ami">Добавить друга</h2><div class="h2s" data-en="Enter your friend’s user name. They will see the request in their “Friends” section." data-fr="Saisissez le nom d’utilisateur de votre ami. Il verra la demande dans sa section « Amis ».">Введите имя пользователя друга. Он увидит заявку у себя в разделе «Друзья».</div>
+    <div class="row" id="addRow"><button type="button" class="btn" id="addOpen" data-en="+ Add a friend" data-fr="+ Ajouter un ami">+ Добавить друга</button></div>
+    <section id="addWin" class="modal" hidden><div class="mbox" style="max-width:640px">
+      <div class="mhead"><h2 data-en="Add a friend" data-fr="Ajouter un ami">Добавить друга</h2><button type="button" class="ghost" id="addClose" aria-label="Закрыть / Close / Fermer">&#10005;</button></div><div class="h2s" data-en="Enter your friend’s user name. They will see the request in their “Friends” section." data-fr="Saisissez le nom d’utilisateur de votre ami. Il verra la demande dans sa section « Amis ».">Введите имя пользователя друга. Он увидит заявку у себя в разделе «Друзья».</div>
       <form class="row" id="addForm"><input class="field" id="addName" type="text" maxlength="20" placeholder="имя пользователя" data-en-ph="user name" data-fr-ph="nom d’utilisateur" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"><button class="btn" type="submit" id="addBtn" data-en="Send request" data-fr="Envoyer la demande">Отправить заявку</button></form>
       <div class="msg" id="addMsg" role="status"></div>
       <div class="h2s" style="margin:6px 0 6px" data-en="Or send your friend an invite link — it opens the site and offers to add you:" data-fr="Ou envoyez à votre ami un lien d’invitation — il ouvre le site et propose de vous ajouter :">Или отправьте другу ссылку-приглашение — она откроет сайт и предложит добавить вас:</div>
       <div class="row"><input class="field" id="inviteLink" type="text" readonly style="flex:1 1 260px;font-size:14px" aria-label="Ссылка-приглашение / Invite link / Lien d’invitation"><button class="ghost" type="button" id="inviteCopy" data-en="Copy" data-fr="Copier">Скопировать</button><button class="ghost" type="button" id="inviteShare" hidden data-en="Share" data-fr="Partager">Поделиться</button></div>
       <div class="msg" id="inviteMsg" role="status"></div>
-    </div>
-    <div class="card" id="inCard" hidden><h2 data-en="Requests to you" data-fr="Demandes reçues">Заявки вам</h2><div class="people" id="inList"></div></div>
-    <div class="card" id="outCard" hidden><h2 data-en="Your requests" data-fr="Vos demandes">Ваши заявки</h2><div class="h2s" data-en="Waiting for an answer" data-fr="En attente de réponse">Ждут ответа</div><div class="people" id="outList"></div></div>
+    </div></section>
+    <div class="card gap" id="inCard" hidden><h2 data-en="Requests to you" data-fr="Demandes reçues">Заявки вам</h2><div class="people" id="inList"></div></div>
+    <div class="card gap" id="outCard" hidden><h2 data-en="Your requests" data-fr="Vos demandes">Ваши заявки</h2><div class="h2s" data-en="Waiting for an answer" data-fr="En attente de réponse">Ждут ответа</div><div class="people" id="outList"></div></div>
     <div class="filters wrapf" id="grpRow" hidden></div>
     <div class="card gap"><h2 data-en="Comparison" data-fr="Comparaison">Сравнение</h2><div class="h2s" id="cmpSub" data-en="You and your friends · click a name to open that friend’s statistics" data-fr="Vous et vos amis · cliquez sur un nom pour ouvrir les statistiques de cet ami">Вы и ваши друзья · нажмите на имя, чтобы открыть статистику друга</div><div id="cmp"></div></div>
     <div class="card" id="weekCard" hidden><h2 data-en="Leaderboard of the week" data-fr="Classement de la semaine">Таблица недели</h2><div class="h2s" id="weekSub"></div><div id="weekTbl"></div></div>
@@ -1270,11 +1272,12 @@ var App = (function () {
   var win = null;                                            /* the open window: 'set' (settings) or 'ach' (badges) */
   function openWin(w) {
     closeWin(); win = w; tipOff(); document.body.style.overflow = 'hidden';
-    var el = $(w === 'set' ? 'v-settings' : 'achWin'); el.hidden = false; el.scrollTop = 0;
+    var el = $(w === 'set' ? 'v-settings' : w === 'add' ? 'addWin' : 'achWin'); el.hidden = false; el.scrollTop = 0;
     if (w === 'set') fillSettings();
+    else if (w === 'add') { var n = $('addName'); if (n) n.focus(); }
     else if (prefsOK && achNew()) { prefs.seenB = achIds.slice(); savePrefs(); achBadge(); }   /* opening the window counts as seeing them */
   }
-  function closeWin() { if (!win) return; win = null; $('v-settings').hidden = true; $('achWin').hidden = true; document.body.style.overflow = ''; }
+  function closeWin() { if (!win) return; win = null; $('v-settings').hidden = true; $('achWin').hidden = true; $('addWin').hidden = true; document.body.style.overflow = ''; }
   function tipOff() { $('tip').style.display = 'none'; }
 
   // Screen time (all programs, not only games) is switched off for now: only games are tracked. true brings the card back
@@ -1756,6 +1759,8 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 20, d: '31.12.2026', t: ['Друзья: добавление в отдельном окне', 'Friends: adding in a window of its own', 'Amis : ajout dans une fenêtre à part'], items: [
+      ['Блок «Добавить друга» больше не занимает верх вкладки: он открывается кнопкой «+ Добавить друга».', 'The “Add a friend” block no longer takes the top of the tab: it opens with the “+ Add a friend” button.', 'Le bloc « Ajouter un ami » n’occupe plus le haut de l’onglet : il s’ouvre avec le bouton « + Ajouter un ami ».']] },
     { id: 19, d: '31.12.2026', t: ['Чаты: правка сообщений и уведомления', 'Chats: editing messages and notifications', 'Discussions : modification des messages et notifications'], items: [
       ['Нажмите на своё сообщение — его можно изменить или удалить.', 'Click your own message to change or delete it.', 'Cliquez sur votre message pour le modifier ou le supprimer.'],
       ['В группу можно добавить ещё друзей — «Добавить друга» под названием группы.', 'More friends can be added to a group — “Add a friend” under the group’s name.', 'On peut ajouter d’autres amis à un groupe — « Ajouter un ami » sous le nom du groupe.'],
@@ -2459,7 +2464,8 @@ var App = (function () {
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (win) closeWin(); else if (!$('chat').hidden) openChat(false); else libClose(); } });
     $('gear').addEventListener('click', function () { openWin('set'); }); $('achBtn').addEventListener('click', function () { openWin('ach'); });
     $('setClose').addEventListener('click', closeWin); $('achClose').addEventListener('click', closeWin);
-    ['v-settings', 'achWin'].forEach(function (id) { $(id).addEventListener('mousedown', function (e) { if (e.target === this) closeWin(); }); });
+    $('addOpen').addEventListener('click', function () { openWin('add'); }); $('addClose').addEventListener('click', closeWin);
+    ['v-settings', 'achWin', 'addWin'].forEach(function (id) { $(id).addEventListener('mousedown', function (e) { if (e.target === this) closeWin(); }); });
     $('backMine').addEventListener('click', function () { watching = null; go('stats'); });
     $('addForm').addEventListener('submit', function (e) { e.preventDefault(); addFriend($('addName').value); });
     $('v-friends').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-act]'); if (b) friendAction(b.getAttribute('data-act'), b.getAttribute('data-id'), b); });
