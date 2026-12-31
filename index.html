@@ -1816,7 +1816,10 @@ var App = (function () {
       if (have && have.requester === me.id) { say(msg, L('Заявка уже отправлена и ждёт ответа.', 'The request has already been sent and is waiting for an answer.', 'La demande a déjà été envoyée et attend une réponse.')); return; }
       if (have) return Api.patch('friendships?requester=eq.' + p.id + '&addressee=eq.' + me.id, { status: 'accepted' }).then(function () { say(msg, label(p) + L(' уже отправлял вам заявку — теперь вы друзья.', ' had already sent you a request — you are friends now.', ' vous avait déjà envoyé une demande — vous êtes maintenant amis.'), 'good'); $('addName').value = ''; loadFriends(); });
       return Api.post('friendships', { requester: me.id, addressee: p.id }).then(function () { say(msg, L('Заявка отправлена: ', 'Request sent: ', 'Demande envoyée : ') + label(p) + '.', 'good'); $('addName').value = ''; loadFriends(); });
-    }).catch(function (e) { say(msg, e.code === '23505' ? L('Заявка между вами уже существует — обновите страницу.', 'A request between you two already exists — reload the page.', 'Une demande existe déjà entre vous — rechargez la page.') : L('Не получилось: ', 'That did not work: ', 'Cela n’a pas fonctionné : ') + e.message, 'bad'); })
+    }).catch(function (e) { say(msg, e.code === '23505' ? L('Заявка между вами уже существует — обновите страницу.', 'A request between you two already exists — reload the page.', 'Une demande existe déjà entre vous — rechargez la page.')
+      : /friend_request_limit/.test(e.message || '') ? L('Этому человеку сегодня уже отправлено слишком много заявок. Попробуйте завтра.', 'Too many requests have been sent to this person today. Try again tomorrow.', 'Trop de demandes ont été envoyées à cette personne aujourd’hui. Réessayez demain.')
+      : /daily_limit/.test(e.message || '') ? L('На сегодня лимит заявок в друзья исчерпан (30 в день). Попробуйте завтра.', 'Today’s limit of friend requests is used up (30 a day). Try again tomorrow.', 'La limite de demandes d’amis du jour est atteinte (30 par jour). Réessayez demain.')
+      : L('Не получилось: ', 'That did not work: ', 'Cela n’a pas fonctionné : ') + e.message, 'bad'); })
       .then(function () { $('addBtn').disabled = false; });
   }
   function friendAction(act, id, btn) {
