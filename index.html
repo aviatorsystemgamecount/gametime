@@ -175,7 +175,7 @@
   .avapick button { width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--border); background: transparent; font-size: 18px; line-height: 1; cursor: pointer; padding: 0; }
   details.avamore { margin-bottom: 8px; } details.avamore > summary { cursor: pointer; user-select: none; padding: 4px 0; } details.avamore[open] > summary { margin-bottom: 8px; }   /* the icons and colours of the avatar are folded until asked for */
   .avapick button:hover { background: var(--hover); } .avapick button.on { border-color: var(--gold); box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold) 35%, transparent); }
-  #avaColor button { border-radius: 50%; width: 26px; height: 26px; }
+  .avahex { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 13px; color: var(--ink2); cursor: pointer; } .avahex input { width: 44px; height: 34px; padding: 2px; border: 1px solid var(--border); border-radius: 9px; background: transparent; cursor: pointer; flex: none; }
   .chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); border-radius: 999px; padding: 3px 6px 3px 12px; font-size: 13px; }
   .chip button { border: 0; background: transparent; color: var(--ink2); cursor: pointer; font-size: 15px; line-height: 1; padding: 2px 5px; border-radius: 50%; } .chip button:hover { color: var(--ink); background: var(--hover); }
   .badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
@@ -598,7 +598,7 @@
       <div class="avabox"><span id="avaPrev"></span><div style="min-width:0">
         <details class="avamore"><summary><span class="link" data-en="Choose an icon and a colour" data-fr="Choisir une icône et une couleur">Выбрать иконку и цвет</span></summary>
         <div class="avapick" id="avaEmoji"></div>
-        <div class="avapick" id="avaColor"></div>
+        <label class="avahex" id="avaColor"><input type="color" id="avaHex" value="#5a5f68"><span data-en="Background colour — click the square to open the palette" data-fr="Couleur de fond — cliquez sur le carré pour ouvrir la palette">Цвет фона — нажмите на квадрат, чтобы открыть палитру</span></label>
         </details>
         <div class="row"><button type="button" class="ghost" id="avaUp" data-en="Upload a picture" data-fr="Importer une image">Загрузить картинку</button><button type="button" class="ghost" id="avaLetter" data-en="First letter of the name" data-fr="Première lettre du nom">Первая буква имени</button><input type="file" id="avaFile" accept="image/png,image/jpeg,image/webp" hidden></div>
       </div></div>
@@ -1366,7 +1366,9 @@ var App = (function () {
     size = size || 24;
     var a = p && p.avatar, st = 'width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size * 0.54) + 'px;';
     if (a && a.indexOf('data:image/') === 0) return '<img class="ava" style="' + st + '" src="' + esc(a) + '" alt="">';
-    return '<span class="ava" style="' + st + 'background:' + (p && /^#[0-9a-fA-F]{6}$/.test(p.color || '') ? p.color : '#5a5f68') + '">' + esc(a || (p ? label(p).charAt(0).toUpperCase() : '?')) + '</span>';
+    var bg = p && /^#[0-9a-fA-F]{6}$/.test(p.color || '') ? p.color : '#5a5f68', n = parseInt(bg.slice(1), 16);
+    var lightBg = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) > 165;              // any colour may be chosen: a light one gets a dark letter
+    return '<span class="ava" style="' + st + 'background:' + bg + (lightBg ? ';color:#14171c' : '') + '">' + esc(a || (p ? label(p).charAt(0).toUpperCase() : '?')) + '</span>';
   }
   function showWho() { $('whoName').innerHTML = ava(me, 22) + esc(label(me)); $('sideWho').innerHTML = ava(me, 36) + '<span>' + esc(label(me)) + '</span>'; }
 
@@ -2078,6 +2080,10 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 45, d: '31.12.2026', t: ['Любой цвет аватара', 'Any colour for the avatar', 'N’importe quelle couleur pour l’avatar'], items: [
+      ['Цвет фона аватара теперь выбирается в палитре — любой, а не из восьми готовых. На светлом фоне буква сама становится тёмной, чтобы её было видно.',
+       'The avatar’s background colour is now picked in a palette — any colour instead of eight ready ones. On a light background the letter turns dark by itself so that it stays visible.',
+       'La couleur de fond de l’avatar se choisit désormais dans une palette — n’importe laquelle, au lieu de huit toutes prêtes. Sur un fond clair, la lettre devient sombre d’elle-même pour rester lisible.'] ] },
     { id: 44, d: '31.12.2026', t: ['Настройки профиля короче', 'Shorter profile settings', 'Réglages du profil plus courts'], items: [
       ['Выбор иконки и цвета аватара в «Настройках» → «Профиль» свёрнут: нажмите «Выбрать иконку и цвет», чтобы раскрыть. Загрузка картинки и «Первая буква имени» остались на виду.',
        'The choice of the avatar’s icon and colour in “Settings” → “Profile” is folded: press “Choose an icon and a colour” to open it. Uploading a picture and “First letter of the name” stay in sight.',
@@ -2390,11 +2396,11 @@ var App = (function () {
 
   // ----- profile look: the avatar being edited (saved with the profile's "Save") -----
   var draft = { avatar: null, color: null };
-  var AVA_E = ['🎮', '🕹️', '👾', '🎯', '🏆', '⚔️', '🛡️', '🚀', '🐉', '🦊', '🐺', '🐱', '🤖', '👻', '🔥', '⭐'], AVA_C = ['#e2b860', '#3b9cff', '#58c98b', '#f0503c', '#a66bff', '#4fcfc8', '#f08a3c', '#5a5f68'];
+  var AVA_E = ['🎮', '🕹️', '👾', '🎯', '🏆', '⚔️', '🛡️', '🚀', '🐉', '🦊', '🐺', '🐱', '🤖', '👻', '🔥', '⭐'];
   function fillAva() {
     $('avaPrev').innerHTML = ava({ avatar: draft.avatar, color: draft.color, display_name: $('setName').value.trim() || me.display_name, username: me.username }, 72);
     $('avaEmoji').innerHTML = AVA_E.map(function (e, i) { return '<button type="button" data-e="' + i + '"' + (draft.avatar === e ? ' class="on"' : '') + '>' + e + '</button>'; }).join('');
-    $('avaColor').innerHTML = AVA_C.map(function (c, i) { return '<button type="button" data-c="' + i + '"' + ((draft.color || '#5a5f68').toLowerCase() === c ? ' class="on"' : '') + ' style="background:' + c + '" aria-label="' + c + '"></button>'; }).join('');
+    var hex = /^#[0-9a-fA-F]{6}$/.test(draft.color || '') ? draft.color.toLowerCase() : '#5a5f68'; if ($('avaHex').value !== hex) $('avaHex').value = hex;   // the palette of the browser: any colour
   }
   // a chosen picture is cropped to a square and shrunk to 96 px, so it fits in the profile itself
   function pickPicture(file) {
@@ -2947,7 +2953,7 @@ var App = (function () {
     $('newsTog').addEventListener('click', function () { newsAll = !newsAll; fillNews(); });
     // profile look
     $('avaEmoji').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-e]'); if (b) { draft.avatar = AVA_E[+b.getAttribute('data-e')]; fillAva(); } });
-    $('avaColor').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-c]'); if (b) { draft.color = AVA_C[+b.getAttribute('data-c')]; fillAva(); } });
+    $('avaHex').addEventListener('input', function () { draft.color = this.value; fillAva(); });
     $('avaLetter').addEventListener('click', function () { draft.avatar = null; fillAva(); });
     $('avaUp').addEventListener('click', function () { $('avaFile').click(); });
     $('avaFile').addEventListener('change', function () { pickPicture(this.files && this.files[0]); this.value = ''; });
