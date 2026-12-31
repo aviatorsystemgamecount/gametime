@@ -2148,11 +2148,28 @@ var App = (function () {
     return { i: phone ? '📱' : '🌐', n: (b || L('Браузер', 'Browser', 'Navigateur')) + (o ? ' · ' + o : ''), d: L('сайт', 'the site', 'le site') };
   }
   var sessRows = null;
+  /* the country of a session's address: asked from api.country.is once per address, kept for the browser session */
+  var geo = {}; try { geo = JSON.parse(sessionStorage.getItem('gametime-geo') || '{}') || {}; } catch (e) { geo = {}; }
+  function geoName(code) {
+    if (!code) return '';
+    try { return new Intl.DisplayNames([LANG], { type: 'region' }).of(code) || code; } catch (e) { return code; }
+  }
+  function geoFill() {
+    var seen = {};
+    (sessRows || []).forEach(function (r) {
+      var ip = r.ip; if (!ip || seen[ip] || geo[ip] !== undefined) return; seen[ip] = 1;
+      fetch('https://api.country.is/' + encodeURIComponent(ip)).then(function (x) { return x.ok ? x.json() : {}; }).then(function (j) {
+        geo[ip] = /^[A-Z]{2}$/.test(j && j.country || '') ? j.country : '';
+        try { sessionStorage.setItem('gametime-geo', JSON.stringify(geo)); } catch (e) {}
+        if (geo[ip]) drawSessions();
+      }, function () {});
+    });
+  }
   function drawSessions() {
     var box = $('sessList'); if (!sessRows) return;
     box.innerHTML = sessRows.map(function (r, i) {
       var k = sessName(r.user_agent);
-      return '<div class="sess"><span class="i">' + k.i + '</span><div class="t"><b>' + esc(k.n) + '</b><div>' + esc(k.d) + (r.ip ? ' · IP ' + esc(r.ip) : '') + '</div><div>' +
+      return '<div class="sess"><span class="i">' + k.i + '</span><div class="t"><b>' + esc(k.n) + '</b><div>' + esc(k.d) + (r.ip ? ' · IP ' + esc(r.ip) + (geoName(geo[r.ip]) ? ' · ' + esc(geoName(geo[r.ip])) : '') : '') + '</div><div>' +
         L('вход ', 'signed in ', 'connexion ') + when(new Date(r.created_at)) + L(' · активность ', ' · last active ', ' · dernière activité ') + when(new Date(r.last_at)) + '</div></div>' +
         (r.is_current ? '<span class="cur">' + L('это устройство', 'this device', 'cet appareil') + '</span>' : '<button type="button" class="ghost" data-s="' + i + '">' + L('Завершить', 'End', 'Terminer') + '</button>') + '</div>';
     }).join('') || '<div class="empty">' + L('Сеансов нет', 'No sessions', 'Aucune session') + '</div>';
@@ -2161,7 +2178,7 @@ var App = (function () {
   function fillSessions(keepMsg) {
     var id = me.id, msg = $('sessMsg'); if (!keepMsg) say(msg, '');
     if (!sessRows) $('sessList').innerHTML = '<div class="empty">' + L('Загрузка…', 'Loading…', 'Chargement…') + '</div>';
-    Api.rpc('my_sessions').then(function (r) { if (!me || me.id !== id) return; $('sessCard').hidden = false; sessRows = r || []; drawSessions(); },
+    Api.rpc('my_sessions').then(function (r) { if (!me || me.id !== id) return; $('sessCard').hidden = false; sessRows = r || []; drawSessions(); geoFill(); },
       function (e) { $('sessList').innerHTML = ''; if (e.status === 404) { $('sessCard').hidden = true; return; }   /* the server does not have this yet */   say(msg, L('Не удалось загрузить список: ', 'Could not load the list: ', 'Impossible de charger la liste : ') + e.message, 'bad'); });
   }
   function endSession(i) {
