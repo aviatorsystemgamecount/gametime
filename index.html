@@ -314,7 +314,21 @@
   html[data-glass] .nav button.on .badge { background: var(--ongold); color: var(--gold); }
   html[data-glass] select.langsel option { background: var(--solid); }
   @media (max-width: 640px) { html[data-glass] .mbox { border-radius: 0; } }
-  @media (max-width: 560px) { html[data-glass] .nav { width: auto; } }
+  /* the bottom bar of the glass look (narrow windows and phones): the tabs stand along the lower edge, a picture over each name;
+     the round buttons of chats and groups, and their windows, move up to stay clear of it */
+  @media (max-width: 899px) {
+    html[data-glass] #nav { position: fixed; z-index: 13; left: 50%; transform: translateX(-50%); bottom: calc(10px + env(safe-area-inset-bottom)); width: min(520px, calc(100vw - 24px)); max-width: none; box-sizing: border-box; margin: 0; padding: 6px; gap: 2px; border-radius: 24px;
+      background: color-mix(in srgb, var(--solid) 70%, transparent); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); box-shadow: 0 10px 34px var(--shadow), var(--edge); }
+    html[data-glass] #nav button { position: relative; flex: 1 1 0; min-width: 0; height: 54px; padding: 0 2px; border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11px; white-space: nowrap; color: var(--ink); }
+    html[data-glass] #nav button[hidden] { display: none; }
+    html[data-glass] #nav button.on { font-weight: 600; color: var(--ongold); }
+    html[data-glass] #nav svg { display: block; flex: none; width: 20px; height: 20px; }
+    html[data-glass] #nav .badge { position: absolute; top: 3px; left: calc(50% + 6px); margin: 0; }
+    html[data-glass] #main { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+    html[data-glass] .fab { bottom: calc(88px + env(safe-area-inset-bottom)); }
+    html[data-glass] .chat { bottom: calc(150px + env(safe-area-inset-bottom)); max-height: min(64vh, 540px); }
+  }
+  @media (max-width: 560px) { html[data-glass] #whoName { display: none; } html[data-glass] #main > .head .who { gap: 8px; } }
   /* the side panel of the glass look (wide windows only): the tabs stand in a column on the left with the name and the gear under them;
      in the earlier look and in narrow windows the same tabs stay on top */
   .side { display: contents; } .brand, .sideme, .sect, .nav svg { display: none; }
@@ -1995,6 +2009,10 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 38, d: '31.12.2026', t: ['Разделы внизу на телефоне', 'Sections at the bottom on phones', 'Rubriques en bas sur téléphone'], items: [
+      ['На телефоне и в узком окне разделы переехали в панель у нижнего края экрана: значок и подпись, открытый раздел подсвечен. Кнопки чатов и групп поднялись над панелью.',
+       'On a phone and in a narrow window the sections moved to a bar at the bottom of the screen: an icon and a caption, the open section is highlighted. The chat and group buttons moved up above the bar.',
+       'Sur téléphone et dans une fenêtre étroite, les rubriques sont passées dans une barre en bas de l’écran : une icône et un libellé, la rubrique ouverte est mise en évidence. Les boutons des discussions et des groupes sont remontés au-dessus de la barre.'] ] },
     { id: 37, d: '31.12.2026', t: ['Плавные переходы', 'Smooth transitions', 'Transitions fluides'], items: [
       ['При открытии раздела его блоки плавно появляются один за другим, столбцы диаграмм вырастают от нижней линии, а полоски долей вытягиваются слева направо. Окна настроек, уведомлений и чатов открываются мягче.', 'When a section opens, its blocks appear smoothly one after another, chart columns grow from the base line and share bars stretch from left to right. The settings, notifications and chat windows open more softly.', 'À l’ouverture d’une section, ses blocs apparaissent en douceur l’un après l’autre, les colonnes des graphiques poussent depuis la ligne de base et les barres de part s’étirent de gauche à droite. Les fenêtres des réglages, des notifications et des discussions s’ouvrent plus doucement.'],
       ['Если в системе включено «уменьшить движение», анимаций нет.', 'If “reduce motion” is switched on in the system, there are no animations.', 'Si « réduire les animations » est activé dans le système, il n’y a pas d’animations.'] ] },
