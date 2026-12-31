@@ -696,7 +696,7 @@ var Api = (function () {
         function (e) { if (e.status === 401 || e.status === 403) { keep(null); return false; } return !!sess; });
     },
     nameFree: function (name) { return raw('POST', '/rest/v1/rpc/username_free', { name: name }); },
-    loginEmail: function (name) { return raw('POST', '/rest/v1/rpc/login_email', { name: name }); },
+    loginCheck: function (name, pass) { return raw('POST', '/rest/v1/rpc/login_check', { name: name, pass: pass }); },
     get: function (path) { return rest('GET', path); },
     rpc: function (name, body) { return rest('POST', 'rpc/' + name, body || {}); },
     pub: function (name) { return raw('POST', '/rest/v1/rpc/public_profile', { name: name }); },      // answers without signing in
@@ -1850,6 +1850,9 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 31, d: '31.12.2026', t: ['Вход по имени стал безопаснее', 'Signing in by user name is safer', 'La connexion par nom d’utilisateur est plus sûre'], items: [
+      ['Раньше по имени пользователя можно было узнать адрес почты, на который зарегистрирован аккаунт. Теперь сервер не выдаёт адрес никому, кто не знает пароля.', 'Before, the e-mail address an account was registered with could be found out from its user name. Now the server gives the address to nobody who does not know the password.', 'Auparavant, on pouvait découvrir l’adresse e-mail d’un compte à partir de son nom d’utilisateur. Désormais, le serveur ne donne l’adresse à personne qui ne connaît pas le mot de passe.'],
+      ['Защита от подбора пароля: после 10 неверных попыток входа по имени вход по этому имени закрывается на 15 минут. Вход по адресу почты в это время работает. Нужна программа учёта версии 3.18 — она обновится сама.', 'Protection against password guessing: after 10 wrong attempts to sign in by a user name, signing in by that name is closed for 15 minutes. Signing in by e-mail address works meanwhile. Needs tracker version 3.18 — it updates by itself.', 'Protection contre le devinage du mot de passe : après 10 tentatives incorrectes avec un nom d’utilisateur, la connexion par ce nom est fermée pendant 15 minutes. La connexion par adresse e-mail fonctionne entre-temps. Nécessite le programme 3.18 — il se met à jour tout seul.']] },
     { id: 30, d: '31.12.2026', t: ['Обновления программы — постепенно', 'Tracker updates — step by step', 'Mises à jour du programme — progressivement'], items: [
       ['Начиная с версии 3.17 новая версия программы учёта может сначала приходить части пользователей, а затем всем. Если в ней найдётся ошибка, её отзовут раньше, чем она дойдёт до большинства. Получить новую версию сразу можно всегда: правый щелчок по значку возле часов → «Настройки» → «Проверить обновления сейчас».', 'Starting with version 3.17 a new tracker version may reach a part of the users first and everybody afterwards. If it turns out to have a fault, it is taken back before most people get it. You can always take the new version at once: right-click the icon near the clock → “Settings” → “Check for updates now”.', 'À partir de la version 3.17, une nouvelle version du programme peut d’abord arriver chez une partie des utilisateurs, puis chez tous. Si elle a un défaut, elle est retirée avant d’atteindre la plupart des gens. Vous pouvez toujours prendre la nouvelle version tout de suite : clic droit sur l’icône près de l’horloge → « Paramètres » → « Vérifier les mises à jour ».']] },
     { id: 29, d: '31.12.2026', t: ['Отчёты об ошибках программы — по желанию', 'Error reports of the tracker — if you wish', 'Rapports d’erreurs du programme — si vous le souhaitez'], items: [
@@ -2529,8 +2532,11 @@ var App = (function () {
       if (pass.length < 8) { err.textContent = L('Пароль должен быть не короче 8 знаков', 'The password must be at least 8 characters long', 'Le mot de passe doit compter au moins 8 caractères'); return; }
     }
     btn.disabled = true; err.textContent = '';
-    // sign-in by user name: the server tells which e-mail the name was registered with, the rest is an ordinary sign-in
-    var signIn = isMail ? Api.signIn(mail, pass) : Api.loginEmail(login).then(function (m) {
+    // sign-in by user name: the server tells the e-mail of the name only together with the right password (and counts wrong tries), the rest is an ordinary sign-in
+    var signIn = isMail ? Api.signIn(mail, pass) : Api.loginCheck(login, pass).then(null, function (e) {
+      if (/too_many_tries/.test(e.message || '')) { e = new Error(L('Слишком много неверных попыток. Подождите 15 минут или войдите по адресу почты.', 'Too many wrong attempts. Wait 15 minutes or sign in with your e-mail address.', 'Trop de tentatives incorrectes. Attendez 15 minutes ou connectez-vous avec votre adresse e-mail.')); e.code = 'name_taken'; }
+      throw e;
+    }).then(function (m) {
       if (!m) { var e = new Error(L('Неверное имя пользователя или пароль', 'Wrong user name or password', 'Nom d’utilisateur ou mot de passe incorrect')); e.code = 'name_taken'; throw e; }
       return Api.signIn(m, pass).catch(function (e) { if (e.code === 'invalid_credentials') { e = new Error(L('Неверное имя пользователя или пароль', 'Wrong user name or password', 'Nom d’utilisateur ou mot de passe incorrect')); e.code = 'name_taken'; } throw e; });
     });
