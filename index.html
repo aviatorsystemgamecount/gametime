@@ -156,6 +156,7 @@
   #bell { position: relative; padding-left: 9px; padding-right: 9px; } #bell .badge { position: absolute; right: -6px; top: -7px; font-style: normal; margin: 0; }
   .notes { position: fixed; z-index: 15; top: 66px; right: max(16px, calc((100vw - 1120px) / 2 + 24px)); width: min(380px, calc(100vw - 32px)); max-height: min(70vh, 520px); overflow: auto;
            background: var(--raise); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 10px 40px var(--shadow); padding: 6px; }
+  .notes-set { border-top: 1px solid var(--grid); margin-top: 6px; padding: 2px 10px 8px; font-size: 13px; } .notes-set .check { margin-top: 10px; } .notes-set .msg:empty { display: none; }
   .note { display: flex; align-items: center; gap: 2px; width: 100%; text-align: left; font: inherit; color: var(--ink2); background: transparent; border: 0; border-radius: 8px; padding: 8px 10px; cursor: pointer; }
   .note:hover { background: var(--hover); } .note b { color: var(--ink); font-weight: 600; } .note.new { color: var(--ink); } .note .dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--gold); margin-left: auto; }
   .note .i { font-size: 20px; width: 22px; text-align: center; margin-right: 8px; flex: none; }
@@ -476,12 +477,6 @@
       <div class="h2s" style="margin:8px 0 0" data-en="From version 3.1 on the program updates itself: every hour it checks this site, downloads a newer version and restarts when you are not in a game. Only a file signed by the publisher is installed." data-fr="À partir de la version 3.1, le programme se met à jour tout seul : toutes les heures, il consulte ce site, télécharge la nouvelle version et redémarre quand vous n’êtes pas en jeu. Seul un fichier signé par l’éditeur est installé.">Начиная с версии 3.1 программа обновляется сама: раз в час проверяет этот сайт, скачивает новую версию и перезапускается, когда вы не в игре. Устанавливается только файл с подписью издателя.</div>
       <div class="h2s" style="margin:8px 0 0" data-en="This site also keeps itself up to date: an open tab or app window notices a new version within a few minutes and reloads by itself." data-fr="Ce site se met lui aussi à jour tout seul : un onglet ou une fenêtre d’application ouverts remarquent une nouvelle version en quelques minutes et se rechargent d’eux-mêmes.">Сайт тоже обновляется сам: открытая вкладка или окно приложения замечают новую версию в течение нескольких минут и перезагружаются.</div>
     </div>
-    <div class="card form">
-      <h2 data-en="Notifications" data-fr="Notifications">Уведомления</h2>
-      <div class="h2s" data-en="The bell in the header shows friend requests, accepted requests, new badges and which friends are playing right now." data-fr="La cloche de l’en-tête affiche les demandes d’ami, les demandes acceptées, les nouveaux badges et les amis en train de jouer.">Колокольчик в шапке показывает заявки в друзья, принятые заявки, новые достижения и кто из друзей сейчас играет.</div>
-      <label class="check" for="bnOn" style="margin-top:0"><input id="bnOn" type="checkbox"><span data-en="Also show system notifications<br><span class='muted'>When a friend starts playing or a request arrives — while the site or the app window is open, even minimised.</span>" data-fr="Afficher aussi des notifications système<br><span class='muted'>Quand un ami commence à jouer ou qu’une demande arrive — tant que le site ou la fenêtre de l’application est ouverte, même réduite.</span>">Показывать ещё и системные уведомления<br><span class="muted">Когда друг начал играть или пришла заявка — пока сайт или окно приложения открыты, даже свёрнутые.</span></span></label>
-      <div class="msg" id="bnMsg" role="status"></div>
-    </div>
     <div class="card form" id="dataCard">
       <h2 data-en="My data" data-fr="Mes données">Мои данные</h2>
       <div class="h2s" data-en="Everything the service keeps about you can be downloaded as a file — or deleted together with the account." data-fr="Tout ce que le service conserve sur vous peut être téléchargé dans un fichier — ou supprimé avec le compte.">Всё, что сервис хранит о вас, можно скачать файлом — или удалить вместе с аккаунтом.</div>
@@ -510,7 +505,7 @@
   <div class="foot"><button type="button" class="link" id="footNews" data-en="What’s new" data-fr="Nouveautés">Что нового</button><span>·</span><button type="button" class="link" id="footFb" data-en="Feedback" data-fr="Votre avis">Обратная связь</button></div>
 </div>
 <div class="tip" id="tip"></div>
-<div class="notes" id="notes" hidden></div>
+<div class="notes" id="notes" hidden><div id="notesList"></div><div class="notes-set"><label class="check" for="bnOn"><input id="bnOn" type="checkbox"><span data-en="Also show system notifications<br><span class='muted'>When a friend starts playing or a request arrives — while the site or the app window is open, even minimised.</span>" data-fr="Afficher aussi des notifications système<br><span class='muted'>Quand un ami commence à jouer ou qu’une demande arrive — tant que le site ou la fenêtre de l’application est ouverte, même réduite.</span>">Показывать ещё и системные уведомления<br><span class="muted">Когда друг начал играть или пришла заявка — пока сайт или окно приложения открыты, даже свёрнутые.</span></span></label><div class="msg" id="bnMsg" role="status"></div></div></div>
 <div class="tour" id="tour" hidden><div class="tourbox" role="dialog" aria-modal="true" aria-labelledby="tourT">
   <div class="muted" id="tourN" style="font-size:12.5px"></div><h2 id="tourT"></h2><div class="b" id="tourB"></div>
   <div class="row"><button type="button" class="ghost" id="tourSkip" data-en="Skip" data-fr="Passer">Пропустить</button><span style="flex:1"></span><button type="button" class="ghost" id="tourBack" data-en="Back" data-fr="Retour">Назад</button><button type="button" class="btn" id="tourNext"></button></div>
@@ -1750,6 +1745,8 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 16, d: '31.12.2026', t: ['Уведомления', 'Notifications', 'Notifications'], items: [
+      ['Галочка «Системные уведомления» переехала из настроек в само окошко колокольчика. В «Моих сеансах» рядом с адресом показана страна.', 'The “System notifications” checkbox moved from the settings into the bell panel itself. “My sessions” shows the country next to the address.', 'La case « Notifications système » est passée des paramètres au panneau de la cloche. « Mes sessions » affiche le pays à côté de l’adresse.']] },
     { id: 15, d: '31.12.2026', t: ['Вкладка «Что нового» и чат обратной связи', '“What’s new” tab and feedback chat', 'Onglet « Nouveautés » et discussion d’avis'], items: [
       ['«Что нового» — отдельная вкладка: пять последних записей на виду, более ранние разворачиваются кнопкой; ниже — обратная связь.', '“What’s new” is a tab of its own: the five latest entries in view, earlier ones unfold with a button; feedback is below.', '« Nouveautés » est un onglet à part : les cinq dernières entrées visibles, les précédentes se déplient d’un bouton ; le formulaire d’avis est en dessous.'],
       ['Круглый значок справа внизу на любой странице открывает чат обратной связи с вашими прошлыми сообщениями.', 'The round button in the bottom right corner of any page opens the feedback chat with your earlier messages.', 'Le bouton rond en bas à droite de chaque page ouvre la discussion d’avis avec vos messages précédents.']] },
@@ -2116,11 +2113,12 @@ var App = (function () {
     if (!$('notes').hidden) drawNotes();
   }
   function drawNotes() {
-    $('notes').innerHTML = noteList.length ? noteList.map(function (n, i) { return '<button type="button" class="note' + (n.fresh ? ' new' : '') + '" data-n="' + i + '">' + n.html + (n.fresh ? '<span class="dot"></span>' : '') + '</button>'; }).join('')
+    $('notesList').innerHTML = noteList.length ? noteList.map(function (n, i) { return '<button type="button" class="note' + (n.fresh ? ' new' : '') + '" data-n="' + i + '">' + n.html + (n.fresh ? '<span class="dot"></span>' : '') + '</button>'; }).join('')
       : '<div class="empty" style="padding:18px 8px">' + L('Пока ничего нового', 'Nothing new yet', 'Rien de nouveau pour l’instant') + '</div>';
   }
   function openNotes(on) {
     var p = $('notes'); p.hidden = !on; if (!on || !me) return;
+    $('bnOn').checked = bnOn(); say($('bnMsg'), '');
     drawNotes();                                            // shown with their "new" marks, and counted as looked at from now on
     var st = noteStore(); noteList.forEach(function (n) { if (st.seen.indexOf(n.k) < 0) st.seen.push(n.k); n.fresh = false; }); noteKeep(st);
     $('bellN').hidden = true;
