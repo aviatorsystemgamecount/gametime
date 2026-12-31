@@ -338,6 +338,30 @@
     html[data-glass] .fab.left, html[data-glass] .chat.left { left: max(296px, calc((100vw - 1400px) / 2 + 296px)); }   /* clear of the side panel */
     html[data-glass] .notes { top: 84px; right: max(16px, calc((100vw - 1400px) / 2 + 24px)); }
   }
+  /* ===== motion of the glass look. A section gets the class "enter" for a moment when it is opened (see go()): its blocks rise one after another,
+     chart columns grow from the base line, share bars stretch from the left. Windows and panels pop in, folded blocks unfold softly.
+     Nothing here starts hidden without an animation, and "reduce motion" in the system switches all of it off. ===== */
+  @keyframes rise { from { opacity: 0; transform: translateY(var(--dy, 14px)); } to { opacity: 1; transform: none; } }
+  @keyframes growY { from { transform: scaleY(0); } to { transform: none; } }
+  @keyframes growX { from { transform: scaleX(0); } to { transform: none; } }
+  @keyframes pop { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  html[data-glass] section.enter > *, html[data-glass] section.enter .tiles > .card, html[data-glass] section.enter .lib > .game { animation: rise .36s cubic-bezier(.2,.7,.2,1) both; }
+  html[data-glass] section.enter > :nth-child(2), html[data-glass] section.enter .tiles > :nth-child(2), html[data-glass] section.enter .lib > :nth-child(2) { animation-delay: 45ms; }
+  html[data-glass] section.enter > :nth-child(3), html[data-glass] section.enter .tiles > :nth-child(3), html[data-glass] section.enter .lib > :nth-child(3) { animation-delay: 90ms; }
+  html[data-glass] section.enter > :nth-child(4), html[data-glass] section.enter .tiles > :nth-child(4), html[data-glass] section.enter .lib > :nth-child(4) { animation-delay: 135ms; }
+  html[data-glass] section.enter > :nth-child(5), html[data-glass] section.enter .lib > :nth-child(5) { animation-delay: 180ms; }
+  html[data-glass] section.enter > :nth-child(6), html[data-glass] section.enter .lib > :nth-child(6) { animation-delay: 225ms; }
+  html[data-glass] section.enter > :nth-child(n+7), html[data-glass] section.enter .lib > :nth-child(n+7) { animation-delay: 270ms; }
+  html[data-glass] section.enter .stack { transform-origin: 50% 100%; animation: growY .55s cubic-bezier(.2,.8,.2,1) .12s both; }
+  html[data-glass] section.enter .col:nth-child(4n+2) .stack { animation-delay: .17s; } html[data-glass] section.enter .col:nth-child(4n+3) .stack { animation-delay: .22s; } html[data-glass] section.enter .col:nth-child(4n) .stack { animation-delay: .27s; }
+  html[data-glass] section.enter .share { transform-origin: 0 50%; animation: growX .5s cubic-bezier(.2,.8,.2,1) .2s both; }
+  html[data-glass] .modal:not([hidden]) { animation: fade .18s ease-out; } html[data-glass] .modal:not([hidden]) > .mbox { animation: pop .24s cubic-bezier(.2,.7,.2,1); }
+  html[data-glass] .notes:not([hidden]), html[data-glass] .chat:not([hidden]), html[data-glass] .tourbox { animation: pop .2s cubic-bezier(.2,.7,.2,1); }
+  html[data-glass] details.fold[open] > :not(summary), html[data-glass] details.guide[open] > :not(summary) { animation: rise .3s cubic-bezier(.2,.7,.2,1); --dy: -8px; }
+  html[data-glass] .nav button, html[data-glass] .filters button, html[data-glass] .ghost, html[data-glass] .dropbtn { transition: background-color .18s, color .18s; }
+  html[data-glass] .game { transition: transform .16s, border-color .16s; } html[data-glass] .game:hover { transform: translateY(-2px); }
+  @media (prefers-reduced-motion: reduce) { html[data-glass] *, html[data-glass] *::before { animation: none !important; transition: none !important; } html[data-glass] .game:hover { transform: none; } }
 </style>
 </head>
 <body>
@@ -1274,6 +1298,7 @@ var App = (function () {
   var me = null;                                     // my profile row
   var people = {};                                   // id -> profile of everyone I have a friendship row with
   var links = [];                                    // my friendship rows
+  var shown = null, enterT = 0;                      // the section whose entrance was last played, and the timer that ends it
   var view = 'stats', watching = null;               // watching = id of the friend whose statistics are open (null = mine)
   var loadSeq = 0;
 
@@ -1431,12 +1456,17 @@ var App = (function () {
   }
   function go(v) {
     if (v === 'settings') { openWin('set'); return; }
+    var ORDER = ['stats', 'library', 'friends', 'news', 'owner'], fresh = v !== shown, down = ORDER.indexOf(v) >= ORDER.indexOf(shown); shown = v;
     closeWin(); view = v; tipOff(); chatMark();
     ['stats', 'library', 'friends', 'news', 'owner'].forEach(function (n) { $('v-' + n).hidden = n !== v; });
     Array.prototype.forEach.call($('nav').querySelectorAll('button'), function (b) { b.className = b.getAttribute('data-v') === v ? 'on' : ''; });
     var onTab = $('nav').querySelector('button.on span'); $('secT').textContent = onTab ? onTab.textContent : '';   // the top bar of the glass look names the open section
     if (v === 'stats') loadStats(); else if (v === 'library') loadLibrary(); else if (v === 'friends') loadFriends(); else if (v === 'news') { newsAll = false; fillNews(); } else if (v === 'owner') loadOwner();
     window.scrollTo(0, 0);
+    if (fresh) {                                   // the entrance: blocks rise from below when moving down the menu, from above when moving up
+      var sec = $('v-' + v); sec.style.setProperty('--dy', down ? '14px' : '-14px'); sec.classList.remove('enter'); void sec.offsetWidth; sec.classList.add('enter');
+      clearTimeout(enterT); enterT = setTimeout(function () { sec.classList.remove('enter'); }, 1100);
+    }
   }
   var achIds = [];                                         /* my earned badges; the cup counts those not seen yet */
   function achNew() { var seen = prefs && prefs.seenB || []; return prefsOK ? achIds.filter(function (i) { return seen.indexOf(i) < 0; }).length : 0; }
@@ -1944,6 +1974,9 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 37, d: '31.12.2026', t: ['Плавные переходы', 'Smooth transitions', 'Transitions fluides'], items: [
+      ['При открытии раздела его блоки плавно появляются один за другим, столбцы диаграмм вырастают от нижней линии, а полоски долей вытягиваются слева направо. Окна настроек, уведомлений и чатов открываются мягче.', 'When a section opens, its blocks appear smoothly one after another, chart columns grow from the base line and share bars stretch from left to right. The settings, notifications and chat windows open more softly.', 'À l’ouverture d’une section, ses blocs apparaissent en douceur l’un après l’autre, les colonnes des graphiques poussent depuis la ligne de base et les barres de part s’étirent de gauche à droite. Les fenêtres des réglages, des notifications et des discussions s’ouvrent plus doucement.'],
+      ['Если в системе включено «уменьшить движение», анимаций нет.', 'If “reduce motion” is switched on in the system, there are no animations.', 'Si « réduire les animations » est activé dans le système, il n’y a pas d’animations.'] ] },
     { id: 36, d: '31.12.2026', t: ['Меню сбоку', 'The menu on the side', 'Le menu sur le côté'], items: [
       ['Разделы переехали в боковую панель слева: «Статистика», «Библиотека», «Друзья», «Что нового». Под ними — ваше имя и шестерёнка настроек, а верхняя панель показывает название открытого раздела.', 'The sections moved to a side panel on the left: Statistics, Library, Friends, What’s new. Your name and the settings gear are under them, and the top bar shows the name of the open section.', 'Les sections sont passées dans un panneau latéral à gauche : Statistiques, Bibliothèque, Amis, Nouveautés. Votre nom et la roue des réglages sont en dessous, et la barre du haut affiche le nom de la section ouverte.'],
       ['В узком окне и на телефоне разделы остаются сверху. «Прежний вид» в Настройках → «Оформление» возвращает старое расположение.', 'In a narrow window and on a phone the sections stay on top. “Earlier look” in Settings → “Look” brings back the old layout.', 'Dans une fenêtre étroite et sur téléphone, les sections restent en haut. « Ancien aspect » dans Réglages → « Apparence » rétablit l’ancienne disposition.'] ] },
