@@ -315,6 +315,29 @@
   html[data-glass] select.langsel option { background: var(--solid); }
   @media (max-width: 640px) { html[data-glass] .mbox { border-radius: 0; } }
   @media (max-width: 560px) { html[data-glass] .nav { width: auto; } }
+  /* the side panel of the glass look (wide windows only): the tabs stand in a column on the left with the name and the gear under them;
+     in the earlier look and in narrow windows the same tabs stay on top */
+  .side { display: contents; } .brand, .sideme, .sect, .nav svg { display: none; }
+  @media (min-width: 900px) {
+    html[data-glass] #main { max-width: 1400px; padding-top: 20px; display: grid; grid-template-columns: 240px minmax(0, 1fr); column-gap: 16px; align-items: start; }
+    html[data-glass] #main > * { grid-column: 2; min-width: 0; }
+    html[data-glass] #main > .side { grid-column: 1; grid-row: 1 / span 60; position: sticky; top: 20px; height: calc(100vh - 40px); box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; padding: 18px 14px; overflow-y: auto;
+        background: var(--surface); border: 1px solid var(--border); border-radius: 22px; -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); box-shadow: 0 18px 48px var(--shadow), var(--edge); }
+    html[data-glass] .brand { display: block; padding: 4px 10px 14px; font-size: 19px; font-weight: 700; letter-spacing: .04em; }
+    html[data-glass] #nav { flex-direction: column; width: auto; gap: 6px; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+    html[data-glass] .nav button { display: flex; align-items: center; gap: 11px; min-height: 44px; padding: 0 12px; border-radius: 13px; text-align: left; color: var(--ink); font-size: 14.5px; }
+    html[data-glass] .nav button[hidden] { display: none; }
+    html[data-glass] .nav button:hover { background: var(--hover); } html[data-glass] .nav button.on:hover { background: var(--gold); }
+    html[data-glass] .nav svg { display: block; flex: none; } html[data-glass] .nav .badge { margin-left: auto; }
+    html[data-glass] .sideme { display: flex; align-items: center; gap: 6px; margin-top: auto; padding: 8px 8px 8px 10px; border-radius: 16px; background: var(--chip); }
+    html[data-glass] #sideWho { flex: 1; min-width: 0; display: flex; align-items: center; font-weight: 600; } html[data-glass] #sideWho span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    html[data-glass] #gear2 { flex: none; min-width: 40px; min-height: 40px; background: transparent; }
+    html[data-glass] #main > .head { padding: 10px 14px 10px 20px; margin-bottom: 16px; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); box-shadow: var(--edge); }
+    html[data-glass] #main > .head h1, html[data-glass] #main > .rule, html[data-glass] #whoName, html[data-glass] #gear { display: none; }
+    html[data-glass] .sect { display: block; font-size: 22px; font-weight: 700; }
+    html[data-glass] .fab.left, html[data-glass] .chat.left { left: max(296px, calc((100vw - 1400px) / 2 + 296px)); }   /* clear of the side panel */
+    html[data-glass] .notes { top: 84px; right: max(16px, calc((100vw - 1400px) / 2 + 24px)); }
+  }
 </style>
 </head>
 <body>
@@ -358,14 +381,18 @@
 
 <!-- ============ the service ============ -->
 <div class="wrap" id="main" hidden>
-  <div class="head"><h1 data-en="Screen Time" data-fr="Temps d’écran">Экранное время</h1><div class="who"><span id="whoName"></span><button type="button" class="ghost" id="bell" aria-label="Уведомления / Notifications">&#128276;<i class="badge" id="bellN" hidden></i></button><button type="button" class="ghost" id="reload" aria-label="Обновить страницу / Reload / Actualiser"><b>&#8635;</b><span data-en=" Reload" data-fr=" Actualiser"> Обновить</span></button><select class="ghost langsel" aria-label="Язык / Language / Langue"></select><button type="button" class="ghost" id="logout" data-en="Sign out" data-fr="Déconnexion">Выйти</button><button type="button" class="ghost ico" id="achBtn" title="Достижения / Badges" aria-label="Достижения / Badges">&#127942;<i class="badge" id="achN" hidden></i></button><button type="button" class="ghost ico" id="gear" title="Настройки / Settings / Paramètres" aria-label="Настройки / Settings / Paramètres">&#9881;</button></div></div>
+  <div class="head"><h1 data-en="Screen Time" data-fr="Temps d’écran">Экранное время</h1><div class="sect" id="secT" role="heading" aria-level="1"></div><div class="who"><span id="whoName"></span><button type="button" class="ghost" id="bell" aria-label="Уведомления / Notifications">&#128276;<i class="badge" id="bellN" hidden></i></button><button type="button" class="ghost" id="reload" aria-label="Обновить страницу / Reload / Actualiser"><b>&#8635;</b><span data-en=" Reload" data-fr=" Actualiser"> Обновить</span></button><select class="ghost langsel" aria-label="Язык / Language / Langue"></select><button type="button" class="ghost" id="logout" data-en="Sign out" data-fr="Déconnexion">Выйти</button><button type="button" class="ghost ico" id="achBtn" title="Достижения / Badges" aria-label="Достижения / Badges">&#127942;<i class="badge" id="achN" hidden></i></button><button type="button" class="ghost ico" id="gear" title="Настройки / Settings / Paramètres" aria-label="Настройки / Settings / Paramètres">&#9881;</button></div></div>
   <div class="rule"></div>
+  <div class="side" id="side">
+  <div class="brand">AGCOUNT</div>
   <div class="nav" id="nav">
-    <button type="button" data-v="stats" data-en="Statistics" data-fr="Statistiques">Статистика</button>
-    <button type="button" data-v="library" data-en="Library" data-fr="Bibliothèque">Библиотека</button>
-    <button type="button" data-v="friends"><span data-en="Friends" data-fr="Amis">Друзья</span><span class="badge" id="reqBadge" hidden></span></button>
-    <button type="button" data-v="news"><span data-en="What’s new" data-fr="Nouveautés">Что нового</span><span class="badge" id="newsBadge" hidden></span></button>
-    <button type="button" data-v="owner" id="ownerTab" hidden data-en="Owner" data-fr="Propriétaire">Владелец</button>
+    <button type="button" data-v="stats"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span data-en="Statistics" data-fr="Statistiques">Статистика</span></button>
+    <button type="button" data-v="library"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span data-en="Library" data-fr="Bibliothèque">Библиотека</span></button>
+    <button type="button" data-v="friends"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.8a3.5 3.5 0 010 6.4M18.5 14.8c1.7.8 2.7 2.5 3 5.2"/></svg><span data-en="Friends" data-fr="Amis">Друзья</span><span class="badge" id="reqBadge" hidden></span></button>
+    <button type="button" data-v="news"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M18 6l-2.5 2.5M8.5 15.5L6 18"/></svg><span data-en="What’s new" data-fr="Nouveautés">Что нового</span><span class="badge" id="newsBadge" hidden></span></button>
+    <button type="button" data-v="owner" id="ownerTab" hidden><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg><span data-en="Owner" data-fr="Propriétaire">Владелец</span></button>
+  </div>
+  <div class="sideme"><span id="sideWho"></span><button type="button" class="ghost ico" id="gear2" title="Настройки / Settings / Paramètres" aria-label="Настройки / Settings / Paramètres">&#9881;</button></div>
   </div>
   <div class="offbar" id="offline" hidden><span id="offText"></span><button type="button" class="ghost" id="offRetry" data-en="Try again" data-fr="Réessayer">Повторить</button></div>
 
@@ -1258,7 +1285,7 @@ var App = (function () {
     if (a && a.indexOf('data:image/') === 0) return '<img class="ava" style="' + st + '" src="' + esc(a) + '" alt="">';
     return '<span class="ava" style="' + st + 'background:' + (p && /^#[0-9a-fA-F]{6}$/.test(p.color || '') ? p.color : '#5a5f68') + '">' + esc(a || (p ? label(p).charAt(0).toUpperCase() : '?')) + '</span>';
   }
-  function showWho() { $('whoName').innerHTML = ava(me, 22) + esc(label(me)); }
+  function showWho() { $('whoName').innerHTML = ava(me, 22) + esc(label(me)); $('sideWho').innerHTML = ava(me, 36) + '<span>' + esc(label(me)) + '</span>'; }
 
   // ----- badges: earned from one's own recorded sessions; the list of earned ones is kept in the profile for others to see -----
   var H = 3600, BADGES = [
@@ -1407,6 +1434,7 @@ var App = (function () {
     closeWin(); view = v; tipOff(); chatMark();
     ['stats', 'library', 'friends', 'news', 'owner'].forEach(function (n) { $('v-' + n).hidden = n !== v; });
     Array.prototype.forEach.call($('nav').querySelectorAll('button'), function (b) { b.className = b.getAttribute('data-v') === v ? 'on' : ''; });
+    var onTab = $('nav').querySelector('button.on span'); $('secT').textContent = onTab ? onTab.textContent : '';   // the top bar of the glass look names the open section
     if (v === 'stats') loadStats(); else if (v === 'library') loadLibrary(); else if (v === 'friends') loadFriends(); else if (v === 'news') { newsAll = false; fillNews(); } else if (v === 'owner') loadOwner();
     window.scrollTo(0, 0);
   }
@@ -1916,6 +1944,9 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 36, d: '31.12.2026', t: ['Меню сбоку', 'The menu on the side', 'Le menu sur le côté'], items: [
+      ['Разделы переехали в боковую панель слева: «Статистика», «Библиотека», «Друзья», «Что нового». Под ними — ваше имя и шестерёнка настроек, а верхняя панель показывает название открытого раздела.', 'The sections moved to a side panel on the left: Statistics, Library, Friends, What’s new. Your name and the settings gear are under them, and the top bar shows the name of the open section.', 'Les sections sont passées dans un panneau latéral à gauche : Statistiques, Bibliothèque, Amis, Nouveautés. Votre nom et la roue des réglages sont en dessous, et la barre du haut affiche le nom de la section ouverte.'],
+      ['В узком окне и на телефоне разделы остаются сверху. «Прежний вид» в Настройках → «Оформление» возвращает старое расположение.', 'In a narrow window and on a phone the sections stay on top. “Earlier look” in Settings → “Look” brings back the old layout.', 'Dans une fenêtre étroite et sur téléphone, les sections restent en haut. « Ancien aspect » dans Réglages → « Apparence » rétablit l’ancienne disposition.'] ] },
     { id: 35, d: '31.12.2026', t: ['Новое оформление «стекло»', 'The new “glass” look', 'Le nouvel aspect « verre »'], items: [
       ['Карточки и панели стали полупрозрачными: сквозь них виден чёрно-золотой фон. Скругления крупнее, разделы сверху — в виде переключателя. Все функции работают как раньше.', 'Cards and panels are now see-through: the black and gold background shows behind them. Corners are rounder and the sections at the top look like a switch. Every feature works as before.', 'Les cartes et les panneaux sont désormais translucides : le fond noir et or apparaît derrière. Les coins sont plus arrondis et les sections en haut ressemblent à un sélecteur. Toutes les fonctions marchent comme avant.'],
       ['В Настройках → «Оформление» появилась строка «Стекло»: «Без размытия» — для слабых компьютеров, «Прежний вид» — вернуть плоское оформление.', 'Settings → “Look” has a new “Glass” row: “No blur” is for weak computers, “Earlier look” brings back the flat design.', 'Réglages → « Apparence » a une nouvelle ligne « Verre » : « Sans flou » pour les ordinateurs peu puissants, « Ancien aspect » pour rétablir le design plat.'] ] },
@@ -2730,7 +2761,7 @@ var App = (function () {
     // an open drop-down closes on a click anywhere else and on Esc
     document.addEventListener('click', function (e) { var p = e.composedPath ? e.composedPath() : []; if (!p.some(function (n) { return n.classList && n.classList.contains('drop'); })) libClose(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (win) closeWin(); else if (!$('chat').hidden) openChat(false); else libClose(); } });
-    $('gear').addEventListener('click', function () { openWin('set'); }); $('achBtn').addEventListener('click', function () { openWin('ach'); });
+    $('gear').addEventListener('click', function () { openWin('set'); }); $('gear2').addEventListener('click', function () { openWin('set'); }); $('achBtn').addEventListener('click', function () { openWin('ach'); });
     $('setClose').addEventListener('click', closeWin); $('achClose').addEventListener('click', closeWin);
     $('addOpen').addEventListener('click', function () { openWin('add'); }); $('addClose').addEventListener('click', closeWin);
     ['v-settings', 'achWin', 'addWin'].forEach(function (id) { $(id).addEventListener('mousedown', function (e) { if (e.target === this) closeWin(); }); });
