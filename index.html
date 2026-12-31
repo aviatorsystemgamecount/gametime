@@ -314,6 +314,16 @@
   html[data-glass] .nav button.on .badge { background: var(--ongold); color: var(--gold); }
   html[data-glass] select.langsel option { background: var(--solid); }
   @media (max-width: 640px) { html[data-glass] .mbox { border-radius: 0; } }
+  /* statistics of the glass look: beside the chart of days stands a short list of the period's games (in a narrow window - under it) */
+  .duo { display: contents; } .topg { display: none; }
+  html[data-glass] .topg { display: block; } html[data-glass] .topg h2 { margin-bottom: 14px; }
+  #topGames { display: flex; flex-direction: column; gap: 14px; }
+  .tg { display: flex; align-items: center; gap: 12px; min-width: 0; } .tgw { flex: 1 1 auto; min-width: 0; }
+  .tgp { width: 44px; height: 44px; border-radius: 12px; flex: none; object-fit: cover; display: flex; align-items: center; justify-content: center; font-style: normal; font-weight: 700; font-size: 14px; color: #fff; } img.tgp { display: block; background: var(--chip); }
+  .tgl { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 600; } .tgl span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tgl span:last-child { white-space: nowrap; }
+  .tgb { height: 6px; border-radius: 3px; background: var(--chip); margin-top: 8px; overflow: hidden; } .tgb .share { display: block; height: 100%; margin: 0; width: max(3px, calc(var(--p) * 100%)); }
+  @media (max-width: 1179px) { .card + .duo > .card:first-child { margin-top: 12px; } }
+  @media (min-width: 1180px) { html[data-glass] .duo { display: grid; grid-template-columns: minmax(0, 2fr) minmax(250px, 1fr); gap: 12px; align-items: stretch; } html[data-glass] .card + .duo { margin-top: 12px; } html[data-glass] .duo > .card { margin-top: 0; } }
   /* the bottom bar of the glass look (narrow windows and phones): the tabs stand along the lower edge, a picture over each name;
      the round buttons of chats and groups, and their windows, move up to stay clear of it */
   @media (max-width: 899px) {
@@ -452,10 +462,13 @@
         <div id="screenProgs"></div>
         <div class="h2s" id="screenNote" style="margin:10px 0 0"></div>
       </div>
+      <div class="duo">
       <div class="card">
         <h2 data-en="By day" data-fr="Par jour">По дням</h2><div class="h2s" id="dailySub"></div>
         <div class="legend" id="legend"></div>
         <div id="daily"></div>
+      </div>
+      <div class="card topg"><h2 data-en="Games in the period" data-fr="Jeux sur la période">Игры за период</h2><div id="topGames"></div></div>
       </div>
       <details class="fold">
         <summary><b data-en="By time of day and day of the week" data-fr="Par heure de la journée et par jour de la semaine">По времени суток и по дням недели</b> <span class="muted" data-en="· click to expand" data-fr="· cliquez pour développer">· нажмите, чтобы развернуть</span></summary>
@@ -1041,6 +1054,13 @@ var Report = (function () {
       gh += '</table>';
     }
     $('games').innerHTML = gh;
+    // the short list beside the chart (the glass look): the most played games of the period, each with its picture, time and share
+    var top = present.slice().sort(function (a, b) { return st[b].t - st[a].t; }), TOPN = 6;
+    $('topGames').innerHTML = !top.length ? '<div class="empty">' + L('За этот период игр не было', 'No games in this period', 'Aucun jeu sur cette période') + '</div>' : top.slice(0, TOPN).map(function (n) {
+      var id = parseInt(ART[n], 10), ini = n.split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase();
+      return '<div class="tg">' + (id > 0 ? Pics.img(id, 'header', 'tgp') : '<i class="tgp" style="background:' + COL[n] + '">' + esc(ini) + '</i>') +
+             '<div class="tgw"><div class="tgl"><span title="' + esc(n) + '">' + esc(n) + '</span><span>' + fmt(st[n].t) + '</span></div><div class="tgb"><span class="share" style="--p:' + (sum ? st[n].t / sum : 0).toFixed(3) + ';background:' + COL[n] + '"></span></div></div></div>';
+    }).join('') + (top.length > TOPN ? '<div class="h2s" style="margin:0">' + L('и ещё ' + (top.length - TOPN) + ' — в таблице ниже', 'and ' + (top.length - TOPN) + ' more in the table below', 'et ' + (top.length - TOPN) + ' de plus dans le tableau ci-dessous') + '</div>' : '');
     drawPrev(from, end, days.length, periodName);
     drawScreen(from, days, today, periodName);
 
@@ -2009,6 +2029,10 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 39, d: '31.12.2026', t: ['Игры рядом с графиком', 'Games beside the chart', 'Les jeux à côté du graphique'], items: [
+      ['В «Статистике» рядом с графиком «По дням» появился короткий список «Игры за период»: картинка игры, наигранное время и полоска её доли. Подробная таблица игр осталась ниже. В узком окне и на телефоне список стоит под графиком.',
+       'In “Statistics”, beside the “By day” chart there is now a short list, “Games in the period”: the game’s picture, the time played and a bar of its share. The detailed table of games stays below. In a narrow window and on a phone the list stands under the chart.',
+       'Dans « Statistiques », à côté du graphique « Par jour », une courte liste « Jeux sur la période » est apparue : l’image du jeu, le temps joué et une barre de sa part. Le tableau détaillé des jeux reste en dessous. Dans une fenêtre étroite et sur téléphone, la liste se place sous le graphique.'] ] },
     { id: 38, d: '31.12.2026', t: ['Разделы внизу на телефоне', 'Sections at the bottom on phones', 'Rubriques en bas sur téléphone'], items: [
       ['На телефоне и в узком окне разделы переехали в панель у нижнего края экрана: значок и подпись, открытый раздел подсвечен. Кнопки чатов и групп поднялись над панелью.',
        'On a phone and in a narrow window the sections moved to a bar at the bottom of the screen: an icon and a caption, the open section is highlighted. The chat and group buttons moved up above the bar.',
