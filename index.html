@@ -47,11 +47,11 @@
           --hover: rgba(0,0,0,.05); --ongold: #ffffff; --ongood: #ffffff; --field: #ffffff; --well: #e9e7e2; --raise: #ffffff; --seg: #ffffff;
           --art1: #ebe9e4; --art2: #d9d6d0; --glow: #f3e7cc; --shadow: rgba(0,0,0,.16); }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 15.5px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
   [hidden] { display: none !important; }
   .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 24px 56px; }
-  h1 { font-size: 24px; margin: 0; font-weight: 650; }
-  h2 { font-size: 15px; margin: 0; font-weight: 650; }
+  h1 { font-size: 26.5px; margin: 0; font-weight: 650; }
+  h2 { font-size: 16.5px; margin: 0; font-weight: 650; }
   .rule { height: 2px; width: 56px; background: var(--gold); border-radius: 2px; margin: 10px 0 14px; }
   .sub { color: var(--ink2); margin-bottom: 14px; }
   .muted { color: var(--ink2); }
@@ -60,30 +60,30 @@
   .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .who { display: flex; align-items: center; gap: 10px; color: var(--ink2); min-width: 0; }
   .who span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ghost { font: inherit; font-size: 13px; color: var(--ink2); background: transparent; border: 1px solid var(--border); border-radius: 8px; padding: 5px 12px; cursor: pointer; white-space: nowrap; }
+  .ghost { font: inherit; font-size: 14.5px; color: var(--ink2); background: transparent; border: 1px solid var(--border); border-radius: 8px; padding: 5px 12px; cursor: pointer; white-space: nowrap; }
   .ghost:hover { color: var(--ink); background: var(--hover); }
   .btn { font: inherit; font-weight: 600; color: var(--ongold); background: var(--gold); border: 0; border-radius: 8px; padding: 7px 14px; cursor: pointer; white-space: nowrap; }
   .btn:hover { filter: brightness(1.08); }
   .btn:disabled, .ghost:disabled { opacity: .55; cursor: default; }
   .modal { position: fixed; inset: 0; z-index: 16; background: rgba(0,0,0,.62); overflow-y: auto; padding: 28px 16px; }
   .mbox { max-width: 860px; margin: 0 auto; background: var(--page); border: 1px solid var(--border); border-radius: 14px; padding: 16px 20px 22px; }
-  .mhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 14px; } .mhead h2 { margin: 0; font-size: 20px; }
+  .mhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 14px; } .mhead h2 { margin: 0; font-size: 22px; }
   /* line icons drawn in the page itself (bell, cup, gear, chats): they take the colour of the text around them */
   svg.ic { width: 18px; height: 18px; display: inline-block; vertical-align: -3.5px; flex: none; } svg.ic.big { width: 24px; height: 24px; vertical-align: middle; }
-  .ico { position: relative; padding: 3px 9px; font-size: 17px; line-height: 1.3; color: var(--ink); } .ico .badge { position: absolute; right: -6px; top: -7px; font-style: normal; margin: 0; }
+  .ico { position: relative; padding: 3px 9px; font-size: 18.5px; line-height: 1.3; color: var(--ink); } .ico .badge { position: absolute; right: -6px; top: -7px; font-style: normal; margin: 0; }
   @media (max-width: 640px) { .modal { padding: 0; } .mbox { border: 0; border-radius: 0; min-height: 100%; padding: 12px; box-sizing: border-box; } }
   .nav { display: flex; gap: 6px; margin: 0 0 16px; border-bottom: 1px solid var(--grid); }
   .nav button { font: inherit; color: var(--ink2); background: transparent; border: 0; border-bottom: 2px solid transparent; padding: 8px 12px; margin-bottom: -1px; cursor: pointer; }
   .nav button:hover { color: var(--ink); }
   .nav button.on { color: var(--ink); border-bottom-color: var(--gold); font-weight: 600; }
-  .badge { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--gold); color: var(--ongold); font-size: 11.5px; font-weight: 700; text-align: center; margin-left: 4px; }
+  .badge { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--gold); color: var(--ongold); font-size: 12.5px; font-weight: 700; text-align: center; margin-left: 4px; }
   .now { margin-bottom: 12px; display: flex; gap: 10px; align-items: center; justify-content: space-between; }
   .now .l { display: flex; gap: 10px; align-items: center; min-width: 0; }
   .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
   .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
-  .tile .k { color: var(--ink2); font-size: 12.5px; }
-  .tile .v { font-size: 28px; font-weight: 650; margin-top: 2px; white-space: nowrap; }
-  .tile .d { color: var(--ink2); font-size: 12.5px; margin-top: 2px; }
+  .tile .k { color: var(--ink2); font-size: 14px; }
+  .tile .v { font-size: 31px; font-weight: 650; margin-top: 2px; white-space: nowrap; }
+  .tile .d { color: var(--ink2); font-size: 14px; margin-top: 2px; }
   .tiles .card + .card { margin-top: 0; }
   .filters { display: flex; gap: 6px; align-items: center; margin: 0 0 12px; }
   .filters span { color: var(--ink2); margin-right: 6px; }
@@ -96,39 +96,39 @@
   .dropbtn { font: inherit; color: var(--ink); background: transparent; border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; cursor: pointer; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
   .dropbtn:hover, .dropbtn[aria-expanded="true"] { background: var(--hover); }
   .dropbtn .t { color: var(--ink2); } .dropbtn b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
-  .dropbtn i { font-style: normal; font-size: 9px; color: var(--ink2); transition: transform .12s; } .dropbtn[aria-expanded="true"] i { transform: rotate(180deg); }
+  .dropbtn i { font-style: normal; font-size: 10px; color: var(--ink2); transition: transform .12s; } .dropbtn[aria-expanded="true"] i { transform: rotate(180deg); }
   .droppanel { position: absolute; z-index: 30; left: 0; top: calc(100% + 6px); min-width: 100%; box-sizing: border-box; background: var(--raise); border: 1px solid var(--border); border-radius: 10px; padding: 6px; box-shadow: 0 10px 30px rgba(0,0,0,.35); display: flex; flex-direction: column; gap: 2px; animation: dropin .12s ease-out; }
   .droppanel[hidden] { display: none; }
   @keyframes dropin { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
   .droppanel button { font: inherit; color: var(--ink); background: transparent; border: 0; border-radius: 7px; padding: 7px 10px; text-align: left; cursor: pointer; white-space: nowrap; }
   .droppanel button:hover { background: var(--hover); } .droppanel button.on { background: var(--ink); color: var(--page); font-weight: 600; }
   .dropslide { padding: 10px 10px 6px; min-width: 230px; border-top: 1px solid var(--border); margin-top: 4px; }
-  .dropslide .cap2 { display: flex; justify-content: space-between; gap: 12px; color: var(--ink2); font-size: 13px; margin-bottom: 8px; } .dropslide .cap2 b { color: var(--ink); }
+  .dropslide .cap2 { display: flex; justify-content: space-between; gap: 12px; color: var(--ink2); font-size: 14.5px; margin-bottom: 8px; } .dropslide .cap2 b { color: var(--ink); }
   .dropslide input { display: block; width: 100%; margin: 0; accent-color: var(--hue); cursor: pointer; }
-  .dropslide .ends { display: flex; justify-content: space-between; font-size: 11px; color: var(--ink2); margin-top: 4px; }
+  .dropslide .ends { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink2); margin-top: 4px; }
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
   .grid2 .card + .card { margin-top: 0; }
   .fold { margin-top: 12px; }
   .fold > summary { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 18px; cursor: pointer; user-select: none; }
   .fold > summary:hover { background: var(--hover); }
   .fold[open] > summary .muted { display: none; }
-  .h2s { color: var(--ink2); font-size: 12.5px; margin: 1px 0 10px; }
-  .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 10px; color: var(--ink2); font-size: 12.5px; }
+  .h2s { color: var(--ink2); font-size: 14px; margin: 1px 0 10px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 10px; color: var(--ink2); font-size: 14px; }
   .legend i, td i.sw, .rec i.sw, .tip i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
   .plot { position: relative; height: 210px; margin-left: 46px; }
   .gl { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid var(--grid); }
   .gl.base { border-top-color: var(--axis); }
-  .gl span { position: absolute; right: 100%; margin-right: 8px; top: -9px; color: var(--ink2); font-size: 11.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .gl span { position: absolute; right: 100%; margin-right: 8px; top: -9px; color: var(--ink2); font-size: 12.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .cols { position: absolute; inset: 0; display: flex; }
   .col { flex: 1 1 0; display: flex; justify-content: center; min-width: 0; }
   .col:hover { background: var(--hover); }
   .stack { width: 70%; max-width: 26px; min-width: 3px; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; }
   .seg { min-height: 2px; flex: none; }
   .seg.topseg { border-radius: 4px 4px 0 0; }
-  .xl { display: flex; margin-left: 46px; margin-top: 6px; color: var(--ink2); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+  .xl { display: flex; margin-left: 46px; margin-top: 6px; color: var(--ink2); font-size: 12.5px; font-variant-numeric: tabular-nums; }
   .xl span { flex: 1 1 0; text-align: center; white-space: nowrap; min-width: 0; overflow: visible; }
   table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-  th { text-align: left; color: var(--ink2); font-weight: 500; font-size: 12.5px; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--axis); white-space: nowrap; }
+  th { text-align: left; color: var(--ink2); font-weight: 500; font-size: 14px; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--axis); white-space: nowrap; }
   td { padding: 7px 10px 7px 0; border-bottom: 1px solid var(--grid); white-space: nowrap; }
   tr:last-child td { border-bottom: 0; }
   th.r, td.r { text-align: right; padding-right: 0; padding-left: 10px; }
@@ -136,111 +136,111 @@
   .share { display: inline-block; height: 6px; border-radius: 3px; vertical-align: middle; margin-right: 8px; width: max(3px, calc(var(--p) * 120px)); }
   .link { color: var(--ink); background: none; border: 0; padding: 0; font: inherit; cursor: pointer; text-decoration: underline; text-decoration-color: var(--axis); text-underline-offset: 3px; }
   .link:hover { text-decoration-color: var(--gold); }
-  .tip { position: fixed; z-index: 9; pointer-events: none; background: var(--raise); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 12.5px;
+  .tip { position: fixed; z-index: 9; pointer-events: none; background: var(--raise); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 14px;
          box-shadow: 0 6px 20px var(--shadow); display: none; min-width: 150px; }
   .tip b { display: block; margin-bottom: 4px; }
   .tip div { display: flex; justify-content: space-between; gap: 16px; }
   .tip .tot { border-top: 1px solid var(--grid); margin-top: 4px; padding-top: 4px; }
   .empty { color: var(--ink2); padding: 28px 0; text-align: center; }
-  .foot { color: var(--ink2); font-size: 12.5px; margin-top: 16px; }
+  .foot { color: var(--ink2); font-size: 14px; margin-top: 16px; }
   .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  .field { background: var(--field); color: var(--ink); border: 1px solid var(--axis); border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 16px; outline: none; min-width: 0; }
+  .field { background: var(--field); color: var(--ink); border: 1px solid var(--axis); border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 17.5px; outline: none; min-width: 0; }
   .field:focus { border-color: var(--gold); box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 22%, transparent); }
-  .msg { min-height: 20px; margin-top: 8px; font-size: 13px; color: var(--ink2); }
+  .msg { min-height: 20px; margin-top: 8px; font-size: 14.5px; color: var(--ink2); }
   .msg.bad { color: var(--bad); } .msg.good { color: var(--good); }
   .lib { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
   .game { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; min-width: 0; }
-  .game .art { position: relative; aspect-ratio: 460 / 215; background: linear-gradient(135deg, var(--art1), var(--art2)); display: flex; align-items: center; justify-content: center; color: var(--ink2); font-size: 30px; font-weight: 700; letter-spacing: 1px; }
+  .game .art { position: relative; aspect-ratio: 460 / 215; background: linear-gradient(135deg, var(--art1), var(--art2)); display: flex; align-items: center; justify-content: center; color: var(--ink2); font-size: 33px; font-weight: 700; letter-spacing: 1px; }
   .game .art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .game .live { position: absolute; left: 8px; top: 8px; background: var(--good); color: var(--ongood); font-size: 11.5px; font-weight: 700; border-radius: 6px; padding: 2px 7px; letter-spacing: 0; }
+  .game .live { position: absolute; left: 8px; top: 8px; background: var(--good); color: var(--ongood); font-size: 12.5px; font-weight: 700; border-radius: 6px; padding: 2px 7px; letter-spacing: 0; }
   .game .gi { padding: 10px 12px 12px; } .game .gi b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-bottom: 4px; }
-  .game .row { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--ink2); margin-top: 2px; } .game .row span:last-child { color: var(--ink); text-align: right; white-space: nowrap; margin-left: auto; } .game .row { row-gap: 0; }
+  .game .row { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; color: var(--ink2); margin-top: 2px; } .game .row span:last-child { color: var(--ink); text-align: right; white-space: nowrap; margin-left: auto; } .game .row { row-gap: 0; }
   #reload b { font-weight: 400; }
   .sess { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--grid); } .sess:last-child { border-bottom: 0; }
-  .sess .i { font-size: 24px; width: 30px; text-align: center; flex: none; } .sess .t { min-width: 0; flex: 1; } .sess .t b { font-weight: 600; } .sess .t div { color: var(--ink2); font-size: 12.5px; }
-  .sess .cur { color: var(--good); font-size: 12.5px; white-space: nowrap; }
+  .sess .i { font-size: 26.5px; width: 30px; text-align: center; flex: none; } .sess .t { min-width: 0; flex: 1; } .sess .t b { font-weight: 600; } .sess .t div { color: var(--ink2); font-size: 14px; }
+  .sess .cur { color: var(--good); font-size: 14px; white-space: nowrap; }
   #bell { position: relative; padding-left: 9px; padding-right: 9px; } #bell .badge { position: absolute; right: -6px; top: -7px; font-style: normal; margin: 0; }
   .notes { position: fixed; z-index: 15; top: 66px; right: max(16px, calc((100vw - 1120px) / 2 + 24px)); width: min(380px, calc(100vw - 32px)); max-height: min(70vh, 520px); overflow: auto;
            background: var(--raise); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 10px 40px var(--shadow); padding: 6px; }
-  .notes-set { border-top: 1px solid var(--grid); margin-top: 6px; padding: 2px 10px 8px; font-size: 13px; } .notes-set .check { margin-top: 10px; } .notes-set .msg:empty { display: none; }
+  .notes-set { border-top: 1px solid var(--grid); margin-top: 6px; padding: 2px 10px 8px; font-size: 14.5px; } .notes-set .check { margin-top: 10px; } .notes-set .msg:empty { display: none; }
   .note { display: flex; align-items: center; gap: 2px; width: 100%; text-align: left; font: inherit; color: var(--ink2); background: transparent; border: 0; border-radius: 8px; padding: 8px 10px; cursor: pointer; }
   .note:hover { background: var(--hover); } .note b { color: var(--ink); font-weight: 600; } .note.new { color: var(--ink); } .note .dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--gold); margin-left: auto; }
-  .note .i { font-size: 20px; width: 22px; text-align: center; margin-right: 8px; flex: none; }
+  .note .i { font-size: 22px; width: 22px; text-align: center; margin-right: 8px; flex: none; }
   .grp { padding: 10px 0; border-bottom: 1px solid var(--grid); } .grp:last-of-type { border-bottom: 0; } .grp .m { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; }
   .grp .m label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; } .grp .m input { accent-color: var(--gold); }
   .ava { display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; flex: none; vertical-align: middle; object-fit: cover; color: #fff; font-weight: 600; line-height: 1; margin-right: 8px; overflow: hidden; }
-  .form div.l { display: block; color: var(--ink2); font-size: 12.5px; margin: 12px 0 5px; }
+  .form div.l { display: block; color: var(--ink2); font-size: 14px; margin: 12px 0 5px; }
   .avabox { display: flex; gap: 14px; align-items: flex-start; } .avabox .ava { margin: 0; }
   .avapick { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-  .avapick button { width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--border); background: transparent; font-size: 18px; line-height: 1; cursor: pointer; padding: 0; }
+  .avapick button { width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--border); background: transparent; font-size: 20px; line-height: 1; cursor: pointer; padding: 0; }
   details.avamore { margin-bottom: 8px; } details.avamore > summary { cursor: pointer; user-select: none; padding: 4px 0; } details.avamore[open] > summary { margin-bottom: 8px; }   /* the icons and colours of the avatar are folded until asked for */
   .avapick button:hover { background: var(--hover); } .avapick button.on { border-color: var(--gold); box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold) 35%, transparent); }
-  .avahex { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 13px; color: var(--ink2); cursor: pointer; }
-  .chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); border-radius: 999px; padding: 3px 6px 3px 12px; font-size: 13px; }
-  .chip button { border: 0; background: transparent; color: var(--ink2); cursor: pointer; font-size: 15px; line-height: 1; padding: 2px 5px; border-radius: 50%; } .chip button:hover { color: var(--ink); background: var(--hover); }
+  .avahex { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 14.5px; color: var(--ink2); cursor: pointer; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); border-radius: 999px; padding: 3px 6px 3px 12px; font-size: 14.5px; }
+  .chip button { border: 0; background: transparent; color: var(--ink2); cursor: pointer; font-size: 16.5px; line-height: 1; padding: 2px 5px; border-radius: 50%; } .chip button:hover { color: var(--ink); background: var(--hover); }
   .badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
   .bdg { display: flex; gap: 10px; align-items: center; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; min-width: 0; }
-  .bdg .i { font-size: 22px; line-height: 1; flex: none; } .bdg b { display: block; font-weight: 600; } .bdg span { display: block; color: var(--ink2); font-size: 12px; }
+  .bdg .i { font-size: 24px; line-height: 1; flex: none; } .bdg b { display: block; font-weight: 600; } .bdg span { display: block; color: var(--ink2); font-size: 13px; }
   .bdg.no { opacity: .5; } .bdg.no .i { filter: grayscale(1); }
-  .bdgs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; } .bdgs span { font-size: 18px; line-height: 1; cursor: default; }
+  .bdgs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; } .bdgs span { font-size: 20px; line-height: 1; cursor: default; }
   .flame { width: 20px; height: 20px; vertical-align: -3px; margin-left: 2px; } .flame.f7 { color: #f0503c; } .flame.f14 { color: #3b9cff; } .flame.f30 { color: #a66bff; }
   #inviteMsg:empty { display: none; }
   .ghost.danger { color: var(--bad); } .btn.danger { background: var(--bad); color: var(--ongood); }
-  .foot { margin-top: 22px; display: flex; gap: 10px; justify-content: center; color: var(--ink2); font-size: 13px; } .foot .link { color: var(--ink2); }
-  .fab { position: fixed; z-index: 14; right: max(18px, env(safe-area-inset-right)); bottom: calc(18px + env(safe-area-inset-bottom)); width: 52px; height: 52px; border-radius: 50%; border: 0; background: var(--gold); color: var(--ongold); font-size: 24px; line-height: 1; cursor: pointer; box-shadow: 0 6px 24px var(--shadow); }
+  .foot { margin-top: 22px; display: flex; gap: 10px; justify-content: center; color: var(--ink2); font-size: 14.5px; } .foot .link { color: var(--ink2); }
+  .fab { position: fixed; z-index: 14; right: max(18px, env(safe-area-inset-right)); bottom: calc(18px + env(safe-area-inset-bottom)); width: 52px; height: 52px; border-radius: 50%; border: 0; background: var(--gold); color: var(--ongold); font-size: 26.5px; line-height: 1; cursor: pointer; box-shadow: 0 6px 24px var(--shadow); }
   .chat { position: fixed; z-index: 15; right: max(18px, env(safe-area-inset-right)); bottom: calc(80px + env(safe-area-inset-bottom)); width: min(360px, calc(100vw - 24px)); max-height: min(72vh, 540px); display: flex; flex-direction: column; background: var(--raise); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 10px 40px var(--shadow); padding: 12px; }
   .fab.left, .chat.left { right: auto; left: max(18px, env(safe-area-inset-left)); } .chat.left { width: min(440px, calc(100vw - 24px)); overflow-y: auto; display: block; }
   #grpRow { margin: 12px 0 0; }
   #inviteCard:not([hidden]) + #addRow { margin-top: 12px; }
-  .fab .badge { position: absolute; top: -4px; right: -4px; margin: 0; font-style: normal; font-size: 11.5px; line-height: 18px; background: #e5484d; color: #fff; }
+  .fab .badge { position: absolute; top: -4px; right: -4px; margin: 0; font-style: normal; font-size: 12.5px; line-height: 18px; background: #e5484d; color: #fff; }
   .chat-rows { display: flex; flex-direction: column; gap: 2px; max-height: min(46vh, 340px); overflow-y: auto; }
   .chat-row { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; font: inherit; color: var(--ink); background: transparent; border: 0; border-radius: 8px; padding: 7px 8px; cursor: pointer; }
-  .chat-row:hover { background: var(--hover); } .chat-row .t { flex: 1; min-width: 0; } .chat-row .t b { display: block; font-weight: 600; } .chat-row .t > span { display: block; color: var(--ink2); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .chat-row .badge { font-style: normal; flex: none; } .chat-row .gi { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--hover); display: inline-flex; align-items: center; justify-content: center; font-size: 15px; }
-  .chat-m.my { cursor: pointer; } .chat-m .acts { display: flex; gap: 12px; justify-content: flex-end; margin-top: 4px; } .chat-m .acts button { font: inherit; font-size: 12px; font-weight: 600; background: transparent; border: 0; color: inherit; text-decoration: underline; cursor: pointer; padding: 0; }
+  .chat-row:hover { background: var(--hover); } .chat-row .t { flex: 1; min-width: 0; } .chat-row .t b { display: block; font-weight: 600; } .chat-row .t > span { display: block; color: var(--ink2); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chat-row .badge { font-style: normal; flex: none; } .chat-row .gi { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--hover); display: inline-flex; align-items: center; justify-content: center; font-size: 16.5px; }
+  .chat-m.my { cursor: pointer; } .chat-m .acts { display: flex; gap: 12px; justify-content: flex-end; margin-top: 4px; } .chat-m .acts button { font: inherit; font-size: 13px; font-weight: 600; background: transparent; border: 0; color: inherit; text-decoration: underline; cursor: pointer; padding: 0; }
   #cmList { height: min(44vh, 320px); flex: none; } #grpPanel .mhead h2 { display: flex; align-items: center; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .chat-m.in { align-self: flex-start; background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 12px 12px 12px 3px; } .chat-m.in small { text-align: left; } .chat-m b { display: block; font-size: 12px; color: var(--gold); }
-  .chat[hidden] { display: none; } .chat .mhead { margin-bottom: 4px; } .chat .mhead h2 { font-size: 16px; }
+  .chat-m.in { align-self: flex-start; background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 12px 12px 12px 3px; } .chat-m.in small { text-align: left; } .chat-m b { display: block; font-size: 13px; color: var(--gold); }
+  .chat[hidden] { display: none; } .chat .mhead { margin-bottom: 4px; } .chat .mhead h2 { font-size: 17.5px; }
   .chat-l { flex: 1; min-height: 60px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
-  .chat-m { align-self: flex-end; max-width: 88%; background: var(--gold); color: var(--ongold); border-radius: 12px 12px 3px 12px; padding: 6px 10px; white-space: pre-wrap; overflow-wrap: anywhere; } .chat-m small { display: block; opacity: .7; font-size: 11px; margin-top: 2px; text-align: right; }
-  .chat-r { display: flex; gap: 8px; align-items: flex-end; } .chat-r textarea { flex: 1; resize: none; font-size: 14px; }
+  .chat-m { align-self: flex-end; max-width: 88%; background: var(--gold); color: var(--ongold); border-radius: 12px 12px 3px 12px; padding: 6px 10px; white-space: pre-wrap; overflow-wrap: anywhere; } .chat-m small { display: block; opacity: .7; font-size: 12px; margin-top: 2px; text-align: right; }
+  .chat-r { display: flex; gap: 8px; align-items: flex-end; } .chat-r textarea { flex: 1; resize: none; font-size: 15.5px; }
   .news-i { padding: 10px 0; border-bottom: 1px solid var(--grid); } .news-i:first-child { padding-top: 0; } .news-i:last-child { border-bottom: 0; padding-bottom: 0; }
-  .news-i .k { color: var(--ink2); font-size: 12.5px; margin-bottom: 2px; } .news-i ul { margin: 6px 0 0; padding-left: 18px; color: var(--ink2); } .news-i li { margin: 2px 0; }
-  .offbar { display: flex; gap: 10px; align-items: center; justify-content: space-between; border: 1px solid var(--border); border-left: 3px solid var(--bad); border-radius: 8px; padding: 8px 12px; margin: 0 0 12px; color: var(--ink2); font-size: 13px; }
+  .news-i .k { color: var(--ink2); font-size: 14px; margin-bottom: 2px; } .news-i ul { margin: 6px 0 0; padding-left: 18px; color: var(--ink2); } .news-i li { margin: 2px 0; }
+  .offbar { display: flex; gap: 10px; align-items: center; justify-content: space-between; border: 1px solid var(--border); border-left: 3px solid var(--bad); border-radius: 8px; padding: 8px 12px; margin: 0 0 12px; color: var(--ink2); font-size: 14.5px; }
   .tour { position: fixed; inset: 0; z-index: 20; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; justify-content: center; padding: 16px 16px 28px; }
   .tourbox { width: 100%; max-width: 480px; background: var(--raise); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; box-shadow: 0 10px 40px var(--shadow); }
-  .tourbox h2 { font-size: 17px; margin: 2px 0 6px; } .tourbox .b { color: var(--ink2); margin-bottom: 14px; } .tourbox .b b { color: var(--ink); font-weight: 600; }
+  .tourbox h2 { font-size: 18.5px; margin: 2px 0 6px; } .tourbox .b { color: var(--ink2); margin-bottom: 14px; } .tourbox .b b { color: var(--ink); font-weight: 600; }
   .wrapf { flex-wrap: wrap; } .wrapf button i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; vertical-align: -1px; margin-right: 6px; }
   @media (max-width: 560px) { #accentRow button { flex: 1 1 30%; } }
   .place { display: inline-block; min-width: 22px; color: var(--ink2); } .place.p1 { color: var(--gold); font-weight: 700; }
   .feed-i { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--grid); min-width: 0; } .feed-i:last-child { border-bottom: 0; }
-  .feed-i .t { margin-left: auto; color: var(--ink2); white-space: nowrap; font-size: 12.5px; } .feed-i .w { min-width: 0; } .feed-i .cap { flex: none; margin: 0; }
+  .feed-i .t { margin-left: auto; color: var(--ink2); white-space: nowrap; font-size: 14px; } .feed-i .w { min-width: 0; } .feed-i .cap { flex: none; margin: 0; }
   .feed-i .on { color: var(--good); }
   .pl { color: var(--ink2); } .pl b { color: var(--ink); font-weight: 600; }
   .recs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; } .rec { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; min-width: 0; }
-  .rec .k { color: var(--ink2); font-size: 12.5px; } .rec .v { font-size: 20px; font-weight: 650; margin-top: 2px; } .rec .d { color: var(--ink2); font-size: 12.5px; margin-top: 2px; }
+  .rec .k { color: var(--ink2); font-size: 14px; } .rec .v { font-size: 22px; font-weight: 650; margin-top: 2px; } .rec .d { color: var(--ink2); font-size: 14px; margin-top: 2px; }
   .up { color: var(--gold); } .down { color: var(--ink2); }
-  #customRow .field { font-size: 14px; padding: 5px 8px; }
-  @media (max-width: 560px) { .recs { grid-template-columns: 1fr 1fr; gap: 8px; } .rec .v { font-size: 17px; } #customRow { flex-wrap: wrap; } }
+  #customRow .field { font-size: 15.5px; padding: 5px 8px; }
+  @media (max-width: 560px) { .recs { grid-template-columns: 1fr 1fr; gap: 8px; } .rec .v { font-size: 18.5px; } #customRow { flex-wrap: wrap; } }
   .game { cursor: pointer; } .game:hover { border-color: var(--axis); } .game.dim { opacity: .5; }
-  .star { position: absolute; right: 6px; top: 6px; width: 28px; height: 28px; border-radius: 8px; border: 0; background: rgba(0,0,0,.55); color: #fff; font-size: 15px; line-height: 1; letter-spacing: 0; cursor: pointer; padding: 0; }
+  .star { position: absolute; right: 6px; top: 6px; width: 28px; height: 28px; border-radius: 8px; border: 0; background: rgba(0,0,0,.55); color: #fff; font-size: 16.5px; line-height: 1; letter-spacing: 0; cursor: pointer; padding: 0; }
   .star.on { color: var(--gold); } .star:hover { background: rgba(0,0,0,.8); }
-  .star.hide { right: 40px; font-size: 13px; } td .star.hide { font-size: 13px; }
+  .star.hide { right: 40px; font-size: 14.5px; } td .star.hide { font-size: 14.5px; }
   @media (hover: hover) { .game .star.hide { opacity: 0; transition: opacity .12s; } .game:hover .star.hide, .game .star.hide:focus-visible { opacity: 1; } }
-  td .star { position: static; background: transparent; width: auto; height: auto; color: var(--ink2); font-size: 16px; margin-right: 6px; vertical-align: middle; } td .star.on { color: var(--gold); } td .star:hover { background: transparent; color: var(--ink); }
+  td .star { position: static; background: transparent; width: auto; height: auto; color: var(--ink2); font-size: 17.5px; margin-right: 6px; vertical-align: middle; } td .star.on { color: var(--gold); } td .star:hover { background: transparent; color: var(--ink); }
   tr.pick { cursor: pointer; } tr.pick:hover td { background: var(--hover); }
-  .ghead { display: flex; gap: 16px; align-items: center; } .ghead h2 { font-size: 20px; margin: 0 0 2px; }
-  .gart { flex: none; width: 230px; aspect-ratio: 460 / 215; border-radius: 8px; overflow: hidden; position: relative; background: linear-gradient(135deg, var(--art1), var(--art2)); display: flex; align-items: center; justify-content: center; color: var(--ink2); font-size: 30px; font-weight: 700; }
+  .ghead { display: flex; gap: 16px; align-items: center; } .ghead h2 { font-size: 22px; margin: 0 0 2px; }
+  .gart { flex: none; width: 230px; aspect-ratio: 460 / 215; border-radius: 8px; overflow: hidden; position: relative; background: linear-gradient(135deg, var(--art1), var(--art2)); display: flex; align-items: center; justify-content: center; color: var(--ink2); font-size: 33px; font-weight: 700; }
   .gart img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   @media (max-width: 560px) { .ghead { display: block; } .gart { width: 100%; margin-bottom: 10px; } }
-  @media (max-width: 560px) { .lib { grid-template-columns: 1fr 1fr; gap: 8px; } .game .row { display: block; } .game .row span:last-child { display: block; text-align: left; } .nav button { font-size: 13.5px; } }
+  @media (max-width: 560px) { .lib { grid-template-columns: 1fr 1fr; gap: 8px; } .game .row { display: block; } .game .row span:last-child { display: block; text-align: left; } .nav button { font-size: 15px; } }
   .people { display: grid; gap: 8px; margin-top: 4px; }
   .person { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--grid); }
   .person:last-child { border-bottom: 0; }
   .person .acts { display: flex; gap: 6px; flex: none; }
   .check { display: flex; align-items: flex-start; gap: 9px; margin: 14px 0 0; cursor: pointer; }
   .check input { width: 17px; height: 17px; flex: none; margin: 2px 0 0; accent-color: var(--gold); }
-  .form label.l { display: block; color: var(--ink2); font-size: 12.5px; margin: 12px 0 5px; }
+  .form label.l { display: block; color: var(--ink2); font-size: 14px; margin: 12px 0 5px; }
   details.guide { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); } details.guide > summary { cursor: pointer; user-select: none; }
   ol.steps { margin: 6px 0 0; padding-left: 20px; } ol.steps li { margin: 4px 0; }
   .cap { display: inline-block; width: 69px; height: 26px; object-fit: cover; border-radius: 4px; vertical-align: middle; margin: -4px 10px -4px 0; }
@@ -252,15 +252,15 @@
   @media (max-width: 860px) { .tiles { grid-template-columns: repeat(2, 1fr); } .grid2 { grid-template-columns: 1fr; } }
   @media (max-width: 560px) {
     .wrap { padding: 18px max(12px, env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
-    h1 { font-size: 21px; }
-    .tiles { gap: 8px; margin-bottom: 14px; } .card { padding: 12px; } .tile .v { font-size: 21px; white-space: normal; } .tile .d { font-size: 12px; }
-    .filters { gap: 6px; } .filters span { display: none; } .filters button { flex: 1 1 0; padding: 9px 0; font-size: 13px; white-space: nowrap; }
-    .drops { gap: 6px; flex-wrap: nowrap; } .drop { flex: 1 1 0; min-width: 0; } .dropbtn { width: 100%; box-sizing: border-box; justify-content: center; padding: 9px 6px; font-size: 13px; } .dropbtn .t { display: none; }
+    h1 { font-size: 23px; }
+    .tiles { gap: 8px; margin-bottom: 14px; } .card { padding: 12px; } .tile .v { font-size: 23px; white-space: normal; } .tile .d { font-size: 13px; }
+    .filters { gap: 6px; } .filters span { display: none; } .filters button { flex: 1 1 0; padding: 9px 0; font-size: 14.5px; white-space: nowrap; }
+    .drops { gap: 6px; flex-wrap: nowrap; } .drop { flex: 1 1 0; min-width: 0; } .dropbtn { width: 100%; box-sizing: border-box; justify-content: center; padding: 9px 6px; font-size: 14.5px; } .dropbtn .t { display: none; }
     .drop:last-child .droppanel { left: auto; right: 0; }
     .nav button { flex: 1 1 0; padding: 10px 4px; }
     .fold > summary { padding: 13px 12px; }
-    .plot { height: 180px; margin-left: 40px; margin-right: 12px; } .xl { margin-left: 40px; margin-right: 12px; font-size: 11px; } .gl span { font-size: 11px; margin-right: 6px; }
-    table { font-size: 13px; } th { font-size: 12px; white-space: normal; vertical-align: bottom; } th, td { padding-right: 8px; } th.r, td.r { padding-left: 8px; }
+    .plot { height: 180px; margin-left: 40px; margin-right: 12px; } .xl { margin-left: 40px; margin-right: 12px; font-size: 12px; } .gl span { font-size: 12px; margin-right: 6px; }
+    table { font-size: 14.5px; } th { font-size: 13px; white-space: normal; vertical-align: bottom; } th, td { padding-right: 8px; } th.r, td.r { padding-left: 8px; }
     .m-hide { display: none; }
     .share { width: max(3px, calc(var(--p) * 44px)); margin-right: 6px; }
     .ghost { padding: 8px 12px; } .btn { padding: 9px 14px; }
@@ -272,17 +272,17 @@
   .lockbox { width: 100%; max-width: 360px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 28px 24px 22px; }
   .lockbox h1 { text-align: center; }
   .lockbox .rule { margin: 10px auto 6px; }
-  .locksub { color: var(--ink2); font-size: 13px; text-align: center; margin-bottom: 16px; }
+  .locksub { color: var(--ink2); font-size: 14.5px; text-align: center; margin-bottom: 16px; }
   .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--well); border: 1px solid var(--grid); border-radius: 10px; padding: 3px; }
   .tabs button { font: inherit; color: var(--ink2); background: transparent; border: 0; border-radius: 8px; padding: 8px; cursor: pointer; }
   .tabs button.on { background: var(--seg); color: var(--ink); font-weight: 600; }
-  .lockbox label.l { display: block; color: var(--ink2); font-size: 12px; margin: 12px 2px 5px; }
+  .lockbox label.l { display: block; color: var(--ink2); font-size: 13px; margin: 12px 2px 5px; }
   .lockbox .field { width: 100%; border-radius: 10px; padding: 11px 12px; }
-  .lockbox .hint { color: var(--ink2); font-size: 12px; margin: 5px 2px 0; }
-  .lockbox .btn { width: 100%; margin-top: 18px; padding: 12px; border-radius: 10px; font-size: 15px; }
-  select.langsel { font: inherit; font-size: 13px; padding: 5px 8px; max-width: 100%; }
+  .lockbox .hint { color: var(--ink2); font-size: 13px; margin: 5px 2px 0; }
+  .lockbox .btn { width: 100%; margin-top: 18px; padding: 12px; border-radius: 10px; font-size: 16.5px; }
+  select.langsel { font: inherit; font-size: 14.5px; padding: 5px 8px; max-width: 100%; }
   select.langsel option { background: var(--surface); color: var(--ink); }
-  .lockerr { min-height: 20px; margin-top: 12px; color: var(--bad); font-size: 13px; text-align: center; }
+  .lockerr { min-height: 20px; margin-top: 12px; color: var(--bad); font-size: 14.5px; text-align: center; }
   /* ===== the glass look (html[data-glass]): a wallpaper behind see-through panels. "less" = no blur and denser panels, for weak computers.
      Without the attribute the page keeps the earlier flat look. Only colours, radii and shadows change here - the markup is the same. ===== */
   html[data-glass] { background: var(--page); --page: #0a0906; --surface: rgba(255,255,255,.07); --ink: #f4f5f7; --ink2: #cfcabd; --grid: rgba(255,255,255,.12); --axis: rgba(255,255,255,.26);
@@ -322,11 +322,11 @@
   html[data-glass] .topg { display: block; } html[data-glass] .topg h2 { margin-bottom: 14px; }
   #topGames { display: flex; flex-direction: column; gap: 14px; }
   .tg { display: flex; align-items: center; gap: 12px; min-width: 0; } .tgw { flex: 1 1 auto; min-width: 0; }
-  .tgp { width: 44px; height: 44px; border-radius: 12px; flex: none; object-fit: cover; display: flex; align-items: center; justify-content: center; font-style: normal; font-weight: 700; font-size: 14px; color: #fff; } img.tgp { display: block; background: var(--chip); }
-  .tgl { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 600; } .tgl span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tgl span:last-child { white-space: nowrap; }
+  .tgp { width: 44px; height: 44px; border-radius: 12px; flex: none; object-fit: cover; display: flex; align-items: center; justify-content: center; font-style: normal; font-weight: 700; font-size: 15.5px; color: #fff; } img.tgp { display: block; background: var(--chip); }
+  .tgl { display: flex; justify-content: space-between; gap: 8px; font-size: 15.5px; font-weight: 600; } .tgl span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tgl span:last-child { white-space: nowrap; }
   .tgb { height: 6px; border-radius: 3px; background: var(--chip); margin-top: 8px; overflow: hidden; } .tgb .share { display: block; height: 100%; margin: 0; width: max(3px, calc(var(--p) * 100%)); }
   /* library of the glass look: the picture of a tile stands inside a frame; the search field leads the row of filters */
-  .libq { flex: 0 1 240px; font-size: 14px; padding: 6px 12px; } .libq[hidden] { display: none; }
+  .libq { flex: 0 1 240px; font-size: 15.5px; padding: 6px 12px; } .libq[hidden] { display: none; }
   html[data-glass] .libq { border-radius: 13px; min-height: 38px; box-sizing: border-box; }
   html[data-glass] .game { padding: 8px; } html[data-glass] .game .art { border-radius: 12px; overflow: hidden; } html[data-glass] .game .gi { padding: 10px 6px 4px; }
   @media (max-width: 899px) { #libList .drops { flex-wrap: wrap; } .libq { flex: 1 1 100%; } }
@@ -337,8 +337,8 @@
     html[data-glass] #weekCard { grid-column: 1; grid-row: 1; } html[data-glass] #commonCard { grid-column: 1; grid-row: 2; } html[data-glass] #feedCard { grid-column: 2; grid-row: 1 / span 2; } }
   .among { display: none; }
   html[data-glass] .among:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; } html[data-glass] .among h2 { margin: 0; flex: 1 1 180px; }
-  #amongList { display: flex; flex-wrap: wrap; gap: 6px 26px; font-size: 14px; color: var(--ink2); } #amongList .me { color: var(--ink); } #amongList b { color: var(--ink); }
-  html[data-glass] #amongGo { min-height: 40px; padding: 0 16px; border-radius: 13px; border: 0; background: var(--chip); color: var(--ink); font-weight: 600; font-size: 14px; }
+  #amongList { display: flex; flex-wrap: wrap; gap: 6px 26px; font-size: 15.5px; color: var(--ink2); } #amongList .me { color: var(--ink); } #amongList b { color: var(--ink); }
+  html[data-glass] #amongGo { min-height: 40px; padding: 0 16px; border-radius: 13px; border: 0; background: var(--chip); color: var(--ink); font-weight: 600; font-size: 15.5px; }
   @media (max-width: 1179px) { .card + .duo > .card:first-child { margin-top: 12px; } }
   @media (min-width: 1180px) { html[data-glass] .duo { display: grid; grid-template-columns: minmax(0, 2fr) minmax(250px, 1fr); gap: 12px; align-items: stretch; } html[data-glass] .card + .duo { margin-top: 12px; } html[data-glass] .duo > .card { margin-top: 0; } }
   /* the bottom bar of the glass look (narrow windows and phones): the tabs stand along the lower edge, a picture over each name;
@@ -346,7 +346,7 @@
   @media (max-width: 899px) {
     html[data-glass] #nav { position: fixed; z-index: 13; left: 50%; transform: translateX(-50%); bottom: calc(10px + env(safe-area-inset-bottom)); width: min(520px, calc(100vw - 24px)); max-width: none; box-sizing: border-box; margin: 0; padding: 6px; gap: 2px; border-radius: 24px;
       background: color-mix(in srgb, var(--solid) 70%, transparent); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); box-shadow: 0 10px 34px var(--shadow), var(--edge); }
-    html[data-glass] #nav button { position: relative; flex: 1 1 0; min-width: 0; height: 54px; padding: 0 2px; border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11px; white-space: nowrap; color: var(--ink); }
+    html[data-glass] #nav button { position: relative; flex: 1 1 0; min-width: 0; height: 54px; padding: 0 2px; border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12px; white-space: nowrap; color: var(--ink); }
     html[data-glass] #nav button[hidden] { display: none; }
     html[data-glass] #nav button.on { font-weight: 600; color: var(--ongold); }
     html[data-glass] #nav svg { display: block; flex: none; width: 20px; height: 20px; }
@@ -364,9 +364,9 @@
     html[data-glass] #main > * { grid-column: 2; min-width: 0; }
     html[data-glass] #main > .side { grid-column: 1; grid-row: 1 / span 60; position: sticky; top: 20px; height: calc(100vh - 40px); box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; padding: 18px 14px; overflow-y: auto;
         background: var(--surface); border: 1px solid var(--border); border-radius: 22px; -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); box-shadow: 0 18px 48px var(--shadow), var(--edge); }
-    html[data-glass] .brand { display: block; padding: 4px 10px 14px; font-size: 19px; font-weight: 700; letter-spacing: .04em; }
+    html[data-glass] .brand { display: block; padding: 4px 10px 14px; font-size: 21px; font-weight: 700; letter-spacing: .04em; }
     html[data-glass] #nav { flex-direction: column; width: auto; gap: 6px; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
-    html[data-glass] .nav button { display: flex; align-items: center; gap: 11px; min-height: 44px; padding: 0 12px; border-radius: 13px; text-align: left; color: var(--ink); font-size: 14.5px; }
+    html[data-glass] .nav button { display: flex; align-items: center; gap: 11px; min-height: 44px; padding: 0 12px; border-radius: 13px; text-align: left; color: var(--ink); font-size: 16px; }
     html[data-glass] .nav button[hidden] { display: none; }
     html[data-glass] .nav button:hover { background: var(--hover); } html[data-glass] .nav button.on:hover { background: var(--gold); }
     html[data-glass] .nav svg { display: block; flex: none; } html[data-glass] .nav .badge { margin-left: auto; }
@@ -375,7 +375,7 @@
     html[data-glass] #gear2 { flex: none; min-width: 40px; min-height: 40px; background: transparent; }
     html[data-glass] #main > .head { padding: 10px 14px 10px 20px; margin-bottom: 16px; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); box-shadow: var(--edge); }
     html[data-glass] #main > .head h1, html[data-glass] #main > .rule, html[data-glass] #whoName, html[data-glass] #gear { display: none; }
-    html[data-glass] .sect { display: block; font-size: 22px; font-weight: 700; }
+    html[data-glass] .sect { display: block; font-size: 24px; font-weight: 700; }
     html[data-glass] .fab.left, html[data-glass] .chat.left { left: max(296px, calc((100vw - 1400px) / 2 + 296px)); }   /* clear of the side panel */
     html[data-glass] .notes { top: 84px; right: max(16px, calc((100vw - 1400px) / 2 + 24px)); }
   }
@@ -417,7 +417,7 @@
   .tip { border-radius: 14px; } .notes, .chat, .tourbox { border-radius: 20px; } .mbox { border-radius: 24px; }
   @media (max-width: 640px) { .modal, html[data-glass] .modal { padding: 8px; } .mbox, html[data-glass] .mbox { border: 1px solid var(--border); border-radius: 22px; min-height: calc(100% - 2px); } }
   /* the page's own lists in place of the browser's square ones (language, the game to hide) */
-  .drop.sel { display: inline-block; vertical-align: middle; min-width: 0; } html[data-glass] #main > .head { position: relative; z-index: 5; }   /* the header's list opens over the tiles below */ .drop.sel .dropbtn { width: 100%; box-sizing: border-box; justify-content: space-between; font-size: 13px; padding: 5px 10px; } .drop.sel.toright .droppanel { left: auto; right: 0; }
+  .drop.sel { display: inline-block; vertical-align: middle; min-width: 0; } html[data-glass] #main > .head { position: relative; z-index: 5; }   /* the header's list opens over the tiles below */ .drop.sel .dropbtn { width: 100%; box-sizing: border-box; justify-content: space-between; font-size: 14.5px; padding: 5px 10px; } .drop.sel.toright .droppanel { left: auto; right: 0; }
   .drop.sel .droppanel { max-height: 250px; overflow-y: auto; } html[data-glass] .drop.sel .droppanel { background: var(--solid); } .drop.sel .droppanel button { flex: none; overflow: hidden; text-overflow: ellipsis; }
   /* the colour of the avatar fills its whole round mark; the browser's own grey frame around the colour is taken away */
   #avaHex { width: 36px; height: 36px; padding: 0; border: 2px solid var(--border); border-radius: 50%; cursor: pointer; flex: none; }
@@ -432,7 +432,7 @@
 </style>
 </head>
 <body>
-<div id="ver" aria-hidden="true" style="position:fixed;z-index:5;top:max(3px, env(safe-area-inset-top));left:max(8px, env(safe-area-inset-left));font-size:10px;line-height:1.2;color:var(--ink2);opacity:.75;pointer-events:none;white-space:nowrap"></div>
+<div id="ver" aria-hidden="true" style="position:fixed;z-index:5;top:max(3px, env(safe-area-inset-top));left:max(8px, env(safe-area-inset-left));font-size:11px;line-height:1.2;color:var(--ink2);opacity:.75;pointer-events:none;white-space:nowrap"></div>
 
 <!-- ============ sign in / sign up ============ -->
 <div class="lock" id="auth" hidden>
@@ -454,12 +454,12 @@
     <div class="hint" id="passHint" hidden data-en="At least 8 characters." data-fr="Au moins 8 caractères.">Не короче 8 знаков.</div>
     <button class="btn" type="submit" id="authBtn">Войти</button>
     <div class="lockerr" id="authErr" role="alert"></div>
-    <div style="text-align:center;font-size:12px"><a href="#" id="resend" hidden style="color:var(--gold)"></a></div>
-    <div style="text-align:center;font-size:12px;margin-top:6px"><a href="#" id="forgot" style="color:var(--ink2)"></a></div>
+    <div style="text-align:center;font-size:13px"><a href="#" id="resend" hidden style="color:var(--gold)"></a></div>
+    <div style="text-align:center;font-size:13px;margin-top:6px"><a href="#" id="forgot" style="color:var(--ink2)"></a></div>
     <div class="locksub" id="inviteNote" style="margin:8px 0 0" hidden></div>
     <div class="locksub" id="upTerms" style="margin:8px 0 0" hidden data-en="By signing up you accept the terms of use and the privacy text below." data-fr="En vous inscrivant, vous acceptez les conditions d’utilisation et le texte de confidentialité ci-dessous.">Регистрируясь, вы принимаете условия использования и текст о конфиденциальности — ссылки ниже.</div>
     <div style="text-align:center;margin-top:4px"><select class="ghost langsel" data-full="1" aria-label="Язык / Language / Langue"></select></div>
-    <div style="text-align:center;margin-top:10px;font-size:12px"><a href="legal.html#terms" style="color:var(--ink2)" data-en="Terms of use" data-fr="Conditions d’utilisation">Условия использования</a> · <a href="legal.html#privacy" style="color:var(--ink2)" data-en="Privacy" data-fr="Confidentialité">Конфиденциальность</a></div>
+    <div style="text-align:center;margin-top:10px;font-size:13px"><a href="legal.html#terms" style="color:var(--ink2)" data-en="Terms of use" data-fr="Conditions d’utilisation">Условия использования</a> · <a href="legal.html#privacy" style="color:var(--ink2)" data-en="Privacy" data-fr="Confidentialité">Конфиденциальность</a></div>
   </form>
 </div>
 
@@ -564,7 +564,7 @@
       <form class="row" id="addForm"><input class="field" id="addName" type="text" maxlength="20" placeholder="имя пользователя" data-en-ph="user name" data-fr-ph="nom d’utilisateur" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"><button class="btn" type="submit" id="addBtn" data-en="Send request" data-fr="Envoyer la demande">Отправить заявку</button></form>
       <div class="msg" id="addMsg" role="status"></div>
       <div class="h2s" style="margin:6px 0 6px" data-en="Or send your friend an invite link — it opens the site and offers to add you:" data-fr="Ou envoyez à votre ami un lien d’invitation — il ouvre le site et propose de vous ajouter :">Или отправьте другу ссылку-приглашение — она откроет сайт и предложит добавить вас:</div>
-      <div class="row"><input class="field" id="inviteLink" type="text" readonly style="flex:1 1 260px;font-size:14px" aria-label="Ссылка-приглашение / Invite link / Lien d’invitation"><button class="ghost" type="button" id="inviteCopy" data-en="Copy" data-fr="Copier">Скопировать</button><button class="ghost" type="button" id="inviteShare" hidden data-en="Share" data-fr="Partager">Поделиться</button></div>
+      <div class="row"><input class="field" id="inviteLink" type="text" readonly style="flex:1 1 260px;font-size:15.5px" aria-label="Ссылка-приглашение / Invite link / Lien d’invitation"><button class="ghost" type="button" id="inviteCopy" data-en="Copy" data-fr="Copier">Скопировать</button><button class="ghost" type="button" id="inviteShare" hidden data-en="Share" data-fr="Partager">Поделиться</button></div>
       <div class="msg" id="inviteMsg" role="status"></div>
     </div></section>
     <div class="card gap" id="inCard" hidden><h2 data-en="Requests to you" data-fr="Demandes reçues">Заявки вам</h2><div class="people" id="inList"></div></div>
@@ -605,7 +605,7 @@
     <div class="card form gap" id="fbCard">
       <h2 data-en="Feedback" data-fr="Votre avis">Обратная связь</h2>
       <div class="h2s" data-en="Found a bug or have an idea? Write here — the author of the service will read it." data-fr="Vous avez trouvé un bug ou vous avez une idée ? Écrivez ici — l’auteur du service le lira.">Нашли ошибку или есть идея? Напишите здесь — сообщение прочитает автор сервиса.</div>
-      <textarea class="field" id="fbText" maxlength="2000" rows="4" style="width:100%;resize:vertical;font-size:14px" placeholder="Ваше сообщение" data-en-ph="Your message" data-fr-ph="Votre message"></textarea>
+      <textarea class="field" id="fbText" maxlength="2000" rows="4" style="width:100%;resize:vertical;font-size:15.5px" placeholder="Ваше сообщение" data-en-ph="Your message" data-fr-ph="Votre message"></textarea>
       <div class="row" style="margin-top:10px"><button class="btn" type="button" id="fbSend" data-en="Send" data-fr="Envoyer">Отправить</button></div>
       <div class="msg" id="fbMsg" role="status"></div>
     </div>
@@ -642,10 +642,10 @@
       <label class="check" for="setShare"><input id="setShare" type="checkbox"><span data-en="Show my statistics to friends<br><span class='muted'>If you turn this off, friends stay in your list but will not see your hours.</span>" data-fr="Montrer mes statistiques à mes amis<br><span class='muted'>Si vous désactivez cette option, vos amis restent dans votre liste mais ne voient pas vos heures.</span>">Показывать мою статистику друзьям<br><span class="muted">Если выключить, друзья останутся в списке, но ваших часов не увидят.</span></span></label>
       <label class="check" for="pvLive"><input id="pvLive" type="checkbox"><span data-en="Show friends what I am playing right now<br><span class='muted'>If you turn this off, a session appears at your friends only after you leave the game.</span>" data-fr="Montrer à mes amis à quoi je joue en ce moment<br><span class='muted'>Si vous désactivez cette option, une session n’apparaît chez vos amis qu’après la sortie du jeu.</span>">Показывать друзьям, во что я играю прямо сейчас<br><span class="muted">Если выключить, сессия появится у друзей только после выхода из игры.</span></span></label>
       <label class="check" for="pvPublic"><input id="pvPublic" type="checkbox"><span data-en="Public profile page<br><span class='muted'>Anyone with the link can open it without signing in: name, avatar, total time, most played games and badges. Hidden games never appear there.</span>" data-fr="Page de profil publique<br><span class='muted'>Toute personne ayant le lien peut l’ouvrir sans se connecter : nom, avatar, temps total, jeux les plus joués et badges. Les jeux masqués n’y figurent jamais.</span>">Открытая страница профиля<br><span class="muted">Её откроет любой, у кого есть ссылка, без входа: имя, аватар, общее время, любимые игры и достижения. Скрытые игры туда не попадают.</span></span></label>
-      <div class="row" id="pvLinkRow" style="margin:8px 0 0 26px" hidden><input class="field" id="pvLink" type="text" readonly style="flex:1 1 260px;font-size:14px" aria-label="Ссылка на профиль / Profile link / Lien du profil"><button class="ghost" type="button" id="pvCopy" data-en="Copy" data-fr="Copier">Скопировать</button><a class="ghost" id="pvOpen" target="_blank" rel="noopener" style="text-decoration:none" data-en="Open" data-fr="Ouvrir">Открыть</a></div>
+      <div class="row" id="pvLinkRow" style="margin:8px 0 0 26px" hidden><input class="field" id="pvLink" type="text" readonly style="flex:1 1 260px;font-size:15.5px" aria-label="Ссылка на профиль / Profile link / Lien du profil"><button class="ghost" type="button" id="pvCopy" data-en="Copy" data-fr="Copier">Скопировать</button><a class="ghost" id="pvOpen" target="_blank" rel="noopener" style="text-decoration:none" data-en="Open" data-fr="Ouvrir">Открыть</a></div>
       <div class="l" style="margin-top:16px" data-en="Games hidden from friends and from the public page" data-fr="Jeux masqués aux amis et à la page publique">Игры, скрытые от друзей и от открытой страницы</div>
       <div class="row" id="pvGames"></div>
-      <div class="row" style="margin-top:8px"><select class="field" id="pvAdd" style="flex:0 1 300px;font-size:14px"></select><button class="ghost" type="button" id="pvAddBtn" data-en="Hide this game" data-fr="Masquer ce jeu">Скрыть эту игру</button></div>
+      <div class="row" style="margin-top:8px"><select class="field" id="pvAdd" style="flex:0 1 300px;font-size:15.5px"></select><button class="ghost" type="button" id="pvAddBtn" data-en="Hide this game" data-fr="Masquer ce jeu">Скрыть эту игру</button></div>
       <div class="row" style="margin-top:16px"><button class="btn" type="button" id="pvSave" data-en="Save" data-fr="Enregistrer">Сохранить</button></div>
       <div class="msg" id="pvMsg" role="status"></div>
     </div>
@@ -689,12 +689,12 @@
       <div class="h2s" data-en="Everything the service keeps about you can be downloaded as a file — or deleted together with the account." data-fr="Tout ce que le service conserve sur vous peut être téléchargé dans un fichier — ou supprimé avec le compte.">Всё, что сервис хранит о вас, можно скачать файлом — или удалить вместе с аккаунтом.</div>
       <div class="row"><button class="ghost" type="button" id="expAll" data-en="Download everything (JSON)" data-fr="Tout télécharger (JSON)">Скачать всё (JSON)</button><button class="ghost" type="button" id="expCsv" data-en="Sessions as a table (CSV)" data-fr="Sessions en tableau (CSV)">Сессии таблицей (CSV)</button></div>
       <div class="msg" id="expMsg" role="status"></div>
-      <div style="font-size:12px;margin:2px 0 8px"><a href="legal.html#terms" style="color:var(--ink2)" data-en="Terms of use" data-fr="Conditions d’utilisation">Условия использования</a> · <a href="legal.html#privacy" style="color:var(--ink2)" data-en="Privacy" data-fr="Confidentialité">Конфиденциальность</a></div>
+      <div style="font-size:13px;margin:2px 0 8px"><a href="legal.html#terms" style="color:var(--ink2)" data-en="Terms of use" data-fr="Conditions d’utilisation">Условия использования</a> · <a href="legal.html#privacy" style="color:var(--ink2)" data-en="Privacy" data-fr="Confidentialité">Конфиденциальность</a></div>
       <div style="border-top:1px solid var(--grid);margin-top:6px;padding-top:12px">
         <button class="ghost danger" type="button" id="delOpen" data-en="Delete the account…" data-fr="Supprimer le compte…">Удалить аккаунт…</button>
         <div id="delBox" hidden>
           <div class="h2s" style="margin:0 0 10px;color:var(--ink)" data-en="The account is deleted for good, together with the profile, all game sessions, friends, settings and messages. This cannot be undone. The tracking program on your computer will stop sending data — you can close it and delete its file." data-fr="Le compte est supprimé définitivement, avec le profil, toutes les sessions de jeu, les amis, les réglages et les messages. C’est irréversible. Le programme de suivi sur votre ordinateur cessera d’envoyer des données — vous pourrez le fermer et supprimer son fichier.">Аккаунт удаляется навсегда вместе с профилем, всеми игровыми сессиями, друзьями, настройками и сообщениями. Отменить это нельзя. Программа учёта на компьютере перестанет отправлять данные — её можно закрыть и удалить её файл.</div>
-          <label class="l" for="delPass" style="display:block;color:var(--ink2);font-size:12px;margin:0 2px 5px" data-en="Enter your password to confirm" data-fr="Saisissez votre mot de passe pour confirmer">Для подтверждения введите пароль</label>
+          <label class="l" for="delPass" style="display:block;color:var(--ink2);font-size:13px;margin:0 2px 5px" data-en="Enter your password to confirm" data-fr="Saisissez votre mot de passe pour confirmer">Для подтверждения введите пароль</label>
           <div class="row"><input class="field" id="delPass" type="password" autocomplete="current-password" style="flex:0 1 260px"><button class="btn danger" type="button" id="delGo" data-en="Delete for good" data-fr="Supprimer définitivement">Удалить навсегда</button><button class="ghost" type="button" id="delCancel" data-en="Cancel" data-fr="Annuler">Отмена</button></div>
           <div class="msg" id="delMsg" role="status"></div>
         </div>
@@ -717,7 +717,7 @@
 <div class="tip" id="tip"></div>
 <div class="notes" id="notes" hidden><div id="notesList"></div><div class="notes-set"><label class="check" for="bnOn"><input id="bnOn" type="checkbox"><span data-en="Also show system notifications<br><span class='muted'>When a friend starts playing or a request arrives — while the site or the app window is open, even minimised.</span>" data-fr="Afficher aussi des notifications système<br><span class='muted'>Quand un ami commence à jouer ou qu’une demande arrive — tant que le site ou la fenêtre de l’application est ouverte, même réduite.</span>">Показывать ещё и системные уведомления<br><span class="muted">Когда друг начал играть или пришла заявка — пока сайт или окно приложения открыты, даже свёрнутые.</span></span></label><div class="msg" id="bnMsg" role="status"></div></div></div>
 <div class="tour" id="tour" hidden><div class="tourbox" role="dialog" aria-modal="true" aria-labelledby="tourT">
-  <div class="muted" id="tourN" style="font-size:12.5px"></div><h2 id="tourT"></h2><div class="b" id="tourB"></div>
+  <div class="muted" id="tourN" style="font-size:14px"></div><h2 id="tourT"></h2><div class="b" id="tourB"></div>
   <div class="row"><button type="button" class="ghost" id="tourSkip" data-en="Skip" data-fr="Passer">Пропустить</button><span style="flex:1"></span><button type="button" class="ghost" id="tourBack" data-en="Back" data-fr="Retour">Назад</button><button type="button" class="btn" id="tourNext"></button></div>
 </div></div>
 
@@ -1519,7 +1519,7 @@ var App = (function () {
       d = d || {}; var rows = d.rows || [];
       $('ownErrSub').textContent = L('За 30 дней: отчётов ', 'Last 30 days: reports ', '30 derniers jours : rapports ') + (d.total_30d || 0) + L(', от людей: ', ', from people: ', ', de personnes : ') + (d.people_30d || 0) + L('. Присылают только те, кто включил это в программе.', '. Only people who switched this on in the program send them.', '. Seules les personnes qui l’ont activé dans le programme en envoient.');
       $('ownErr').innerHTML = rows.length ? '<table><tr><th>' + L('Версия', 'Version', 'Version') + '</th><th>' + L('Ошибка', 'Error', 'Erreur') + '</th><th>' + L('Людей', 'People', 'Personnes') + '</th><th>' + L('Раз', 'Times', 'Fois') + '</th><th>' + L('Последний раз', 'Last time', 'Dernière fois') + '</th></tr>' +
-        rows.map(function (x) { return '<tr><td>' + esc(x.v || '') + '<div class="muted" style="font-size:12px">' + esc(x.os || '') + '</div></td><td style="white-space:pre-wrap;word-break:break-word;font-size:12.5px">' + esc(x.m) + '</td><td>' + x.p + '</td><td>' + x.n + '</td><td>' + when(new Date(x.at)) + '</td></tr>'; }).join('') + '</table>'
+        rows.map(function (x) { return '<tr><td>' + esc(x.v || '') + '<div class="muted" style="font-size:13px">' + esc(x.os || '') + '</div></td><td style="white-space:pre-wrap;word-break:break-word;font-size:14px">' + esc(x.m) + '</td><td>' + x.p + '</td><td>' + x.n + '</td><td>' + when(new Date(x.at)) + '</td></tr>'; }).join('') + '</table>'
         : '<div class="empty">' + L('Ошибок не присылали.', 'No errors have been reported.', 'Aucune erreur signalée.') + '</div>';
     }, function (e) { if (seq === loadSeq && view === 'owner') $('ownErrSub').textContent = L('Не удалось загрузить: ', 'Could not load: ', 'Impossible de charger : ') + e.message; });
     var latest = fetch('version.txt?x=' + Date.now()).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { var l = t.split('\n'), m = /(?:^|\n)percent=(\d{1,3})/.exec(t); ownPct = m ? Math.min(100, +m[1]) : 100; return (l[0] || '').trim(); }, function () { return ''; });
@@ -1556,7 +1556,7 @@ var App = (function () {
       var fb = d.feedback || [];
       $('ownFbSub').textContent = L('Всего: ', 'In all: ', 'Au total : ') + n(d.feedback_total) + (d.feedback_total > fb.length ? L(' · показаны последние ', ' · the latest ', ' · les derniers ') + fb.length + L('', ' are shown', ' sont affichés') : '');
       $('ownFb').innerHTML = fb.length ? fb.map(function (x) {
-        return '<div style="padding:10px 0;border-top:1px solid var(--border)"><div class="muted" style="font-size:12.5px">' + (x.who ? '@' + esc(x.who) : L('аккаунт удалён', 'account deleted', 'compte supprimé')) + ' · ' + when(new Date(x.at)) + (x.page ? ' · ' + esc(x.page) : '') + (x.lang ? ' · ' + esc(x.lang) : '') + '</div><div style="white-space:pre-wrap;word-break:break-word;margin-top:3px">' + esc(x.m) + '</div></div>';
+        return '<div style="padding:10px 0;border-top:1px solid var(--border)"><div class="muted" style="font-size:14px">' + (x.who ? '@' + esc(x.who) : L('аккаунт удалён', 'account deleted', 'compte supprimé')) + ' · ' + when(new Date(x.at)) + (x.page ? ' · ' + esc(x.page) : '') + (x.lang ? ' · ' + esc(x.lang) : '') + '</div><div style="white-space:pre-wrap;word-break:break-word;margin-top:3px">' + esc(x.m) + '</div></div>';
       }).join('') : '<div class="empty">' + L('Отзывов пока нет.', 'No feedback yet.', 'Aucun retour pour l’instant.') + '</div>';
       $('ownTables').innerHTML = '<table><tr><th>' + L('Таблица', 'Table', 'Table') + '</th><th>' + L('Размер', 'Size', 'Taille') + '</th><th>' + L('Строк (примерно)', 'Rows (roughly)', 'Lignes (environ)') + '</th></tr>' +
         (d.tables || []).map(function (x) { return '<tr><td>' + esc(x.t) + '</td><td>' + bytes(x.b) + '</td><td>' + n(x.r) + '</td></tr>'; }).join('') + '</table>';
@@ -1847,7 +1847,7 @@ var App = (function () {
     var twoWeeks = addDays(today, -13) >= sod(began);
     function tile(k, v, d) { return '<div class="card tile"><div class="k">' + k + '</div><div class="v">' + v + '</div><div class="d">' + d + '</div></div>'; }
     var h = '<div class="filters"><button type="button" id="gBack">&#8592; ' + L('Библиотека', 'Library', 'Bibliothèque') + '</button></div>' +
-      '<div class="card ghead"><div class="gart">' + esc(letters(g.name)) + gamePic(g).replace(' loading="lazy"', '') + '</div><div style="min-width:0"><h2>' + esc(g.name) + (g.live ? ' <span class="muted" style="font-size:13px;font-weight:400">· ' + L('идёт сейчас', 'playing now', 'en cours') + '</span>' : '') + '</h2>' +
+      '<div class="card ghead"><div class="gart">' + esc(letters(g.name)) + gamePic(g).replace(' loading="lazy"', '') + '</div><div style="min-width:0"><h2>' + esc(g.name) + (g.live ? ' <span class="muted" style="font-size:14.5px;font-weight:400">· ' + L('идёт сейчас', 'playing now', 'en cours') + '</span>' : '') + '</h2>' +
       '<div class="h2s">' + (g.app ? L('Игра из Steam', 'A Steam game', 'Jeu Steam') : L('Игра не из Steam', 'Not a Steam game', 'Jeu hors Steam')) + L(' · учёт ведётся с ', ' · tracked since ', ' · suivi depuis le ') + dm(first) + '.' + first.getFullYear() + L(' · последний запуск ', ' · last launched ', ' · dernier lancement ') + when(g.last) + '</div>' +
       '<div class="row"><button type="button" class="ghost" id="gFav">' + (fav ? '&#9733; ' + L('В избранном', 'In favourites', 'Dans les favoris') : '&#9734; ' + L('В избранное', 'Add to favourites', 'Ajouter aux favoris')) + '</button>' +
       '<button type="button" class="ghost" id="gHide">' + (hid ? L('Вернуть в библиотеку', 'Show in the library again', 'Réafficher dans la bibliothèque') : L('Скрыть из библиотеки', 'Hide from the library', 'Masquer de la bibliothèque')) + '</button></div>' +
@@ -2131,6 +2131,10 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 49, d: '31.12.2026', t: ['Текст крупнее', 'Bigger text', 'Un texte plus grand'], items: [
+      ['Весь текст на сайте и в окне приложения стал примерно на десятую часть крупнее — читать легче.',
+       'All text on the site and in the app window is about a tenth bigger — easier to read.',
+       'Tout le texte du site et de la fenêtre de l’application est environ un dixième plus grand — plus facile à lire.'] ] },
     { id: 48, d: '31.12.2026', t: ['Круглые списки', 'Round lists', 'Des listes arrondies'], items: [
       ['Список языков и список игр в «Приватности» теперь свои, со скруглёнными углами, в одном стиле с остальными. Раньше раскрывался квадратный список браузера.',
        'The list of languages and the list of games in “Privacy” are now our own, with round corners, in the same style as the others. Before, a square browser list opened.',
@@ -2639,7 +2643,7 @@ var App = (function () {
           return '<div class="grp"><div class="row"><b>' + esc(g.n) + '</b><button type="button" class="ghost" data-gd="' + i + '">' + L('Удалить список', 'Delete the list', 'Supprimer la liste') + '</button></div><div class="m">' +
             fr.map(function (f) { return '<label><input type="checkbox" data-gm="' + i + '" value="' + f + '"' + ((g.ids || []).indexOf(f) >= 0 ? ' checked' : '') + '>' + esc(label(people[f])) + '</label>'; }).join('') + '</div></div>';
         }).join('') +
-        '<form class="row" id="grpForm" style="margin-top:12px"><input class="field" id="grpName" type="text" maxlength="24" placeholder="' + L('Название нового списка', 'Name of a new list', 'Nom de la nouvelle liste') + '" style="flex:1 1 160px;font-size:14px"><button class="btn" type="submit">' + L('Создать список', 'Create the list', 'Créer la liste') + '</button></form>' : noFriends);
+        '<form class="row" id="grpForm" style="margin-top:12px"><input class="field" id="grpName" type="text" maxlength="24" placeholder="' + L('Название нового списка', 'Name of a new list', 'Nom de la nouvelle liste') + '" style="flex:1 1 160px;font-size:15.5px"><button class="btn" type="submit">' + L('Создать список', 'Create the list', 'Créer la liste') + '</button></form>' : noFriends);
       return;
     }
     if (cv === 'new') {
@@ -2648,7 +2652,7 @@ var App = (function () {
       return;
     }
     if (cv === 'group') {
-      panel.innerHTML = panelHead(L('Новая группа', 'New group', 'Nouveau groupe'), true) + (fr.length ? '<form id="cgForm"><input class="field" id="cgName" type="text" maxlength="40" placeholder="' + L('Название группы', 'Name of the group', 'Nom du groupe') + '" style="width:100%;box-sizing:border-box;font-size:14px">' +
+      panel.innerHTML = panelHead(L('Новая группа', 'New group', 'Nouveau groupe'), true) + (fr.length ? '<form id="cgForm"><input class="field" id="cgName" type="text" maxlength="40" placeholder="' + L('Название группы', 'Name of the group', 'Nom du groupe') + '" style="width:100%;box-sizing:border-box;font-size:15.5px">' +
         '<div class="h2s" style="margin:10px 0 0">' + L('Кто в группе (до 19 друзей):', 'Who is in the group (up to 19 friends):', 'Membres du groupe (jusqu’à 19 amis) :') + '</div><div class="grp"><div class="m">' +
         fr.map(function (f) { return '<label><input type="checkbox" name="cg" value="' + f + '">' + esc(label(people[f])) + '</label>'; }).join('') + '</div></div>' +
         '<div class="row" style="margin-top:10px"><button class="btn" type="submit">' + L('Создать группу', 'Create the group', 'Créer le groupe') + '</button></div><div class="msg" id="cgMsg" role="status"></div></form>' : noFriends);
