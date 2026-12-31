@@ -16,12 +16,16 @@
     get: function () {
       var t = 'dark', a = 'gold';
       try { t = localStorage.getItem('gametime-theme') || 'dark'; a = localStorage.getItem('gametime-accent') || 'gold'; } catch (e) {}
-      return { theme: t === 'light' || t === 'auto' ? t : 'dark', accent: A[a] ? a : 'gold' };
+      return { theme: t === 'light' || t === 'auto' ? t : 'dark', accent: A[a] ? a : 'gold', glass: this.glass() };
     },
+    // the glass look is a choice of this device only: 'full' (see-through panels with blur), 'less' (no blur, for weak computers), 'off' (the earlier flat look)
+    glass: function () { var g = 'full'; try { g = localStorage.getItem('gametime-glass') || 'full'; } catch (e) {} return g === 'less' || g === 'off' ? g : 'full'; },
+    setGlass: function (g) { try { localStorage.setItem('gametime-glass', g); } catch (e) {} this.apply(); },
     light: function () { var t = this.get().theme; return t === 'light' || (t === 'auto' && !!window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches); },
     set: function (t, a) { try { localStorage.setItem('gametime-theme', t); localStorage.setItem('gametime-accent', a); } catch (e) {} this.apply(); },
     apply: function () {
-      var light = this.light(), r = document.documentElement, m = document.querySelector('meta[name=theme-color]');
+      var light = this.light(), r = document.documentElement, m = document.querySelector('meta[name=theme-color]'), g = this.glass();
+      if (g === 'off') r.removeAttribute('data-glass'); else r.setAttribute('data-glass', g);
       r.setAttribute('data-theme', light ? 'light' : 'dark'); r.style.setProperty('--gold', A[this.get().accent][light ? 1 : 0]);
       if (m) m.setAttribute('content', light ? '#f3f2ef' : '#0b0b0b');
     }
@@ -276,6 +280,41 @@
   select.langsel { font: inherit; font-size: 13px; padding: 5px 8px; max-width: 100%; }
   select.langsel option { background: var(--surface); color: var(--ink); }
   .lockerr { min-height: 20px; margin-top: 12px; color: var(--bad); font-size: 13px; text-align: center; }
+  /* ===== the glass look (html[data-glass]): a wallpaper behind see-through panels. "less" = no blur and denser panels, for weak computers.
+     Without the attribute the page keeps the earlier flat look. Only colours, radii and shadows change here - the markup is the same. ===== */
+  html[data-glass] { background: var(--page); --page: #0a0906; --surface: rgba(255,255,255,.07); --ink: #f4f5f7; --ink2: #cfcabd; --grid: rgba(255,255,255,.12); --axis: rgba(255,255,255,.26);
+          --border: rgba(224,179,84,.24); --hover: rgba(255,255,255,.08); --chip: rgba(255,255,255,.10); --field: rgba(0,0,0,.28); --well: rgba(0,0,0,.28); --raise: rgba(26,22,14,.80); --solid: #1a160e; --seg: rgba(255,255,255,.14);
+          --art1: rgba(255,255,255,.10); --art2: rgba(255,255,255,.04); --shadow: rgba(0,0,0,.42); --blur: blur(30px) saturate(170%); --edge: inset 0 1px 0 rgba(255,255,255,.2);
+          --wall: radial-gradient(900px 620px at 10% 6%, #5c4314 0%, transparent 62%), radial-gradient(820px 600px at 90% 16%, #0c2f35 0%, transparent 60%), radial-gradient(900px 700px at 62% 104%, #6b4a12 0%, transparent 60%); }
+  html[data-glass][data-theme="light"] { --page: #f1ede4; --surface: rgba(255,255,255,.45); --ink: #14171c; --ink2: #454c5a; --grid: rgba(20,30,50,.10); --axis: rgba(20,30,50,.24);
+          --border: rgba(255,255,255,.75); --hover: rgba(20,30,50,.06); --chip: rgba(20,30,50,.08); --field: rgba(255,255,255,.7); --well: rgba(20,30,50,.08); --raise: rgba(255,255,255,.86); --solid: #ffffff; --seg: rgba(255,255,255,.8);
+          --art1: rgba(20,30,50,.08); --art2: rgba(20,30,50,.03); --shadow: rgba(40,60,100,.16); --edge: inset 0 1px 0 rgba(255,255,255,.6);
+          --wall: radial-gradient(900px 620px at 10% 6%, #f0dcae 0%, transparent 62%), radial-gradient(820px 600px at 90% 16%, #d3e6e6 0%, transparent 60%), radial-gradient(900px 700px at 62% 104%, #f3d79f 0%, transparent 60%); }
+  html[data-glass="less"] { --surface: rgba(34,29,20,.94); --raise: #241f15; --blur: none; }
+  html[data-glass="less"][data-theme="light"] { --surface: rgba(255,255,255,.92); --raise: #ffffff; }
+  html[data-glass] body { background: transparent; }
+  html[data-glass] body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--wall), var(--page); }
+  html[data-glass] .lock { background: none; }
+  html[data-glass] :is(.card, .lockbox, .fold > summary, .nav, .droppanel, .notes, .chat, .tourbox, .tip, .mbox) { -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
+  html[data-glass] :is(.card, .lockbox, .fold > summary) { box-shadow: 0 18px 48px var(--shadow), var(--edge); }
+  html[data-glass] .card { border-radius: 22px; }
+  html[data-glass] .lockbox { border-radius: 24px; }
+  html[data-glass] .fold > summary { border-radius: 18px; }
+  html[data-glass] .mbox { background: var(--raise); border-radius: 24px; }
+  html[data-glass] :is(.game, .notes, .chat, .tourbox) { border-radius: 18px; }
+  html[data-glass] :is(.rec, .bdg, .droppanel) { border-radius: 14px; }
+  html[data-glass] :is(.btn, .ghost, .field, .filters button, .dropbtn, .tabs, .lockbox .field, .lockbox .btn) { border-radius: 12px; }
+  html[data-glass] .tabs button, html[data-glass] .droppanel button { border-radius: 9px; }
+  html[data-glass] :is(.ghost, .filters button, .dropbtn) { background: var(--chip); border-color: transparent; }
+  html[data-glass] :is(.ghost, .filters button, .dropbtn):hover { background: var(--hover); }
+  html[data-glass] .filters button.on, html[data-glass] .droppanel button.on { background: var(--gold); color: var(--ongold); }
+  html[data-glass] .nav { width: fit-content; max-width: 100%; gap: 4px; padding: 4px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); box-shadow: var(--edge); }
+  html[data-glass] .nav button { border-bottom: 0; margin: 0; border-radius: 12px; }
+  html[data-glass] .nav button.on { background: var(--gold); color: var(--ongold); }
+  html[data-glass] .nav button.on .badge { background: var(--ongold); color: var(--gold); }
+  html[data-glass] select.langsel option { background: var(--solid); }
+  @media (max-width: 640px) { html[data-glass] .mbox { border-radius: 0; } }
+  @media (max-width: 560px) { html[data-glass] .nav { width: auto; } }
 </style>
 </head>
 <body>
@@ -499,7 +538,9 @@
       <h2 data-en="Look" data-fr="Apparence">Оформление</h2>
       <div class="h2s" data-en="Theme and accent colour. The choice is saved to your account and follows you to other devices." data-fr="Thème et couleur d’accent. Le choix est enregistré dans votre compte et vous suit sur vos autres appareils.">Тема и цвет акцента. Выбор сохраняется в аккаунте и переходит на другие ваши устройства.</div>
       <div class="filters wrapf" id="themeRow"></div>
-      <div class="filters wrapf" id="accentRow" style="margin-bottom:0"></div>
+      <div class="filters wrapf" id="accentRow"></div>
+      <div class="filters wrapf" id="glassRow" style="margin-bottom:6px"></div>
+      <div class="h2s" style="margin:0" data-en="Glass is a setting of this device. On a weak computer choose “No blur”; “Earlier look” brings back the flat design." data-fr="Le verre est un réglage de cet appareil. Sur un ordinateur peu puissant, choisissez « Sans flou » ; « Ancien aspect » rétablit le design plat.">Стекло — настройка этого устройства. На слабом компьютере выберите «Без размытия»; «Прежний вид» возвращает плоское оформление.</div>
     </div>
     <div class="card">
       <h2 data-en="Tracking program" data-fr="Programme de suivi">Программа учёта</h2>
@@ -1867,6 +1908,7 @@ var App = (function () {
     row($('themeRow'), L('Тема', 'Theme', 'Thème'), [['dark', L('Тёмная', 'Dark', 'Sombre')], ['light', L('Светлая', 'Light', 'Clair')], ['auto', L('Как в системе', 'Same as the system', 'Comme le système')]], cur.theme, function (v) { setLook(v, Look.get().accent); });
     var names = { gold: L('Золотой', 'Gold', 'Or'), blue: L('Синий', 'Blue', 'Bleu'), green: L('Зелёный', 'Green', 'Vert'), red: L('Красный', 'Red', 'Rouge'), violet: L('Фиолетовый', 'Violet', 'Violet'), teal: L('Бирюзовый', 'Teal', 'Turquoise') };
     row($('accentRow'), L('Акцент', 'Accent', 'Accent'), Object.keys(Look.accents).map(function (k) { return [k, '<i style="background:' + Look.accents[k][light ? 1 : 0] + '"></i>' + names[k]]; }), cur.accent, function (v) { setLook(Look.get().theme, v); });
+    row($('glassRow'), L('Стекло', 'Glass', 'Verre'), [['full', L('Прозрачное', 'See-through', 'Transparent')], ['less', L('Без размытия', 'No blur', 'Sans flou')], ['off', L('Прежний вид', 'Earlier look', 'Ancien aspect')]], cur.glass, function (v) { Look.setGlass(v); fillLook(); });
   }
   function setLook(theme, accent) {
     Look.set(theme, accent); fillLook();
@@ -1874,6 +1916,9 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 35, d: '31.12.2026', t: ['Новое оформление «стекло»', 'The new “glass” look', 'Le nouvel aspect « verre »'], items: [
+      ['Карточки и панели стали полупрозрачными: сквозь них виден чёрно-золотой фон. Скругления крупнее, разделы сверху — в виде переключателя. Все функции работают как раньше.', 'Cards and panels are now see-through: the black and gold background shows behind them. Corners are rounder and the sections at the top look like a switch. Every feature works as before.', 'Les cartes et les panneaux sont désormais translucides : le fond noir et or apparaît derrière. Les coins sont plus arrondis et les sections en haut ressemblent à un sélecteur. Toutes les fonctions marchent comme avant.'],
+      ['В Настройках → «Оформление» появилась строка «Стекло»: «Без размытия» — для слабых компьютеров, «Прежний вид» — вернуть плоское оформление.', 'Settings → “Look” has a new “Glass” row: “No blur” is for weak computers, “Earlier look” brings back the flat design.', 'Réglages → « Apparence » a une nouvelle ligne « Verre » : « Sans flou » pour les ordinateurs peu puissants, « Ancien aspect » pour rétablir le design plat.'] ] },
     { id: 34, d: '31.12.2026', t: ['Версия в углу экрана', 'The version in the corner', 'La version dans le coin'], items: [
       ['В левом верхнем углу мелким шрифтом всегда показана актуальная версия: номер последней версии программы учёта и время последнего обновления сайта.', 'The top left corner now always shows the current version in small print: the number of the newest version of the tracking program and the time the site was last updated.', 'Le coin supérieur gauche affiche désormais en permanence la version actuelle en petits caractères : le numéro de la dernière version du programme de suivi et l’heure de la dernière mise à jour du site.'] ] },
     { id: 33, d: '31.12.2026', t: ['Восстановление пароля', 'Password recovery', 'Récupération du mot de passe'], items: [
