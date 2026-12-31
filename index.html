@@ -416,6 +416,7 @@
     <div class="card gap"><h2 data-en="Tracker versions" data-fr="Versions du programme de suivi">Версии программы учёта</h2><div class="h2s" data-en="People whose tracker was in touch during the last 30 days" data-fr="Personnes dont le programme s’est connecté au cours des 30 derniers jours">Люди, чья программа выходила на связь за последние 30 дней</div><div id="ownVers"></div></div>
     <div class="card gap"><h2 data-en="By day, last 14 days" data-fr="Par jour, 14 derniers jours">По дням, последние 14 дней</h2><div id="ownDays"></div></div>
     <div class="card gap"><h2 data-en="Most played, last 30 days" data-fr="Les plus joués, 30 derniers jours">Во что играют, последние 30 дней</h2><div id="ownGames"></div></div>
+    <div class="card gap"><h2 data-en="Errors of the tracker" data-fr="Erreurs du programme de suivi">Ошибки программы учёта</h2><div class="h2s" id="ownErrSub"></div><div id="ownErr"></div></div>
     <div class="card gap"><h2 data-en="Feedback" data-fr="Retours">Отзывы</h2><div class="h2s" id="ownFbSub"></div><div id="ownFb"></div></div>
     <div class="card gap"><h2 data-en="Database tables" data-fr="Tables de la base">Таблицы базы</h2><div id="ownTables"></div></div>
   </section>
@@ -1285,6 +1286,16 @@ var App = (function () {
   }
   function loadOwner() {
     var seq = ++loadSeq; $('ownSub').textContent = L('Загрузка…', 'Loading…', 'Chargement…');
+    // error reports of the tracker: only from people who switched them on in the program
+    $('ownErrSub').textContent = ''; $('ownErr').innerHTML = '';
+    Api.rpc('owner_errors').then(function (d) {
+      if (seq !== loadSeq || view !== 'owner') return;
+      d = d || {}; var rows = d.rows || [];
+      $('ownErrSub').textContent = L('За 30 дней: отчётов ', 'Last 30 days: reports ', '30 derniers jours : rapports ') + (d.total_30d || 0) + L(', от людей: ', ', from people: ', ', de personnes : ') + (d.people_30d || 0) + L('. Присылают только те, кто включил это в программе.', '. Only people who switched this on in the program send them.', '. Seules les personnes qui l’ont activé dans le programme en envoient.');
+      $('ownErr').innerHTML = rows.length ? '<table><tr><th>' + L('Версия', 'Version', 'Version') + '</th><th>' + L('Ошибка', 'Error', 'Erreur') + '</th><th>' + L('Людей', 'People', 'Personnes') + '</th><th>' + L('Раз', 'Times', 'Fois') + '</th><th>' + L('Последний раз', 'Last time', 'Dernière fois') + '</th></tr>' +
+        rows.map(function (x) { return '<tr><td>' + esc(x.v || '') + '<div class="muted" style="font-size:12px">' + esc(x.os || '') + '</div></td><td style="white-space:pre-wrap;word-break:break-word;font-size:12.5px">' + esc(x.m) + '</td><td>' + x.p + '</td><td>' + x.n + '</td><td>' + when(new Date(x.at)) + '</td></tr>'; }).join('') + '</table>'
+        : '<div class="empty">' + L('Ошибок не присылали.', 'No errors have been reported.', 'Aucune erreur signalée.') + '</div>';
+    }, function (e) { if (seq === loadSeq && view === 'owner') $('ownErrSub').textContent = L('Не удалось загрузить: ', 'Could not load: ', 'Impossible de charger : ') + e.message; });
     var latest = fetch('version.txt?x=' + Date.now()).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { return (t.split('\n')[0] || '').trim(); }, function () { return ''; });
     Promise.all([Api.rpc('owner_stats'), latest]).then(function (both) {
       if (seq !== loadSeq || view !== 'owner') return;
@@ -1838,6 +1849,9 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 29, d: '31.12.2026', t: ['Отчёты об ошибках программы — по желанию', 'Error reports of the tracker — if you wish', 'Rapports d’erreurs du programme — si vous le souhaitez'], items: [
+      ['В программе учёта 3.16 появилась галочка «Отправлять отчёты об ошибках программы» (правый щелчок по значку возле часов → «Настройки»). По умолчанию она выключена. Если включить, при сбое программа пришлёт владельцу сервиса свою версию, версию Windows, язык и текст ошибки — это помогает быстрее чинить сбои.', 'Tracker 3.16 has a new checkbox “Send reports about the program’s errors” (right-click the icon near the clock → “Settings”). It is off by default. When on, after a failure the program sends the service’s owner its version, the Windows version, the language and the error text — this helps to fix failures sooner.', 'Le programme de suivi 3.16 a une nouvelle case « Envoyer des rapports d’erreurs du programme » (clic droit sur l’icône près de l’horloge → « Paramètres »). Elle est désactivée par défaut. Activée, après une panne le programme envoie au propriétaire du service sa version, celle de Windows, la langue et le texte de l’erreur — cela aide à corriger les pannes plus vite.'],
+      ['Из текста ошибки заранее убираются ваше имя в Windows, название компьютера, пути к вашим папкам и адреса почты. Списки игр и время в отчёт не входят.', 'Your Windows user name, the computer’s name, paths to your folders and e-mail addresses are taken out of the error text beforehand. Game lists and times are not part of a report.', 'Votre nom d’utilisateur Windows, le nom de l’ordinateur, les chemins de vos dossiers et les adresses e-mail sont retirés du texte de l’erreur au préalable. Les listes de jeux et les durées ne font pas partie du rapport.']] },
     { id: 28, d: '31.12.2026', t: ['Проверки перед публикацией', 'Checks before publishing', 'Vérifications avant publication'], items: [
       ['Каждая новая версия сайта и программы теперь проходит автоматическую проверку перед выкладкой: страница открывается без ошибок на трёх языках, все тексты переведены, файл программы совпадает с подписью. Ошибочная версия до вас не дойдёт.', 'Every new version of the site and the tracker now passes an automatic check before it is published: the page opens without errors in three languages, every text is translated, the tracker’s file matches its signature. A broken version will not reach you.', 'Chaque nouvelle version du site et du programme passe désormais une vérification automatique avant publication : la page s’ouvre sans erreur dans les trois langues, tous les textes sont traduits, le fichier du programme correspond à sa signature. Une version défectueuse ne vous parviendra pas.']] },
     { id: 27, d: '31.12.2026', t: ['Discord в настройках', 'Discord in Settings', 'Discord dans les paramètres'], items: [
