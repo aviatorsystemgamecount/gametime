@@ -1659,15 +1659,24 @@ var App = (function () {
   function loadFriends() {
     var seq = ++loadSeq;
     inviteCard(); $('inviteLink').value = myInvite(); $('inviteShare').hidden = !navigator.share; say($('inviteMsg'), '');
-    $('cmp').innerHTML = '<div class="empty">' + L('Загрузка…', 'Loading…', 'Chargement…') + '</div>';
+    var saved = cacheGet('friends'), shown = false;
+    if (saved && saved.v && saved.v.rows) {                 /* what this browser saved last time is on screen at once */
+      links = saved.v.links || []; people = saved.v.people || {};
+      var S0 = toSessions(saved.v.rows); lastSoc = { S: S0, art: saved.v.art || {} };
+      drawRequests(); drawGroups(); drawCompare(S0, lastSoc.art); drawSocial(S0, lastSoc.art); shown = true;
+    } else $('cmp').innerHTML = '<div class="empty">' + L('Загрузка…', 'Loading…', 'Chargement…') + '</div>';
     loadLinks().then(function () {
       if (seq !== loadSeq) return;
       drawRequests(); loadPrefs().then(drawGroups);
       var ids = [me.id].concat(friendIds());
       // pictures are an extra: without them the table still shows
       var pics = Api.get('game_art?select=user_id,game,steam_app&user_id=in.(' + ids.join(',') + ')').then(function (r) { var m = {}; (r || []).forEach(function (a) { (m[a.user_id] = m[a.user_id] || {})[a.game] = a.steam_app; }); return m; }, function () { return {}; });
-      return Promise.all([Api.sessions(ids), pics]).then(function (both) { if (seq === loadSeq) { freshSig.friends = sigOf(both[0], both[1]); var all = toSessions(both[0]); lastSoc = { S: all, art: both[1] }; drawCompare(all, both[1]); drawSocial(all, both[1]); buildNotes(); } });
-    }).catch(function (e) { if (seq === loadSeq) $('cmp').innerHTML = '<div class="empty">' + L('Не удалось загрузить: ', 'Could not load: ', 'Impossible de charger : ') + esc(e.message) + '</div>'; });
+      return Promise.all([Api.sessions(ids), pics]).then(function (both) { if (seq === loadSeq) { offline(false); cachePut('friends', { links: links, people: people, rows: both[0], art: both[1] }); freshSig.friends = sigOf(both[0], both[1]); var all = toSessions(both[0]); lastSoc = { S: all, art: both[1] }; drawCompare(all, both[1]); drawSocial(all, both[1]); buildNotes(); } });
+    }).catch(function (e) {
+      if (seq !== loadSeq) return;
+      if (shown && !e.status) { offline(true, saved.t); return; }
+      $('cmp').innerHTML = '<div class="empty">' + L('Не удалось загрузить: ', 'Could not load: ', 'Impossible de charger : ') + esc(e.message) + '</div>';
+    });
   }
   // ----- the open page keeps itself up to date: once a minute, and on coming back to the tab, the data of the section on
   // screen is read again and drawn only if something changed (a friend started another game, a session ended) -----
@@ -1759,6 +1768,9 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 23, d: '31.12.2026', t: ['Без интернета', 'Without internet', 'Sans internet'], items: [
+      ['Без связи теперь открываются не только статистика и библиотека, но и «Друзья» и чаты — по данным, сохранённым в прошлый раз. Вверху видно, на какое время эти данные.', 'Without a connection not only the statistics and the library open now, but “Friends” and the chats too — from the data saved last time. The top of the page says how old that data is.', 'Sans connexion, s’ouvrent désormais non seulement les statistiques et la bibliothèque, mais aussi « Amis » et les discussions — d’après les données enregistrées la dernière fois. Le haut de la page indique de quand elles datent.'],
+      ['Когда связь возвращается, страница обновляется сама. Отправка сообщений и заявок без связи недоступна.', 'When the connection returns, the page refreshes by itself. Sending messages and requests is not available offline.', 'Au retour de la connexion, la page s’actualise toute seule. L’envoi de messages et de demandes n’est pas disponible hors ligne.']] },
     { id: 22, d: '31.12.2026', t: ['Ярлык AGCOUNT открывает приложение', 'The AGCOUNT shortcut opens the app', 'Le raccourci AGCOUNT ouvre l’application'], items: [
       ['Ярлык AGCOUNT на рабочем столе и в меню «Пуск» теперь сразу открывает окно приложения, без вопроса «в браузере или как приложение» (программа 3.11). Версия в браузере осталась в меню значка возле часов.', 'The AGCOUNT shortcut on the desktop and in the Start menu now opens the app window at once, without asking “in the browser or as an app” (program 3.11). The browser version is still in the menu of the icon near the clock.', 'Le raccourci AGCOUNT du bureau et du menu Démarrer ouvre désormais directement la fenêtre de l’application, sans demander « dans le navigateur ou comme application » (programme 3.11). La version navigateur reste dans le menu de l’icône près de l’horloge.']] },
     { id: 21, d: '31.12.2026', t: ['Программа учёта 3.10: своё окно приложения', 'Tracking program 3.10: an app window of its own', 'Programme de suivi 3.10 : sa propre fenêtre d’application'], items: [
@@ -2119,14 +2131,22 @@ var App = (function () {
     b.hidden = !n; b.textContent = n > 99 ? '99+' : n;
     $('fabL').hidden = !(view === 'friends' || n > 0 || grpEdit);
   }
+  var chatOff = false;                                     /* the last request for chats found no connection */
   function loadChats() {
     if (!me) return Promise.resolve();
     var id = me.id;
     return Api.rpc('my_chats').then(function (r) {
       if (!me || me.id !== id) return;
-      chatOK = true; chatRows = Array.isArray(r) ? r : []; chatMark(); buildNotes();
+      chatOK = true; chatOff = false; chatRows = Array.isArray(r) ? r : []; cachePut('chats', chatRows); chatMark(); buildNotes();
       if (grpEdit && cv === 'list') drawPanel();
-    }, function (e) { if (e && e.status === 404) chatOK = false; });
+    }, function (e) {
+      if (e && e.status === 404) { chatOK = false; return; }
+      if (e && !e.status && me && me.id === id) {            /* no connection: the saved list, read-only */
+        var c = cacheGet('chats'); chatOff = true;
+        if (!chatRows.length && c && Array.isArray(c.v)) { chatRows = c.v; chatMark(); }
+        if (grpEdit && cv === 'list') drawPanel();
+      }
+    });
   }
   function panelHead(title, back) {
     return '<div class="mhead"><h2>' + (back ? '<button type="button" class="ghost" data-cb="1" aria-label="' + L('Назад', 'Back', 'Retour') + '" style="margin-right:8px">&#8592;</button>' : '') + esc(title) +
@@ -2169,6 +2189,7 @@ var App = (function () {
       return;
     }
     panel.innerHTML = panelHead(L('Чаты и группы', 'Chats and groups', 'Discussions et groupes'), false) +
+      (chatOff ? '<div class="h2s" style="color:var(--bad)">' + L('Нет связи с сервером — показан сохранённый список.', 'No connection to the server — showing the saved list.', 'Pas de connexion au serveur — voici la liste enregistrée.') + '</div>' : '') +
       (chatOK ? '<div class="row" style="margin:0 0 8px"><button type="button" class="btn" data-cm="new">' + L('Написать другу', 'Message a friend', 'Écrire à un ami') + '</button><button type="button" class="ghost" data-cm="group">' + L('Создать группу', 'Create a group', 'Créer un groupe') + '</button></div>' +
         (chatRows.length ? '<div class="chat-rows">' + chatRows.map(function (c) {
           var o = chatWho(c), last = c.last, who = last ? (last.user_id === me.id ? L('Вы: ', 'You: ', 'Vous : ') : c.is_group ? label(chatMan(c, last.user_id)) + ': ' : '') : '';
@@ -2214,9 +2235,21 @@ var App = (function () {
       r = (r || []).slice().reverse();
       var sig = JSON.stringify(r), fresh = r.some(function (m) { return m.user_id !== me.id && !chatMsgs.some(function (x) { return x.id === m.id; }); });
       if (sig === chatSig && !first) return;
-      chatSig = sig; chatMsgs = r; drawMsgs(first || fresh);
+      chatSig = sig; chatMsgs = r; drawMsgs(first || fresh); cachePut('chat-' + id, r); chatNoNet(false);
       if (first || fresh) Api.rpc('chat_read', { c: id }).then(loadChats, function () {});
-    }, function () {});
+    }, function (e) {
+      if (id !== chatId || cv !== 'chat' || (e && e.status)) return;
+      var c = cacheGet('chat-' + id);
+      if (!chatMsgs.length && c && Array.isArray(c.v)) { chatMsgs = c.v; chatSig = ''; drawMsgs(true); }
+      chatNoNet(true);
+    });
+  }
+  function chatNoNet(on) {
+    var t = $('cmText'), b = $('cmSend'), m = $('cmMsg'); if (!t || !b) return;
+    if (on === !!t.disabled) return;
+    t.disabled = on; b.disabled = on;
+    t.placeholder = on ? L('Нет связи — отправить нельзя', 'No connection — cannot send', 'Pas de connexion — envoi impossible') : L('Сообщение', 'Message', 'Message');
+    if (m) say(m, on ? L('Нет связи с сервером — показаны сохранённые сообщения.', 'No connection to the server — showing the saved messages.', 'Pas de connexion au serveur — voici les messages enregistrés.') : '', on ? 'bad' : '');
   }
   function editOff() { chatEdit = 0; var e = $('cmEdit'); if (e) e.hidden = true; var t = $('cmText'); if (t) t.value = ''; }
   function sendChat() {
@@ -2565,6 +2598,8 @@ var App = (function () {
     $('inviteLink').addEventListener('focus', function () { this.select(); });
     $('inviteShare').addEventListener('click', function () { try { navigator.share({ title: 'AGCOUNT', text: L('Добавь меня в друзья в AGCOUNT', 'Add me as a friend on AGCOUNT', 'Ajoute-moi en ami sur AGCOUNT'), url: $('inviteLink').value }).then(null, function () {}); } catch (e) {} });
     $('offRetry').addEventListener('click', function () { if (me) go(view); });
+    window.addEventListener('online', function () { if (!me) return; if (!$('offline').hidden || chatOff) { if (!win) go(view); loadChats(); pollNotes(); if (cv === 'chat') pullMsgs(true); } });
+    window.addEventListener('offline', function () { if (!me) return; var c = cacheGet(view === 'friends' ? 'friends' : 'stats'); offline(true, c ? c.t : Date.now()); });
     $('tourAgain').addEventListener('click', openTour);
     $('tourSkip').addEventListener('click', closeTour);
     $('tourBack').addEventListener('click', function () { if (tourAt) { tourAt--; drawTour(); } });
