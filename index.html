@@ -279,6 +279,7 @@
 </style>
 </head>
 <body>
+<div id="ver" aria-hidden="true" style="position:fixed;z-index:5;top:max(3px, env(safe-area-inset-top));left:max(8px, env(safe-area-inset-left));font-size:10px;line-height:1.2;color:var(--ink2);opacity:.75;pointer-events:none;white-space:nowrap"></div>
 
 <!-- ============ sign in / sign up ============ -->
 <div class="lock" id="auth" hidden>
@@ -1873,6 +1874,8 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 34, d: '31.12.2026', t: ['Версия в углу экрана', 'The version in the corner', 'La version dans le coin'], items: [
+      ['В левом верхнем углу мелким шрифтом всегда показана актуальная версия: номер последней версии программы учёта и время последнего обновления сайта.', 'The top left corner now always shows the current version in small print: the number of the newest version of the tracking program and the time the site was last updated.', 'Le coin supérieur gauche affiche désormais en permanence la version actuelle en petits caractères : le numéro de la dernière version du programme de suivi et l’heure de la dernière mise à jour du site.'] ] },
     { id: 33, d: '31.12.2026', t: ['Восстановление пароля', 'Password recovery', 'Récupération du mot de passe'], items: [
       ['На экране входа появилась ссылка «Забыли пароль?»: укажите адрес почты, и на него придёт письмо со ссылкой, по которой задаётся новый пароль. Если письма нет — загляните в папку «Спам».', 'The sign-in screen now has a “Forgot your password?” link: give your e-mail address and you will get a message with a link for setting a new password. If there is no message, look in the spam folder.', 'L’écran de connexion a maintenant un lien « Mot de passe oublié ? » : indiquez votre adresse e-mail et vous recevrez un message avec un lien pour définir un nouveau mot de passe. S’il n’y a pas de message, regardez dans le dossier de courrier indésirable.'] ] },
     { id: 32, d: '31.12.2026', t: ['Конфиденциальность и условия использования', 'Privacy and terms of use', 'Confidentialité et conditions d’utilisation'], items: [
@@ -2811,6 +2814,27 @@ var App = (function () {
   return { init: init };
 })();
 App.init();
+// The current version, small, in the top left corner at all times: the newest version of the program (version.txt)
+// and the moment the site itself was last published (what the server says about this page). Read again every 10 minutes;
+// with no connection the last known value stays.
+(function () {
+  var el = document.getElementById('ver'), KEY = 'gametime-ver';
+  function two(n) { return (n < 10 ? '0' : '') + n; }
+  try { el.textContent = localStorage.getItem(KEY) || ''; } catch (e) {}
+  function read() {
+    if (!/^https?:/.test(location.protocol)) return;
+    Promise.all([
+      fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }),
+      fetch('./?t=' + Date.now(), { method: 'HEAD', cache: 'no-store' }).then(function (r) { return r.headers.get('last-modified') || ''; }, function () { return ''; })
+    ]).then(function (a) {
+      var v = (a[0].split('\n')[0] || '').trim(); if (!/^\d+(\.\d+)+$/.test(v)) return;
+      var d = a[1] ? new Date(a[1]) : null, t = 'v' + v;
+      if (d && !isNaN(d.getTime())) t += ' · ' + two(d.getDate()) + '.' + two(d.getMonth() + 1) + ' ' + two(d.getHours()) + ':' + two(d.getMinutes());
+      el.textContent = t; try { localStorage.setItem(KEY, t); } catch (e) {}
+    }).catch(function () {});
+  }
+  read(); setInterval(read, 600000);
+})();
 </script>
 </body>
 </html>
