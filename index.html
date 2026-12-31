@@ -2,8 +2,8 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<title>Экранное время</title>
-<meta name="description" content="Экранное время: учёт часов в играх для вас и ваших друзей.">
+<title>AGCOUNT</title>
+<meta name="description" content="AGCOUNT: учёт часов в играх для вас и ваших друзей.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0b0b">
 <script data-look>
@@ -410,7 +410,7 @@
 <!-- ============ sign in / sign up ============ -->
 <div class="lock" id="auth" hidden>
   <form class="lockbox" id="authForm" novalidate>
-    <h1 data-en="Screen Time" data-fr="Temps d’écran">Экранное время</h1>
+    <h1>AGCOUNT</h1>
     <div class="rule"></div>
     <div class="locksub" data-en="Track your hours in games — for you and your friends" data-fr="Le suivi de vos heures de jeu — pour vous et vos amis">Учёт часов в играх — для вас и ваших друзей</div>
     <div class="tabs" id="authTabs"><button type="button" data-m="in" class="on" data-en="Sign in" data-fr="Connexion">Вход</button><button type="button" data-m="up" data-en="Sign up" data-fr="Inscription">Регистрация</button></div>
@@ -445,7 +445,7 @@
 
 <!-- ============ the service ============ -->
 <div class="wrap" id="main" hidden>
-  <div class="head"><h1 data-en="Screen Time" data-fr="Temps d’écran">Экранное время</h1><div class="sect" id="secT" role="heading" aria-level="1"></div><div class="who"><span id="whoName"></span><button type="button" class="ghost" id="bell" aria-label="Уведомления / Notifications">&#128276;<i class="badge" id="bellN" hidden></i></button><button type="button" class="ghost" id="reload" aria-label="Обновить страницу / Reload / Actualiser"><b>&#8635;</b><span data-en=" Reload" data-fr=" Actualiser"> Обновить</span></button><select class="ghost langsel" aria-label="Язык / Language / Langue"></select><button type="button" class="ghost" id="logout" data-en="Sign out" data-fr="Déconnexion">Выйти</button><button type="button" class="ghost ico" id="achBtn" title="Достижения / Badges" aria-label="Достижения / Badges">&#127942;<i class="badge" id="achN" hidden></i></button><button type="button" class="ghost ico" id="gear" title="Настройки / Settings / Paramètres" aria-label="Настройки / Settings / Paramètres">&#9881;</button></div></div>
+  <div class="head"><h1>AGCOUNT</h1><div class="sect" id="secT" role="heading" aria-level="1"></div><div class="who"><span id="whoName"></span><button type="button" class="ghost" id="bell" aria-label="Уведомления / Notifications">&#128276;<i class="badge" id="bellN" hidden></i></button><button type="button" class="ghost" id="reload" aria-label="Обновить страницу / Reload / Actualiser"><b>&#8635;</b><span data-en=" Reload" data-fr=" Actualiser"> Обновить</span></button><select class="ghost langsel" aria-label="Язык / Language / Langue"></select><button type="button" class="ghost" id="logout" data-en="Sign out" data-fr="Déconnexion">Выйти</button><button type="button" class="ghost ico" id="achBtn" title="Достижения / Badges" aria-label="Достижения / Badges">&#127942;<i class="badge" id="achN" hidden></i></button><button type="button" class="ghost ico" id="gear" title="Настройки / Settings / Paramètres" aria-label="Настройки / Settings / Paramètres">&#9881;</button></div></div>
   <div class="rule"></div>
   <div class="side" id="side">
   <div class="brand">AGCOUNT</div>
@@ -780,7 +780,7 @@ function L(ru, en, fr) { return LANG === 'ru' ? ru : LANG === 'fr' && fr !== und
 function attrLang(el, suffix, ru) { var v = LANG === 'ru' ? null : el.getAttribute('data-' + LANG + suffix); if (v === null && LANG !== 'ru') v = el.getAttribute('data-en' + suffix); return v === null ? ru : v; }
 function applyLang() {
   var each = function (sel, f) { Array.prototype.forEach.call(document.querySelectorAll(sel), f); };
-  document.documentElement.lang = LANG; document.title = L('Экранное время', 'Screen Time', 'Temps d’écran');
+  document.documentElement.lang = LANG; document.title = 'AGCOUNT';
   WD = L(['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'], ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], ['lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.', 'dim.']);
   WDL = L(['понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота', 'воскресенье'], ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche']);
   each('[data-en]', function (el) { if (el._ru === undefined) el._ru = el.innerHTML; el.innerHTML = attrLang(el, '', el._ru); });
@@ -2073,6 +2073,10 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 42, d: '31.12.2026', t: ['Одно имя — AGCOUNT', 'One name — AGCOUNT', 'Un seul nom — AGCOUNT'], items: [
+      ['Название «Экранное время» в заголовке сайта, на экране входа, во вкладке браузера и в окнах и уведомлениях программы (версия 3.22) заменено на AGCOUNT — так же, как на ярлыке и в меню.',
+       'The name “Screen Time” in the site’s heading, on the sign-in screen, in the browser tab and in the program’s windows and notifications (version 3.22) is replaced with AGCOUNT — the same as on the shortcut and in the menu.',
+       'Le nom « Temps d’écran » dans l’en-tête du site, sur l’écran de connexion, dans l’onglet du navigateur et dans les fenêtres et notifications du programme (version 3.22) est remplacé par AGCOUNT — comme sur le raccourci et dans le menu.'] ] },
     { id: 41, d: '31.12.2026', t: ['Программа 3.21: окна в новом стиле', 'Program 3.21: windows in the new style', 'Programme 3.21 : fenêtres au nouveau style'], items: [
       ['Окна программы учёта — вход, «Мои игры», Discord, установка и удаление — стали чёрно-золотыми, как сайт: тёмный заголовок, тёмные поля и списки, главная кнопка золотая. Программа обновится сама.',
        'The tracking program’s windows — sign-in, “My games”, Discord, set-up and removal — are now black and gold like the site: a dark title bar, dark fields and lists, the main button in gold. The program updates by itself.',
