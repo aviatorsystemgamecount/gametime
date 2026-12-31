@@ -173,6 +173,7 @@
   .avabox { display: flex; gap: 14px; align-items: flex-start; } .avabox .ava { margin: 0; }
   .avapick { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
   .avapick button { width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--border); background: transparent; font-size: 18px; line-height: 1; cursor: pointer; padding: 0; }
+  details.avamore { margin-bottom: 8px; } details.avamore > summary { cursor: pointer; user-select: none; padding: 4px 0; } details.avamore[open] > summary { margin-bottom: 8px; }   /* the icons and colours of the avatar are folded until asked for */
   .avapick button:hover { background: var(--hover); } .avapick button.on { border-color: var(--gold); box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold) 35%, transparent); }
   #avaColor button { border-radius: 50%; width: 26px; height: 26px; }
   .chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); border-radius: 999px; padding: 3px 6px 3px 12px; font-size: 13px; }
@@ -595,8 +596,10 @@
       <input class="field" id="setBio" type="text" maxlength="160" style="width:100%;max-width:560px">
       <div class="l" data-en="Avatar" data-fr="Avatar">Аватар</div>
       <div class="avabox"><span id="avaPrev"></span><div style="min-width:0">
+        <details class="avamore"><summary><span class="link" data-en="Choose an icon and a colour" data-fr="Choisir une icône et une couleur">Выбрать иконку и цвет</span></summary>
         <div class="avapick" id="avaEmoji"></div>
         <div class="avapick" id="avaColor"></div>
+        </details>
         <div class="row"><button type="button" class="ghost" id="avaUp" data-en="Upload a picture" data-fr="Importer une image">Загрузить картинку</button><button type="button" class="ghost" id="avaLetter" data-en="First letter of the name" data-fr="Première lettre du nom">Первая буква имени</button><input type="file" id="avaFile" accept="image/png,image/jpeg,image/webp" hidden></div>
       </div></div>
       <div class="row" style="margin-top:16px"><button class="btn" type="button" id="setSave" data-en="Save" data-fr="Enregistrer">Сохранить</button></div>
@@ -2075,6 +2078,10 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 44, d: '31.12.2026', t: ['Настройки профиля короче', 'Shorter profile settings', 'Réglages du profil plus courts'], items: [
+      ['Выбор иконки и цвета аватара в «Настройках» → «Профиль» свёрнут: нажмите «Выбрать иконку и цвет», чтобы раскрыть. Загрузка картинки и «Первая буква имени» остались на виду.',
+       'The choice of the avatar’s icon and colour in “Settings” → “Profile” is folded: press “Choose an icon and a colour” to open it. Uploading a picture and “First letter of the name” stay in sight.',
+       'Le choix de l’icône et de la couleur de l’avatar dans « Paramètres » → « Profil » est replié : appuyez sur « Choisir une icône et une couleur » pour l’ouvrir. L’import d’une image et « Première lettre du nom » restent visibles.'] ] },
     { id: 43, d: '31.12.2026', t: ['Значки в одном стиле', 'Icons in one style', 'Icônes d’un même style'], items: [
       ['Колокольчик, кубок, шестерёнка и кнопки чатов и обратной связи нарисованы линиями в одном стиле с меню — вместо разноцветных эмодзи, которые выглядели по-разному на разных устройствах.',
        'The bell, the cup, the gear and the chat and feedback buttons are drawn with lines in the same style as the menu — instead of colourful emoji that looked different on different devices.',
