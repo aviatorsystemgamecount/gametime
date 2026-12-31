@@ -322,6 +322,20 @@
   .tgp { width: 44px; height: 44px; border-radius: 12px; flex: none; object-fit: cover; display: flex; align-items: center; justify-content: center; font-style: normal; font-weight: 700; font-size: 14px; color: #fff; } img.tgp { display: block; background: var(--chip); }
   .tgl { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 600; } .tgl span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tgl span:last-child { white-space: nowrap; }
   .tgb { height: 6px; border-radius: 3px; background: var(--chip); margin-top: 8px; overflow: hidden; } .tgb .share { display: block; height: 100%; margin: 0; width: max(3px, calc(var(--p) * 100%)); }
+  /* library of the glass look: the picture of a tile stands inside a frame; the search field leads the row of filters */
+  .libq { flex: 0 1 240px; font-size: 14px; padding: 6px 12px; } .libq[hidden] { display: none; }
+  html[data-glass] .libq { border-radius: 13px; min-height: 38px; box-sizing: border-box; }
+  html[data-glass] .game { padding: 8px; } html[data-glass] .game .art { border-radius: 12px; overflow: hidden; } html[data-glass] .game .gi { padding: 10px 6px 4px; }
+  @media (max-width: 899px) { #libList .drops { flex-wrap: wrap; } .libq { flex: 1 1 100%; } }
+  /* friends of the glass look (wide windows): the week's table and the games in common stand on the left, the feed on the right */
+  .fduo { display: contents; }
+  @media (max-width: 1179px) { .card + .fduo > .card:first-child { margin-top: 12px; } }
+  @media (min-width: 1180px) { html[data-glass] .fduo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; grid-template-rows: auto 1fr; align-items: start; margin-top: 12px; } html[data-glass] .fduo > .card { margin-top: 0; } html[data-glass] .fduo .share { width: max(3px, calc(var(--p) * 64px)); }
+    html[data-glass] #weekCard { grid-column: 1; grid-row: 1; } html[data-glass] #commonCard { grid-column: 1; grid-row: 2; } html[data-glass] #feedCard { grid-column: 2; grid-row: 1 / span 2; } }
+  .among { display: none; }
+  html[data-glass] .among:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; } html[data-glass] .among h2 { margin: 0; flex: 1 1 180px; }
+  #amongList { display: flex; flex-wrap: wrap; gap: 6px 26px; font-size: 14px; color: var(--ink2); } #amongList .me { color: var(--ink); } #amongList b { color: var(--ink); }
+  html[data-glass] #amongGo { min-height: 40px; padding: 0 16px; border-radius: 13px; border: 0; background: var(--chip); color: var(--ink); font-weight: 600; font-size: 14px; }
   @media (max-width: 1179px) { .card + .duo > .card:first-child { margin-top: 12px; } }
   @media (min-width: 1180px) { html[data-glass] .duo { display: grid; grid-template-columns: minmax(0, 2fr) minmax(250px, 1fr); gap: 12px; align-items: stretch; } html[data-glass] .card + .duo { margin-top: 12px; } html[data-glass] .duo > .card { margin-top: 0; } }
   /* the bottom bar of the glass look (narrow windows and phones): the tabs stand along the lower edge, a picture over each name;
@@ -470,6 +484,7 @@
       </div>
       <div class="card topg"><h2 data-en="Games in the period" data-fr="Jeux sur la période">Игры за период</h2><div id="topGames"></div></div>
       </div>
+      <div class="card gap among" id="among" hidden><h2 data-en="Among friends this week" data-fr="Parmi les amis cette semaine">Среди друзей за неделю</h2><div id="amongList"></div><button type="button" class="ghost" id="amongGo" data-en="Compare in detail" data-fr="Comparer en détail">Сравнить подробно</button></div>
       <details class="fold">
         <summary><b data-en="By time of day and day of the week" data-fr="Par heure de la journée et par jour de la semaine">По времени суток и по дням недели</b> <span class="muted" data-en="· click to expand" data-fr="· cliquez pour développer">· нажмите, чтобы развернуть</span></summary>
         <div class="grid2">
@@ -507,7 +522,7 @@
   <section id="v-library" hidden>
     <div id="libList">
       <div class="sub" id="libSub"></div>
-      <div class="drops"><div class="drop" id="libRange"></div><div class="drop" id="libSort"></div><div class="drop" id="libView"></div></div>
+      <div class="drops"><input class="field libq" id="libQ" type="search" maxlength="60" placeholder="Поиск по играм" data-en-ph="Search games" data-fr-ph="Rechercher un jeu" aria-label="Поиск по играм / Search games / Rechercher un jeu" autocomplete="off" hidden><div class="drop" id="libRange"></div><div class="drop" id="libSort"></div><div class="drop" id="libView"></div></div>
       <div class="lib" id="lib"></div>
       <div class="h2s" id="libNote" style="margin:12px 0 0" hidden></div>
     </div>
@@ -529,9 +544,11 @@
     <div class="card gap" id="outCard" hidden><h2 data-en="Your requests" data-fr="Vos demandes">Ваши заявки</h2><div class="h2s" data-en="Waiting for an answer" data-fr="En attente de réponse">Ждут ответа</div><div class="people" id="outList"></div></div>
     <div class="filters wrapf" id="grpRow" hidden></div>
     <div class="card gap"><h2 data-en="Comparison" data-fr="Comparaison">Сравнение</h2><div class="h2s" id="cmpSub" data-en="You and your friends · click a name to open that friend’s statistics" data-fr="Vous et vos amis · cliquez sur un nom pour ouvrir les statistiques de cet ami">Вы и ваши друзья · нажмите на имя, чтобы открыть статистику друга</div><div id="cmp"></div></div>
+    <div class="fduo">
     <div class="card" id="weekCard" hidden><h2 data-en="Leaderboard of the week" data-fr="Classement de la semaine">Таблица недели</h2><div class="h2s" id="weekSub"></div><div id="weekTbl"></div></div>
     <div class="card" id="feedCard" hidden><h2 data-en="Feed" data-fr="Fil d’activité">Лента</h2><div class="h2s" data-en="Who is playing now and what your friends played lately" data-fr="Qui joue en ce moment et à quoi vos amis ont joué récemment">Кто играет сейчас и во что друзья играли недавно</div><div class="people" id="feed"></div></div>
     <div class="card" id="commonCard" hidden><h2 data-en="Games in common" data-fr="Jeux en commun">Общие игры</h2><div class="h2s" data-en="Games both you and your friends play · all the recorded time" data-fr="Jeux auxquels vous et vos amis jouez · sur toute la durée enregistrée">Игры, в которые играете и вы, и друзья · за всё записанное время</div><div id="common"></div></div>
+    </div>
   </section>
 
   <section id="v-owner" hidden>
@@ -1554,8 +1571,34 @@ var App = (function () {
   }
 
   // ----- statistics (mine or a friend's) -----
+  // statistics: the strip "among friends this week" (the glass look) - the first three by time since Monday and my own place,
+  // from a small fresh request of this week's sessions; friends who hide their statistics are left out
+  function drawAmong() {
+    var box = $('among'), seq = loadSeq;
+    if (watching) { box.hidden = true; return; }
+    loadLinks().then(function () {
+      if (seq !== loadSeq) return;
+      var ids = [me.id].concat(friendIds().filter(function (i) { return !(people[i] && people[i].share_with_friends === false); }));
+      if (ids.length < 2 || !document.documentElement.hasAttribute('data-glass')) { box.hidden = true; return; }
+      var today = sod(new Date()), mon = addDays(today, -((today.getDay() + 6) % 7)), end = addDays(today, 1);
+      return Api.get('sessions?select=user_id,started_at,ended_at&user_id=in.(' + ids.join(',') + ')&ended_at=gte.' + encodeURIComponent(mon.toISOString()) + '&limit=5000').then(function (rows) {
+        if (seq !== loadSeq) return;
+        var t = {}; ids.forEach(function (i) { t[i] = 0; });
+        (rows || []).forEach(function (x) { var a = Math.max(new Date(x.started_at), mon), b = Math.min(new Date(x.ended_at), end); if (b > a && t[x.user_id] != null) t[x.user_id] += (b - a) / 1000; });
+        var list = ids.map(function (i) { return { id: i, t: t[i] }; }).sort(function (a, b) { return b.t - a.t; });
+        list.forEach(function (r, i) { r.n = i + 1; });
+        var show = list.slice(0, 3), mine = list.filter(function (r) { return r.id === me.id; })[0];
+        if (show.indexOf(mine) < 0) show.push(mine);
+        $('amongList').innerHTML = show.map(function (r) {
+          return '<span class="am' + (r.id === me.id ? ' me' : '') + '"><b>' + r.n + '.</b> ' + (r.id === me.id ? L('Вы', 'You', 'Vous') : esc(label(people[r.id]))) + ' · ' + fmt(r.t) + '</span>';
+        }).join('');
+        box.hidden = false;
+      });
+    }).catch(function () { if (seq === loadSeq) box.hidden = true; });
+  }
   function loadStats() {
     var seq = ++loadSeq, id = watching || me.id, who = watching ? people[watching] : me;
+    drawAmong();
     $('friendBar').hidden = !watching; $('addGuide').hidden = !!watching;       // the how-to is about one's own computer
     if (watching) { $('friendTitle').innerHTML = ava(who, 26) + esc(L('Статистика: ', 'Statistics: ', 'Statistiques : ') + label(who)); $('friendSub').textContent = (who && who.display_name ? '@' + who.username : '') + (who && who.bio ? (who.display_name ? ' · ' : '') + who.bio : ''); }
     // my own statistics open at once from what this browser saved last time; the fresh answer replaces it when it arrives
@@ -1622,7 +1665,7 @@ var App = (function () {
   // "All time" shows the hours Steam itself shows (the tracker reads them from Steam on the computer); a game that is not
   // from Steam, and any period (7, 14, 30 days), is counted from the sessions recorded here.
   // A click on a game opens its page; a star keeps it first; a hidden game leaves the shelf until "Hidden" is switched on.
-  var libSort = 'recent', libRange = 0, libData = null, libMode = 'tiles', libHidden = false, libGame = null, libShown = [], gameSeq = 0;
+  var libSort = 'recent', libRange = 0, libData = null, libMode = 'tiles', libHidden = false, libGame = null, libShown = [], gameSeq = 0, libFind = '';
   try { if (localStorage.getItem('gametime-libview') === 'list') libMode = 'list'; } catch (e) {}
   function when(d) {
     var today = sod(new Date()), day = sod(d), diff = Math.round((today - day) / 864e5);
@@ -1695,7 +1738,8 @@ var App = (function () {
       if (!from) { g.steam = g.min > 0; g.v = g.steam ? g.min * 60 : g.t; if (g.steam) anySteam = true; }
       else { g.steam = false; g.v = 0; g.S.forEach(function (x) { var a = Math.max(x.s, from), b = x.e; if (b > a) g.v += (b - a) / 1000; }); }
     });
-    var shown = G.filter(function (g) { return (libHidden || !isHid(g)) && (!from || g.v > 0); });      // a period shows only what was recorded
+    var find = libFind.trim().toLowerCase(); $('libQ').hidden = G.length < 2;                         // the search field narrows the shelf by a part of the name
+    var shown = G.filter(function (g) { return (libHidden || !isHid(g)) && (!from || g.v > 0) && (!find || g.name.toLowerCase().indexOf(find) >= 0); });      // a period shows only what was recorded
     var sum = shown.reduce(function (a, g) { return a + g.v; }, 0);
     $('libSub').textContent = L('Игр: ', 'Games: ', 'Jeux : ') + shown.length + ' · ' + (from ? L('за ' + nDays(libRange) + ' наиграно ', 'played in ' + nDays(libRange) + ': ', 'joué en ' + nDays(libRange) + ' : ') : L('всего наиграно ', 'total time played ', 'temps de jeu total ')) + fmt(sum);
     $('libNote').textContent = (from
@@ -1709,7 +1753,7 @@ var App = (function () {
     var label = from ? L('За ' + nDays(libRange), 'In ' + nDays(libRange), 'En ' + nDays(libRange)) : L('Наиграно', 'Time played', 'Temps de jeu');
     function value(g) { return g.steam ? steamHours(g.min) : g.v > 0 ? fmt(g.v) : '<span class="muted">—</span>'; }
     var liveTag = L('идёт сейчас', 'playing now', 'en cours');
-    if (!libShown.length) { box.className = 'lib'; box.innerHTML = '<div class="empty" style="grid-column:1/-1">' + (from ? L('За этот период игр не записано.', 'No games were recorded in this period.', 'Aucun jeu enregistré sur cette période.') : L('Все игры скрыты — откройте «Вид» и нажмите «Скрытые», чтобы увидеть их.', 'All games are hidden — open “View” and press “Hidden” to see them.', 'Tous les jeux sont masqués — ouvrez « Affichage » et appuyez sur « Masqués » pour les voir.')) + '</div>'; return; }
+    if (!libShown.length) { box.className = 'lib'; box.innerHTML = '<div class="empty" style="grid-column:1/-1">' + (find ? L('По запросу ничего не найдено.', 'Nothing matches the search.', 'Aucun résultat pour cette recherche.') : from ? L('За этот период игр не записано.', 'No games were recorded in this period.', 'Aucun jeu enregistré sur cette période.') : L('Все игры скрыты — откройте «Вид» и нажмите «Скрытые», чтобы увидеть их.', 'All games are hidden — open “View” and press “Hidden” to see them.', 'Tous les jeux sont masqués — ouvrez « Affichage » et appuyez sur « Masqués » pour les voir.')) + '</div>'; return; }
     if (libMode === 'list') {
       box.className = 'card';
       box.innerHTML = '<table><tr><th>' + L('Игра', 'Game', 'Jeu') + '</th><th>' + label + '</th><th>' + L('Последний запуск', 'Last launched', 'Dernier lancement') + '</th><th class="r m-hide">' + L('Запусков', 'Sessions', 'Sessions') + '</th></tr>' +
@@ -2029,7 +2073,17 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 40, d: '31.12.2026', t: ['Поиск в библиотеке и «Друзья» в две колонки', 'Search in the library and “Friends” in two columns', 'Recherche dans la bibliothèque et « Amis » sur deux colonnes'], items: [
+      ['В «Библиотеке» появилось поле «Поиск по играм»: начните вводить название — на полке останутся подходящие игры. Картинка в плитке теперь стоит в рамке.',
+       'The “Library” has a “Search games” field: start typing a name and only the matching games stay on the shelf. A tile’s picture now sits in a frame.',
+       'La « Bibliothèque » a un champ « Rechercher un jeu » : commencez à saisir un nom et seuls les jeux correspondants restent sur l’étagère. L’image d’une vignette est désormais encadrée.'],
+      ['В «Друзьях» в широком окне «Таблица недели» и «Общие игры» стоят слева, а «Лента» — справа: страница стала короче.',
+       'In “Friends”, in a wide window the “Leaderboard of the week” and “Games in common” stand on the left and the “Feed” on the right: the page is shorter.',
+       'Dans « Amis », dans une fenêtre large, le « Classement de la semaine » et les « Jeux en commun » sont à gauche et le « Fil d’activité » à droite : la page est plus courte.'] ] },
     { id: 39, d: '31.12.2026', t: ['Игры рядом с графиком', 'Games beside the chart', 'Les jeux à côté du graphique'], items: [
+      ['Под графиком — строка «Среди друзей за неделю»: первые трое по времени с понедельника и ваше место, кнопка «Сравнить подробно» открывает раздел «Друзья». Строка видна, если у вас есть друзья.',
+       'Under the chart there is a line, “Among friends this week”: the first three by time since Monday and your own place; the “Compare in detail” button opens the “Friends” section. The line is shown if you have friends.',
+       'Sous le graphique, une ligne « Parmi les amis cette semaine » : les trois premiers selon le temps depuis lundi et votre propre rang ; le bouton « Comparer en détail » ouvre la rubrique « Amis ». La ligne s’affiche si vous avez des amis.'],
       ['В «Статистике» рядом с графиком «По дням» появился короткий список «Игры за период»: картинка игры, наигранное время и полоска её доли. Подробная таблица игр осталась ниже. В узком окне и на телефоне список стоит под графиком.',
        'In “Statistics”, beside the “By day” chart there is now a short list, “Games in the period”: the game’s picture, the time played and a bar of its share. The detailed table of games stays below. In a narrow window and on a phone the list stands under the chart.',
        'Dans « Statistiques », à côté du graphique « Par jour », une courte liste « Jeux sur la période » est apparue : l’image du jeu, le temps joué et une barre de sa part. Le tableau détaillé des jeux reste en dessous. Dans une fenêtre étroite et sur téléphone, la liste se place sous le graphique.'] ] },
@@ -2824,7 +2878,7 @@ var App = (function () {
       $('auth').hidden = true; $('main').hidden = false; watching = null;
       var want = location.hash.slice(1);             // a link may open a section directly: …/#friends, …/#settings
       if (invite && invite.toLowerCase() === me.username.toLowerCase()) inviteDrop();          // one's own link
-      go(invite ? 'friends' : want === 'friends' || want === 'settings' ? want : 'stats'); if (view !== 'friends') loadLinks().catch(function () {});
+      go(invite ? 'friends' : want === 'friends' || want === 'settings' ? want : 'stats'); if (view !== 'friends' && view !== 'stats') loadLinks().catch(function () {});   // statistics read the links themselves, see drawAmong()
       clearInterval(noteTimer); noteTimer = setInterval(pollNotes, 180000); pollNotes();
       clearInterval(chatsTimer); chatsTimer = setInterval(function () { if (!document.hidden || bnOn()) loadChats(); }, 30000); loadChats();
       Api.rpc('is_owner').then(function (r) { if (me) $('ownerTab').hidden = r !== true; }, function () {});   /* the owner's tab: the server decides, and it answers the numbers to the owner only */
@@ -2857,7 +2911,7 @@ var App = (function () {
     // an open drop-down closes on a click anywhere else and on Esc
     document.addEventListener('click', function (e) { var p = e.composedPath ? e.composedPath() : []; if (!p.some(function (n) { return n.classList && n.classList.contains('drop'); })) libClose(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (win) closeWin(); else if (!$('chat').hidden) openChat(false); else libClose(); } });
-    $('gear').addEventListener('click', function () { openWin('set'); }); $('gear2').addEventListener('click', function () { openWin('set'); }); $('achBtn').addEventListener('click', function () { openWin('ach'); });
+    $('gear').addEventListener('click', function () { openWin('set'); }); $('gear2').addEventListener('click', function () { openWin('set'); }); $('amongGo').addEventListener('click', function () { go('friends'); }); $('libQ').addEventListener('input', function () { libFind = this.value; drawLibrary(); }); $('achBtn').addEventListener('click', function () { openWin('ach'); });
     $('setClose').addEventListener('click', closeWin); $('achClose').addEventListener('click', closeWin);
     $('addOpen').addEventListener('click', function () { openWin('add'); }); $('addClose').addEventListener('click', closeWin);
     ['v-settings', 'achWin', 'addWin'].forEach(function (id) { $(id).addEventListener('mousedown', function (e) { if (e.target === this) closeWin(); }); });
