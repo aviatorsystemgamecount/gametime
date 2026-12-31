@@ -442,6 +442,12 @@
       <div class="row" style="margin-top:16px"><button class="btn" type="button" id="setSave" data-en="Save" data-fr="Enregistrer">Сохранить</button></div>
       <div class="msg" id="setMsg" role="status"></div>
     </div>
+    <div class="card form" id="discCard">
+      <h2>Discord</h2>
+      <div class="h2s" data-en="Show in your Discord profile what you are playing, and post the week’s totals to a channel of your server. This is set up in the tracker program on your computer." data-fr="Affichez dans votre profil Discord à quoi vous jouez, et publiez le bilan de la semaine dans un salon de votre serveur. Cela se règle dans le programme de suivi sur votre ordinateur.">Показывать в профиле Discord, во что вы играете, и присылать итоги недели в канал вашего сервера. Настраивается в программе учёта на вашем компьютере.</div>
+      <a class="btn" href="agcount://discord" style="text-decoration:none;display:inline-block" data-en="Open the Discord link" data-fr="Ouvrir la liaison Discord">Открыть привязку Discord</a>
+      <div class="h2s" style="margin-top:8px" data-en="If the button does nothing: right-click the AGCOUNT icon near the clock → “Settings” → “Discord…”. Needs tracker version 3.15 or newer." data-fr="Si le bouton ne fait rien : clic droit sur l’icône AGCOUNT près de l’horloge → « Paramètres » → « Discord… ». Nécessite le programme de suivi 3.15 ou plus récent.">Если кнопка ничего не делает: правый щелчок по значку AGCOUNT возле часов → «Настройки» → «Discord…». Нужна программа учёта версии 3.15 или новее.</div>
+    </div>
     <div class="card form" id="privCard">
       <h2 data-en="Privacy" data-fr="Confidentialité">Приватность</h2>
       <div class="h2s" data-en="What your friends and strangers can see" data-fr="Ce que vos amis et les inconnus peuvent voir">Что видят друзья и посторонние</div>
@@ -1768,6 +1774,8 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 27, d: '31.12.2026', t: ['Discord в настройках', 'Discord in Settings', 'Discord dans les paramètres'], items: [
+      ['В «Настройках» (шестерёнка) появился раздел Discord с кнопкой «Открыть привязку Discord» — она открывает окно программы учёта, где включается статус в профиле и итоги недели в канал. Нужна программа версии 3.15.', 'Settings (the gear) now have a Discord section with the button “Open the Discord link” — it opens the tracker’s window where the profile status and the week’s totals for a channel are switched on. Needs tracker version 3.15.', 'Les paramètres (la roue dentée) ont désormais une section Discord avec le bouton « Ouvrir la liaison Discord » — il ouvre la fenêtre du programme de suivi où l’on active le statut du profil et le bilan de la semaine pour un salon. Nécessite le programme 3.15.']] },
     { id: 26, d: '31.12.2026', t: ['Исправление: окно приложения', 'Fix: the app window', 'Correctif : la fenêtre de l’application'], items: [
       ['Программа учёта 3.14: если окно приложения закрыть и открыть снова, оно опять открывается как приложение. Раньше со второго раза страница открывалась в окне браузера.', 'Tracker 3.14: when the app window is closed and opened again, it opens as the app again. Before, the second time the page opened in a browser window.', 'Programme de suivi 3.14 : si l’on ferme puis rouvre la fenêtre de l’application, elle s’ouvre de nouveau comme application. Auparavant, la deuxième fois, la page s’ouvrait dans une fenêtre du navigateur.']] },
     { id: 25, d: '31.12.2026', t: ['Discord: статус в профиле', 'Discord: status in your profile', 'Discord : statut dans votre profil'], items: [
