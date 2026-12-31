@@ -300,7 +300,9 @@
     <button class="btn" type="submit" id="authBtn">Войти</button>
     <div class="lockerr" id="authErr" role="alert"></div>
     <div class="locksub" id="inviteNote" style="margin:8px 0 0" hidden></div>
+    <div class="locksub" id="upTerms" style="margin:8px 0 0" hidden data-en="By signing up you accept the terms of use and the privacy text below." data-fr="En vous inscrivant, vous acceptez les conditions d’utilisation et le texte de confidentialité ci-dessous.">Регистрируясь, вы принимаете условия использования и текст о конфиденциальности — ссылки ниже.</div>
     <div style="text-align:center;margin-top:4px"><select class="ghost langsel" data-full="1" aria-label="Язык / Language / Langue"></select></div>
+    <div style="text-align:center;margin-top:10px;font-size:12px"><a href="legal.html#terms" style="color:var(--ink2)" data-en="Terms of use" data-fr="Conditions d’utilisation">Условия использования</a> · <a href="legal.html#privacy" style="color:var(--ink2)" data-en="Privacy" data-fr="Confidentialité">Конфиденциальность</a></div>
   </form>
 </div>
 
@@ -515,6 +517,7 @@
       <div class="h2s" data-en="Everything the service keeps about you can be downloaded as a file — or deleted together with the account." data-fr="Tout ce que le service conserve sur vous peut être téléchargé dans un fichier — ou supprimé avec le compte.">Всё, что сервис хранит о вас, можно скачать файлом — или удалить вместе с аккаунтом.</div>
       <div class="row"><button class="ghost" type="button" id="expAll" data-en="Download everything (JSON)" data-fr="Tout télécharger (JSON)">Скачать всё (JSON)</button><button class="ghost" type="button" id="expCsv" data-en="Sessions as a table (CSV)" data-fr="Sessions en tableau (CSV)">Сессии таблицей (CSV)</button></div>
       <div class="msg" id="expMsg" role="status"></div>
+      <div style="font-size:12px;margin:2px 0 8px"><a href="legal.html#terms" style="color:var(--ink2)" data-en="Terms of use" data-fr="Conditions d’utilisation">Условия использования</a> · <a href="legal.html#privacy" style="color:var(--ink2)" data-en="Privacy" data-fr="Confidentialité">Конфиденциальность</a></div>
       <div style="border-top:1px solid var(--grid);margin-top:6px;padding-top:12px">
         <button class="ghost danger" type="button" id="delOpen" data-en="Delete the account…" data-fr="Supprimer le compte…">Удалить аккаунт…</button>
         <div id="delBox" hidden>
@@ -1857,6 +1860,9 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 32, d: '31.12.2026', t: ['Конфиденциальность и условия использования', 'Privacy and terms of use', 'Confidentialité et conditions d’utilisation'], items: [
+      ['Появилась страница, где простыми словами написано, какие данные хранит сервис, кто их видит, каким сторонним службам они передаются и как всё удалить. Ссылки — на экране входа и в Настройках, в карточке «Мои данные».', 'There is now a page that says in plain words what data the service keeps, who sees it, which outside services receive it and how to delete everything. The links are on the sign-in screen and in Settings, in the “My data” card.', 'Une page explique désormais en termes simples quelles données le service conserve, qui les voit, quels services tiers les reçoivent et comment tout supprimer. Les liens sont sur l’écran de connexion et dans les Réglages, dans la carte « Mes données ».'],
+      ['Там же — условия использования: что можно и чего нельзя делать в сервисе.', 'The same page has the terms of use: what is and is not allowed in the service.', 'La même page contient les conditions d’utilisation : ce qui est permis ou non dans le service.'] ] },
     { id: 31, d: '31.12.2026', t: ['Вход по имени стал безопаснее', 'Signing in by user name is safer', 'La connexion par nom d’utilisateur est plus sûre'], items: [
       ['Раньше по имени пользователя можно было узнать адрес почты, на который зарегистрирован аккаунт. Теперь сервер не выдаёт адрес никому, кто не знает пароля.', 'Before, the e-mail address an account was registered with could be found out from its user name. Now the server gives the address to nobody who does not know the password.', 'Auparavant, on pouvait découvrir l’adresse e-mail d’un compte à partir de son nom d’utilisateur. Désormais, le serveur ne donne l’adresse à personne qui ne connaît pas le mot de passe.'],
       ['Защита от подбора пароля: после 10 неверных попыток входа по имени вход по этому имени закрывается на 15 минут. Вход по адресу почты в это время работает. Нужна программа учёта версии 3.18 — она обновится сама.', 'Protection against password guessing: after 10 wrong attempts to sign in by a user name, signing in by that name is closed for 15 minutes. Signing in by e-mail address works meanwhile. Needs tracker version 3.18 — it updates by itself.', 'Protection contre le devinage du mot de passe : après 10 tentatives incorrectes avec un nom d’utilisateur, la connexion par ce nom est fermée pendant 15 minutes. La connexion par adresse e-mail fonctionne entre-temps. Nécessite le programme 3.18 — il se met à jour tout seul.']] },
@@ -2510,7 +2516,7 @@ var App = (function () {
   function setMode(m) {
     mode = m;
     Array.prototype.forEach.call($('authTabs').querySelectorAll('button'), function (b) { b.className = b.getAttribute('data-m') === m ? 'on' : ''; });
-    $('upOnly').hidden = m !== 'up'; $('passHint').hidden = m !== 'up';
+    $('upOnly').hidden = m !== 'up'; $('passHint').hidden = m !== 'up'; $('upTerms').hidden = m !== 'up';
     $('authBtn').textContent = m === 'up' ? L('Зарегистрироваться', 'Sign up', 'S’inscrire') : L('Войти', 'Sign in', 'Se connecter');
     $('auMailLabel').textContent = m === 'up' ? L('Электронная почта', 'E-mail', 'E-mail') : L('Почта или имя пользователя', 'E-mail or user name', 'E-mail ou nom d’utilisateur');
     $('auMail').setAttribute('autocomplete', m === 'up' ? 'email' : 'username');

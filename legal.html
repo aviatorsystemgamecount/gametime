@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="ru" data-l="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0b0b">
+<title>AGCOUNT — конфиденциальность и условия</title>
+<link rel="icon" href="favicon.png">
+<style>
+  :root { color-scheme: dark; --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c; --border: #303030; --gold: #e0b354; }
+  html[data-theme=light] { color-scheme: light; --page: #f4f3ef; --surface: #ffffff; --ink: #1b1b1b; --ink2: #5f5f5f; --border: #dcdad3; --gold: #8a6410; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 24px 20px 64px; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  a { color: var(--gold); }
+  .back { text-decoration: none; font-weight: 600; }
+  select { background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; font: inherit; }
+  nav { margin: 18px 0 6px; display: flex; gap: 16px; flex-wrap: wrap; }
+  h1 { font-size: 24px; margin: 34px 0 4px; line-height: 1.25; }
+  h2 { font-size: 16px; margin: 24px 0 6px; }
+  p, li { color: var(--ink); } p { margin: 8px 0; } ul { margin: 8px 0; padding-left: 22px; } li { margin: 4px 0; }
+  .date { color: var(--ink2); font-size: 13px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 4px 20px 16px; margin-top: 12px; }
+  [data-lang] { display: none; }
+  html[data-l=ru] [data-lang=ru], html[data-l=en] [data-lang=en], html[data-l=fr] [data-lang=fr] { display: block; }
+  html[data-l=ru] span[data-lang=ru], html[data-l=en] span[data-lang=en], html[data-l=fr] span[data-lang=fr] { display: inline; }
+</style>
+<script>
+  (function () {
+    var l = 'ru', t = 'dark';
+    try { var m = /[?&]lang=([a-z]{2})\b/.exec(location.search); l = (m && m[1]) || localStorage.getItem('gametime-lang') || 'ru'; t = localStorage.getItem('gametime-theme') || 'dark'; } catch (e) {}
+    if (l !== 'en' && l !== 'fr') l = 'ru';
+    var light = t === 'light' || (t === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches);
+    var r = document.documentElement; r.setAttribute('data-l', l); r.setAttribute('lang', l); if (light) r.setAttribute('data-theme', 'light');
+  })();
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="back" href="./"><span data-lang="ru">← Вернуться в AGCOUNT</span><span data-lang="en">← Back to AGCOUNT</span><span data-lang="fr">← Retour à AGCOUNT</span></a>
+    <select id="lang" aria-label="Язык / Language / Langue"><option value="ru">Русский</option><option value="en">English</option><option value="fr">Français</option></select>
+  </div>
+  <nav>
+    <a href="#privacy"><span data-lang="ru">Конфиденциальность</span><span data-lang="en">Privacy</span><span data-lang="fr">Confidentialité</span></a>
+    <a href="#terms"><span data-lang="ru">Условия использования</span><span data-lang="en">Terms of use</span><span data-lang="fr">Conditions d’utilisation</span></a>
+  </nav>
+
+  <!-- ===================== Русский ===================== -->
+  <div data-lang="ru">
+    <h1 id="privacy">Конфиденциальность</h1>
+    <div class="date">Действует с 31 декабря 2026 года</div>
+    <div class="card">
+      <h2>1. Кто ведёт сервис</h2>
+      <p>AGCOUNT — бесплатный некоммерческий проект частного лица (далее — «владелец»). Сервис состоит из сайта и программы учёта для Windows. Связаться с владельцем можно через кнопку обратной связи внутри сервиса.</p>
+
+      <h2>2. Какие данные хранятся</h2>
+      <ul>
+        <li><b>Аккаунт:</b> адрес электронной почты, имя пользователя, пароль. Пароль хранится только в виде необратимого отпечатка; прочитать его не может никто, включая владельца. Отображаемое имя, картинка профиля и текст «о себе» — если вы их укажете.</li>
+        <li><b>Игровое время:</b> его присылает программа AGCOUNT с вашего компьютера — название игры, начало и конец каждой игровой сессии, активное время, имя компьютера и признак «играет сейчас». Также список найденных на компьютере игр Steam с их номерами в Steam и временем, которое показывает Steam, и игры, которые вы добавили вручную.</li>
+        <li><b>Друзья и чаты:</b> заявки в друзья, список друзей, чаты и сообщения в них. Сообщения хранятся на сервере в открытом виде (без сквозного шифрования) и видны участникам чата.</li>
+        <li><b>Настройки:</b> оформление, язык, уведомления, настройки приватности и подобное.</li>
+        <li><b>Сеансы входа:</b> для каждого входа — время, сетевой адрес (IP) и тип браузера или программы. Вы видите их в настройках, в разделе «Мои сеансы», и можете завершить любой.</li>
+        <li><b>Обратная связь:</b> текст сообщения, страница, с которой оно отправлено, язык и тип браузера. Владелец читает сообщения вместе с вашим именем пользователя.</li>
+        <li><b>Отчёты об ошибках программы</b> — только если вы сами включили их в меню программы: версия программы, сборка Windows, язык и текст ошибки, из которого убраны имя пользователя Windows, имя компьютера и пути к папкам.</li>
+        <li><b>Записи защиты:</b> неудачные попытки входа по имени пользователя (имя и сетевой адрес) — хранятся не дольше суток; дневные счётчики действий, нужные для ограничений против спама.</li>
+      </ul>
+      <p>Программа учёта смотрит только на то, какая игра запущена и активно ли её окно. Она не читает ваши файлы, переписку и нажатия клавиш и не делает снимков экрана. Учёт программ, не являющихся играми, выключен.</p>
+
+      <h2>3. Что хранится на вашем устройстве</h2>
+      <ul>
+        <li>В браузере — данные входа, язык, оформление и сохранённая копия последних данных, чтобы сайт открывался без связи. Рекламных и следящих файлов cookie нет, сторонней аналитики нет.</li>
+        <li>В папке программы — список сессий, настройки и журнал работы. Адрес канала Discord, если вы его указали, хранится только на вашем компьютере и на сервер AGCOUNT не передаётся.</li>
+      </ul>
+
+      <h2>4. Кто видит ваши данные</h2>
+      <ul>
+        <li><b>Вы</b> — всё.</li>
+        <li><b>Друзья</b> — ваше игровое время и игры, если вы не закрыли их от друзей; что вы играете прямо сейчас — если это не выключено в настройках приватности. Игры, отмеченные как скрытые, не видит никто, кроме вас.</li>
+        <li><b>Все, у кого есть ссылка</b> — только если вы сами включили открытый профиль. По умолчанию он выключен.</li>
+        <li><b>Другие пользователи</b> могут найти вас по имени пользователя и увидеть отображаемое имя и картинку профиля. Адрес почты не показывается никому.</li>
+        <li><b>Владелец</b> имеет технический доступ к базе данных для обслуживания сервиса, видит общую статистику, обратную связь и отчёты об ошибках.</li>
+      </ul>
+      <p>Данные не продаются, не передаются рекламодателям и не используются для рекламы.</p>
+
+      <h2>5. Сторонние службы</h2>
+      <ul>
+        <li><b>Supabase</b> — хранение базы данных и вход в аккаунт. Здесь находятся все данные из раздела 2.</li>
+        <li><b>GitHub Pages</b> — размещение сайта и файла программы. Как любой веб-сервер, получает ваш сетевой адрес при открытии сайта.</li>
+        <li><b>Steam (Valve)</b> — картинки игр загружаются с серверов Steam; программа запрашивает в магазине Steam название игры по её номеру. Steam при этом получает ваш сетевой адрес.</li>
+        <li><b>country.is</b> — когда вы открываете «Мои сеансы», сетевые адреса ваших сеансов отправляются в эту службу, чтобы показать страну.</li>
+        <li><b>Discord</b> — только если вы включили привязку: статус передаётся программе Discord на вашем компьютере, недельные итоги — в указанный вами канал.</li>
+      </ul>
+      <p>Серверы этих служб могут находиться в других странах.</p>
+
+      <h2>6. Сколько хранятся данные</h2>
+      <p>Пока существует аккаунт. Удаление аккаунта (Настройки → «Мои данные») сразу стирает с сервера аккаунт и всё, что с ним связано. Владелец ежедневно делает резервную копию базы на своём компьютере; пароли в неё не входят. Копии хранятся 30 дней, поэтому удалённые данные могут оставаться в них до 30 дней.</p>
+
+      <h2>7. Ваши возможности</h2>
+      <ul>
+        <li>Скачать все свои данные файлом: Настройки → «Мои данные».</li>
+        <li>Изменить данные профиля и настройки приватности.</li>
+        <li>Удалить аккаунт вместе со всеми данными.</li>
+        <li>Задать вопрос или попросить о чём-то владельца через обратную связь.</li>
+      </ul>
+
+      <h2>8. Возраст</h2>
+      <p>Сервис не предназначен для детей младше 13 лет.</p>
+
+      <h2>9. Изменения</h2>
+      <p>О существенных изменениях этого текста сообщается в разделе «Что нового». Дата вверху показывает, с какого дня действует текущая редакция.</p>
+    </div>
+
+    <h1 id="terms">Условия использования</h1>
+    <div class="date">Действуют с 31 декабря 2026 года</div>
+    <div class="card">
+      <h2>1. Что это за сервис</h2>
+      <p>AGCOUNT ведёт учёт времени в играх и позволяет сравнивать его с друзьями. Сервис бесплатный, некоммерческий и находится в разработке. Регистрируясь, вы принимаете эти условия.</p>
+
+      <h2>2. Аккаунт</h2>
+      <ul>
+        <li>Пользоваться сервисом можно с 13 лет.</li>
+        <li>Один аккаунт — для одного человека. Берегите пароль и не передавайте его другим.</li>
+        <li>Удалить аккаунт можно в любой момент в настройках.</li>
+      </ul>
+
+      <h2>3. Чего делать нельзя</h2>
+      <ul>
+        <li>Пытаться получить доступ к чужим аккаунтам и данным, обходить ограничения и защиту сервиса.</li>
+        <li>Рассылать спам, массово отправлять заявки и сообщения, перегружать сервис автоматическими запросами.</li>
+        <li>Оскорблять, преследовать и запугивать других пользователей.</li>
+        <li>Выдавать себя за другого человека.</li>
+        <li>Размещать в имени, картинке профиля, описании и сообщениях незаконные, оскорбительные и непристойные материалы.</li>
+      </ul>
+      <p>Аккаунт, нарушающий эти правила, может быть ограничен или удалён.</p>
+
+      <h2>4. Ваши материалы</h2>
+      <p>Всё, что вы размещаете (имя, картинка, сообщения), остаётся вашим. Вы разрешаете сервису хранить это и показывать другим в пределах ваших настроек приватности.</p>
+
+      <h2>5. Программа учёта</h2>
+      <ul>
+        <li>Программа бесплатна и работает на Windows. Она сама загружает и устанавливает свои обновления; подлинность каждого обновления проверяется.</li>
+        <li>У программы пока нет платного сертификата издателя, поэтому Windows может показать предупреждение при первом запуске.</li>
+        <li>Программу можно в любой момент остановить и удалить.</li>
+      </ul>
+
+      <h2>6. Чужие названия и изображения</h2>
+      <p>AGCOUNT не связан с Valve, Steam, Discord и издателями игр и не одобрен ими. Названия и изображения игр принадлежат их владельцам.</p>
+
+      <h2>7. Без гарантий</h2>
+      <p>Сервис предоставляется «как есть». Возможны ошибки, перерывы в работе, неточности в учёте и потеря данных; сервис может быть изменён или закрыт. В пределах, допускаемых законом, владелец не несёт ответственности за ущерб, связанный с использованием сервиса.</p>
+
+      <h2>8. Изменения условий</h2>
+      <p>Об изменениях сообщается в разделе «Что нового». Продолжая пользоваться сервисом после изменения, вы принимаете новую редакцию.</p>
+    </div>
+  </div>
+
+  <!-- ===================== English ===================== -->
+  <div data-lang="en">
+    <h1 id="privacy-en">Privacy</h1>
+    <div class="date">In effect from 31 December 2026</div>
+    <div class="card">
+      <h2>1. Who runs the service</h2>
+      <p>AGCOUNT is a free, non-commercial project of a private person (“the owner”). The service is a website and a tracking program for Windows. You can reach the owner through the feedback button inside the service.</p>
+
+      <h2>2. What is kept</h2>
+      <ul>
+        <li><b>Account:</b> e-mail address, user name, password. The password is kept only as a one-way fingerprint; nobody, the owner included, can read it. A display name, a profile picture and an “about” text, if you give them.</li>
+        <li><b>Game time:</b> sent by the AGCOUNT program from your computer — the name of the game, the start and end of each session, the active time, the name of the computer and a “playing now” mark. Also the list of Steam games found on the computer with their Steam numbers and the time Steam shows, and the games you added by hand.</li>
+        <li><b>Friends and chats:</b> friend requests, the list of friends, chats and their messages. Messages are kept on the server as plain text (no end-to-end encryption) and are seen by the members of the chat.</li>
+        <li><b>Settings:</b> appearance, language, notifications, privacy settings and the like.</li>
+        <li><b>Sign-in sessions:</b> for each sign-in, the time, the network (IP) address and the kind of browser or program. You see them in the settings under “My sessions” and can end any of them.</li>
+        <li><b>Feedback:</b> the text, the page it was sent from, the language and the kind of browser. The owner reads feedback together with your user name.</li>
+        <li><b>Error reports of the program</b> — only if you switched them on in the program’s menu: the program version, the Windows build, the language and the error text with the Windows user name, the computer name and folder paths removed.</li>
+        <li><b>Protection records:</b> failed attempts to sign in by a user name (the name and the network address), kept for no longer than a day; daily counters of actions needed for the limits against spam.</li>
+      </ul>
+      <p>The tracking program only looks at which game is running and whether its window is active. It does not read your files, messages or keystrokes and takes no screenshots. Tracking of programs that are not games is switched off.</p>
+
+      <h2>3. What is kept on your device</h2>
+      <ul>
+        <li>In the browser: the sign-in, the language, the appearance and a saved copy of the latest data, so that the site opens with no connection. There are no advertising or tracking cookies and no third-party analytics.</li>
+        <li>In the program’s folder: the list of sessions, the settings and a work log. The address of a Discord channel, if you gave one, is kept only on your computer and is not sent to the AGCOUNT server.</li>
+      </ul>
+
+      <h2>4. Who sees your data</h2>
+      <ul>
+        <li><b>You</b> — everything.</li>
+        <li><b>Friends</b> — your game time and games, unless you closed them to friends; what you are playing right now, unless you switched that off in the privacy settings. Games marked as hidden are seen by nobody but you.</li>
+        <li><b>Anyone with the link</b> — only if you switched the public profile on yourself. It is off by default.</li>
+        <li><b>Other users</b> can find you by your user name and see your display name and profile picture. The e-mail address is shown to nobody.</li>
+        <li><b>The owner</b> has technical access to the database to maintain the service and sees overall statistics, feedback and error reports.</li>
+      </ul>
+      <p>The data is not sold, not given to advertisers and not used for advertising.</p>
+
+      <h2>5. Outside services</h2>
+      <ul>
+        <li><b>Supabase</b> — keeps the database and handles signing in. Everything from section 2 is there.</li>
+        <li><b>GitHub Pages</b> — hosts the website and the program file. Like any web server, it receives your network address when you open the site.</li>
+        <li><b>Steam (Valve)</b> — game pictures are loaded from Steam’s servers; the program asks the Steam store for the name of a game by its number. Steam receives your network address in the process.</li>
+        <li><b>country.is</b> — when you open “My sessions”, the network addresses of your sessions are sent to this service to show the country.</li>
+        <li><b>Discord</b> — only if you switched the link on: the status goes to the Discord program on your computer, the weekly totals to the channel you named.</li>
+      </ul>
+      <p>The servers of these services may be in other countries.</p>
+
+      <h2>6. How long the data is kept</h2>
+      <p>For as long as the account exists. Deleting the account (Settings → “My data”) at once erases the account and everything tied to it from the server. The owner makes a daily backup copy of the database on the owner’s computer; passwords are not in it. Copies are kept for 30 days, so deleted data may remain in them for up to 30 days.</p>
+
+      <h2>7. What you can do</h2>
+      <ul>
+        <li>Download all your data as a file: Settings → “My data”.</li>
+        <li>Change your profile and privacy settings.</li>
+        <li>Delete the account together with all its data.</li>
+        <li>Ask the owner a question or make a request through feedback.</li>
+      </ul>
+
+      <h2>8. Age</h2>
+      <p>The service is not meant for children under 13.</p>
+
+      <h2>9. Changes</h2>
+      <p>Significant changes to this text are announced under “What’s new”. The date at the top shows the day the current version took effect.</p>
+    </div>
+
+    <h1 id="terms-en">Terms of use</h1>
+    <div class="date">In effect from 31 December 2026</div>
+    <div class="card">
+      <h2>1. What the service is</h2>
+      <p>AGCOUNT keeps track of time spent in games and lets you compare it with friends. The service is free, non-commercial and still in development. By signing up you accept these terms.</p>
+
+      <h2>2. Account</h2>
+      <ul>
+        <li>You may use the service from the age of 13.</li>
+        <li>One account is for one person. Keep your password safe and do not give it to others.</li>
+        <li>You can delete the account at any time in the settings.</li>
+      </ul>
+
+      <h2>3. What is not allowed</h2>
+      <ul>
+        <li>Trying to get into other people’s accounts and data, or getting round the limits and protection of the service.</li>
+        <li>Sending spam, mass requests and messages, or overloading the service with automated requests.</li>
+        <li>Insulting, harassing or threatening other users.</li>
+        <li>Pretending to be another person.</li>
+        <li>Putting unlawful, offensive or obscene material into a name, a profile picture, a description or messages.</li>
+      </ul>
+      <p>An account that breaks these rules may be restricted or deleted.</p>
+
+      <h2>4. Your material</h2>
+      <p>Everything you put in (a name, a picture, messages) stays yours. You allow the service to keep it and show it to others within your privacy settings.</p>
+
+      <h2>5. The tracking program</h2>
+      <ul>
+        <li>The program is free and runs on Windows. It downloads and installs its own updates; each update is checked to be genuine.</li>
+        <li>The program has no paid publisher certificate yet, so Windows may show a warning on the first start.</li>
+        <li>You can stop and remove the program at any time.</li>
+      </ul>
+
+      <h2>6. Other people’s names and images</h2>
+      <p>AGCOUNT is not connected with or endorsed by Valve, Steam, Discord or game publishers. The names and images of games belong to their owners.</p>
+
+      <h2>7. No warranty</h2>
+      <p>The service is provided “as is”. There may be errors, interruptions, inaccurate tracking and loss of data; the service may be changed or closed. To the extent the law allows, the owner is not liable for damage connected with the use of the service.</p>
+
+      <h2>8. Changes to the terms</h2>
+      <p>Changes are announced under “What’s new”. By continuing to use the service after a change you accept the new version.</p>
+    </div>
+  </div>
+
+  <!-- ===================== Français ===================== -->
+  <div data-lang="fr">
+    <h1 id="privacy-fr">Confidentialité</h1>
+    <div class="date">En vigueur à partir du 31 décembre 2026</div>
+    <div class="card">
+      <h2>1. Qui gère le service</h2>
+      <p>AGCOUNT est un projet gratuit et non commercial d’un particulier (« le propriétaire »). Le service se compose d’un site et d’un programme de suivi pour Windows. Vous pouvez joindre le propriétaire par le bouton de retour d’avis dans le service.</p>
+
+      <h2>2. Ce qui est conservé</h2>
+      <ul>
+        <li><b>Compte :</b> adresse e-mail, nom d’utilisateur, mot de passe. Le mot de passe n’est conservé que sous forme d’empreinte irréversible ; personne, pas même le propriétaire, ne peut le lire. Un nom affiché, une image de profil et un texte « à propos », si vous les indiquez.</li>
+        <li><b>Temps de jeu :</b> envoyé par le programme AGCOUNT depuis votre ordinateur — le nom du jeu, le début et la fin de chaque session, le temps actif, le nom de l’ordinateur et la mention « joue en ce moment ». Également la liste des jeux Steam trouvés sur l’ordinateur avec leurs numéros Steam et le temps indiqué par Steam, ainsi que les jeux ajoutés à la main.</li>
+        <li><b>Amis et discussions :</b> demandes d’amis, liste d’amis, discussions et leurs messages. Les messages sont conservés sur le serveur en clair (sans chiffrement de bout en bout) et sont visibles par les membres de la discussion.</li>
+        <li><b>Réglages :</b> apparence, langue, notifications, réglages de confidentialité, etc.</li>
+        <li><b>Sessions de connexion :</b> pour chaque connexion, l’heure, l’adresse réseau (IP) et le type de navigateur ou de programme. Vous les voyez dans les réglages, sous « Mes sessions », et pouvez mettre fin à chacune.</li>
+        <li><b>Retours d’avis :</b> le texte, la page d’où il a été envoyé, la langue et le type de navigateur. Le propriétaire lit les retours avec votre nom d’utilisateur.</li>
+        <li><b>Rapports d’erreurs du programme</b> — uniquement si vous les avez activés dans le menu du programme : la version du programme, la version de Windows, la langue et le texte de l’erreur, d’où sont retirés le nom d’utilisateur Windows, le nom de l’ordinateur et les chemins des dossiers.</li>
+        <li><b>Données de protection :</b> les tentatives de connexion échouées par nom d’utilisateur (le nom et l’adresse réseau), conservées un jour au plus ; des compteurs quotidiens d’actions, nécessaires aux limites contre le spam.</li>
+      </ul>
+      <p>Le programme de suivi regarde seulement quel jeu est lancé et si sa fenêtre est active. Il ne lit ni vos fichiers, ni vos messages, ni vos frappes au clavier, et ne fait aucune capture d’écran. Le suivi des programmes qui ne sont pas des jeux est désactivé.</p>
+
+      <h2>3. Ce qui est conservé sur votre appareil</h2>
+      <ul>
+        <li>Dans le navigateur : la connexion, la langue, l’apparence et une copie des dernières données, pour que le site s’ouvre sans connexion. Il n’y a ni cookies publicitaires ou de pistage, ni outil d’analyse tiers.</li>
+        <li>Dans le dossier du programme : la liste des sessions, les réglages et un journal. L’adresse d’un salon Discord, si vous en avez indiqué une, n’est conservée que sur votre ordinateur et n’est pas envoyée au serveur d’AGCOUNT.</li>
+      </ul>
+
+      <h2>4. Qui voit vos données</h2>
+      <ul>
+        <li><b>Vous</b> — tout.</li>
+        <li><b>Vos amis</b> — votre temps de jeu et vos jeux, sauf si vous les avez fermés aux amis ; ce à quoi vous jouez en ce moment, sauf si vous l’avez désactivé dans les réglages de confidentialité. Les jeux marqués comme masqués ne sont vus par personne d’autre que vous.</li>
+        <li><b>Toute personne ayant le lien</b> — uniquement si vous avez vous-même activé le profil public. Il est désactivé par défaut.</li>
+        <li><b>Les autres utilisateurs</b> peuvent vous trouver par votre nom d’utilisateur et voir votre nom affiché et votre image de profil. L’adresse e-mail n’est montrée à personne.</li>
+        <li><b>Le propriétaire</b> a un accès technique à la base de données pour l’entretien du service et voit les statistiques générales, les retours d’avis et les rapports d’erreurs.</li>
+      </ul>
+      <p>Les données ne sont ni vendues, ni transmises à des annonceurs, ni utilisées pour de la publicité.</p>
+
+      <h2>5. Services tiers</h2>
+      <ul>
+        <li><b>Supabase</b> — conserve la base de données et gère la connexion. Tout ce qui figure à la section 2 s’y trouve.</li>
+        <li><b>GitHub Pages</b> — héberge le site et le fichier du programme. Comme tout serveur web, il reçoit votre adresse réseau quand vous ouvrez le site.</li>
+        <li><b>Steam (Valve)</b> — les images des jeux sont chargées depuis les serveurs de Steam ; le programme demande au magasin Steam le nom d’un jeu d’après son numéro. Steam reçoit alors votre adresse réseau.</li>
+        <li><b>country.is</b> — quand vous ouvrez « Mes sessions », les adresses réseau de vos sessions sont envoyées à ce service pour afficher le pays.</li>
+        <li><b>Discord</b> — uniquement si vous avez activé la liaison : le statut va au programme Discord de votre ordinateur, les totaux de la semaine au salon que vous avez indiqué.</li>
+      </ul>
+      <p>Les serveurs de ces services peuvent se trouver dans d’autres pays.</p>
+
+      <h2>6. Durée de conservation</h2>
+      <p>Tant que le compte existe. La suppression du compte (Réglages → « Mes données ») efface aussitôt du serveur le compte et tout ce qui y est lié. Le propriétaire fait chaque jour une copie de sauvegarde de la base sur son ordinateur ; les mots de passe n’y figurent pas. Les copies sont conservées 30 jours ; des données supprimées peuvent donc y rester jusqu’à 30 jours.</p>
+
+      <h2>7. Ce que vous pouvez faire</h2>
+      <ul>
+        <li>Télécharger toutes vos données dans un fichier : Réglages → « Mes données ».</li>
+        <li>Modifier votre profil et vos réglages de confidentialité.</li>
+        <li>Supprimer le compte avec toutes ses données.</li>
+        <li>Poser une question ou faire une demande au propriétaire par le retour d’avis.</li>
+      </ul>
+
+      <h2>8. Âge</h2>
+      <p>Le service n’est pas destiné aux enfants de moins de 13 ans.</p>
+
+      <h2>9. Modifications</h2>
+      <p>Les modifications importantes de ce texte sont annoncées dans « Quoi de neuf ». La date en haut indique le jour d’entrée en vigueur de la version actuelle.</p>
+    </div>
+
+    <h1 id="terms-fr">Conditions d’utilisation</h1>
+    <div class="date">En vigueur à partir du 31 décembre 2026</div>
+    <div class="card">
+      <h2>1. Ce qu’est le service</h2>
+      <p>AGCOUNT suit le temps passé dans les jeux et permet de le comparer avec celui de vos amis. Le service est gratuit, non commercial et encore en développement. En vous inscrivant, vous acceptez ces conditions.</p>
+
+      <h2>2. Compte</h2>
+      <ul>
+        <li>Le service peut être utilisé à partir de 13 ans.</li>
+        <li>Un compte est destiné à une seule personne. Protégez votre mot de passe et ne le donnez à personne.</li>
+        <li>Vous pouvez supprimer le compte à tout moment dans les réglages.</li>
+      </ul>
+
+      <h2>3. Ce qui est interdit</h2>
+      <ul>
+        <li>Tenter d’accéder aux comptes et aux données d’autrui, ou contourner les limites et la protection du service.</li>
+        <li>Envoyer du spam, des demandes et des messages en masse, ou surcharger le service de requêtes automatiques.</li>
+        <li>Insulter, harceler ou menacer d’autres utilisateurs.</li>
+        <li>Se faire passer pour une autre personne.</li>
+        <li>Placer des contenus illicites, offensants ou obscènes dans un nom, une image de profil, une description ou des messages.</li>
+      </ul>
+      <p>Un compte qui enfreint ces règles peut être restreint ou supprimé.</p>
+
+      <h2>4. Vos contenus</h2>
+      <p>Tout ce que vous placez (nom, image, messages) reste à vous. Vous autorisez le service à le conserver et à le montrer aux autres dans les limites de vos réglages de confidentialité.</p>
+
+      <h2>5. Le programme de suivi</h2>
+      <ul>
+        <li>Le programme est gratuit et fonctionne sous Windows. Il télécharge et installe lui-même ses mises à jour ; l’authenticité de chacune est vérifiée.</li>
+        <li>Le programme n’a pas encore de certificat d’éditeur payant ; Windows peut donc afficher un avertissement au premier lancement.</li>
+        <li>Vous pouvez arrêter et supprimer le programme à tout moment.</li>
+      </ul>
+
+      <h2>6. Noms et images de tiers</h2>
+      <p>AGCOUNT n’est ni lié à Valve, Steam, Discord ou aux éditeurs de jeux, ni approuvé par eux. Les noms et les images des jeux appartiennent à leurs propriétaires.</p>
+
+      <h2>7. Absence de garantie</h2>
+      <p>Le service est fourni « tel quel ». Des erreurs, des interruptions, un suivi inexact et des pertes de données sont possibles ; le service peut être modifié ou fermé. Dans les limites permises par la loi, le propriétaire n’est pas responsable des dommages liés à l’utilisation du service.</p>
+
+      <h2>8. Modification des conditions</h2>
+      <p>Les modifications sont annoncées dans « Quoi de neuf ». En continuant à utiliser le service après une modification, vous acceptez la nouvelle version.</p>
+    </div>
+  </div>
+</div>
+<script>
+  (function () {
+    var s = document.getElementById('lang'), r = document.documentElement;
+    s.value = r.getAttribute('data-l');
+    s.onchange = function () { r.setAttribute('data-l', s.value); r.setAttribute('lang', s.value); try { localStorage.setItem('gametime-lang', s.value); } catch (e) {} go(); };
+    // #privacy / #terms lead to the heading in the language shown
+    function go() { var h = (location.hash || '').replace('#', '').replace(/-(en|fr)$/, ''); if (h !== 'privacy' && h !== 'terms') return; var el = document.getElementById(h + (s.value === 'ru' ? '' : '-' + s.value)); if (el) el.scrollIntoView(); }
+    document.querySelector('nav').onclick = function (e) { var a = e.target.closest('a'); if (a) setTimeout(go, 0); };
+    window.addEventListener('hashchange', go); go();
+  })();
+</script>
+</body>
+</html>
