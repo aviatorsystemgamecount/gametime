@@ -152,7 +152,7 @@
   .game .art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .game .live { position: absolute; left: 8px; top: 8px; background: var(--good); color: var(--ongood); font-size: 11.5px; font-weight: 700; border-radius: 6px; padding: 2px 7px; letter-spacing: 0; }
   .game .gi { padding: 10px 12px 12px; } .game .gi b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-bottom: 4px; }
-  .game .row { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--ink2); margin-top: 2px; } .game .row span:last-child { color: var(--ink); text-align: right; white-space: nowrap; }
+  .game .row { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--ink2); margin-top: 2px; } .game .row span:last-child { color: var(--ink); text-align: right; white-space: nowrap; margin-left: auto; } .game .row { row-gap: 0; }
   #reload b { font-weight: 400; }
   .sess { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--grid); } .sess:last-child { border-bottom: 0; }
   .sess .i { font-size: 24px; width: 30px; text-align: center; flex: none; } .sess .t { min-width: 0; flex: 1; } .sess .t b { font-weight: 600; } .sess .t div { color: var(--ink2); font-size: 12.5px; }
@@ -211,7 +211,7 @@
   @media (max-width: 560px) { #accentRow button { flex: 1 1 30%; } }
   .place { display: inline-block; min-width: 22px; color: var(--ink2); } .place.p1 { color: var(--gold); font-weight: 700; }
   .feed-i { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--grid); min-width: 0; } .feed-i:last-child { border-bottom: 0; }
-  .feed-i .t { margin-left: auto; color: var(--ink2); white-space: nowrap; font-size: 12.5px; } .feed-i .w { min-width: 0; }
+  .feed-i .t { margin-left: auto; color: var(--ink2); white-space: nowrap; font-size: 12.5px; } .feed-i .w { min-width: 0; } .feed-i .cap { flex: none; margin: 0; }
   .feed-i .on { color: var(--good); }
   .pl { color: var(--ink2); } .pl b { color: var(--ink); font-weight: 600; }
   .recs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; } .rec { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; min-width: 0; }
@@ -360,6 +360,8 @@
   html[data-glass] .notes:not([hidden]), html[data-glass] .chat:not([hidden]), html[data-glass] .tourbox { animation: pop .2s cubic-bezier(.2,.7,.2,1); }
   html[data-glass] details.fold[open] > :not(summary), html[data-glass] details.guide[open] > :not(summary) { animation: rise .3s cubic-bezier(.2,.7,.2,1); --dy: -8px; }
   html[data-glass] .nav button, html[data-glass] .filters button, html[data-glass] .ghost, html[data-glass] .dropbtn { transition: background-color .18s, color .18s; }
+  html[data-glass] i.cap { background: var(--chip); }
+  @media (max-width: 899px) { html[data-glass] #main > .head { flex-wrap: wrap; } html[data-glass] #main > .head h1 { white-space: nowrap; } html[data-glass] #main > .head .who { flex-wrap: wrap; justify-content: flex-end; margin-left: auto; } html[data-glass] #main > .rule { display: none; } html[data-glass] #main > .head { margin-bottom: 14px; } }
   html[data-glass] .game { transition: transform .16s, border-color .16s; } html[data-glass] .game:hover { transform: translateY(-2px); }
   @media (prefers-reduced-motion: reduce) { html[data-glass] *, html[data-glass] *::before { animation: none !important; transition: none !important; } html[data-glass] .game:hover { transform: none; } }
 </style>
