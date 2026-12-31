@@ -1212,7 +1212,7 @@ var App = (function () {
   function drawBadges(S, who) {
     var card = $('badgeCard'), own = !who, sub = $(own ? 'achSub' : 'badgeSub'), box = $(own ? 'achList' : 'badges'), st = own ? badgeState(S) : null, ids = own ? BADGES.filter(function (b) { return st[b.id][0]; }).map(function (b) { return b.id; }) : (who.badges || []);
     var list = own ? BADGES : BADGES.filter(function (b) { return ids.indexOf(b.id) >= 0; });
-    card.hidden = own || !list.length; if (own) { $('achN').textContent = ids.length; $('achN').hidden = !ids.length; } if (!list.length) return;
+    card.hidden = own || !list.length; if (own) { achIds = ids; achBadge(); } if (!list.length) return;
     sub.textContent = own ? L('Получено ' + ids.length + ' из ' + BADGES.length + ' · считаются по записанным сессиям', 'Earned ' + ids.length + ' of ' + BADGES.length + ' · counted from the recorded sessions', ids.length + ' obtenus sur ' + BADGES.length + ' · comptés d’après les sessions enregistrées') : L('Получено: ', 'Earned: ', 'Obtenus : ') + ids.length;
     box.innerHTML = list.map(function (b) {
       var got = ids.indexOf(b.id) >= 0, prog = own && !got && st[b.id][1] ? ' · ' + st[b.id][1] : '';
@@ -1239,11 +1239,15 @@ var App = (function () {
     if (v === 'stats') loadStats(); else if (v === 'library') loadLibrary(); else if (v === 'friends') loadFriends(); else fillSettings();
     window.scrollTo(0, 0);
   }
+  var achIds = [];                                         /* my earned badges; the cup counts those not seen yet */
+  function achNew() { var seen = prefs && prefs.seenB || []; return prefsOK ? achIds.filter(function (i) { return seen.indexOf(i) < 0; }).length : 0; }
+  function achBadge() { var n = achNew(), b = $('achN'); b.hidden = !n; b.textContent = n; }
   var win = null;                                            /* the open window: 'set' (settings) or 'ach' (badges) */
   function openWin(w) {
     closeWin(); win = w; tipOff(); document.body.style.overflow = 'hidden';
     var el = $(w === 'set' ? 'v-settings' : 'achWin'); el.hidden = false; el.scrollTop = 0;
     if (w === 'set') fillSettings();
+    else if (prefsOK && achNew()) { prefs.seenB = achIds.slice(); savePrefs(); achBadge(); }   /* opening the window counts as seeing them */
   }
   function closeWin() { if (!win) return; win = null; $('v-settings').hidden = true; $('achWin').hidden = true; document.body.style.overflow = ''; }
   function tipOff() { $('tip').style.display = 'none'; }
@@ -1777,7 +1781,7 @@ var App = (function () {
       ['Программа учёта и сайт обновляются сами — ничего скачивать заново не нужно.', 'The tracking program and the site update themselves — nothing to download again.', 'Le programme de suivi et le site se mettent à jour tout seuls — rien à retélécharger.']] }
   ];
   function T(a) { return L(a[0], a[1], a[2]); }
-  function newsBadge() { var n = prefsOK ? NEWS.filter(function (x) { return x.id > (+prefs.news || 0); }).length : 0, b = $('newsBadge'); b.hidden = !n; b.textContent = n; }
+  function newsBadge() { achBadge(); var n = prefsOK ? NEWS.filter(function (x) { return x.id > (+prefs.news || 0); }).length : 0, b = $('newsBadge'); b.hidden = !n; b.textContent = n; }
   function fillNews() {
     var seen = prefsOK ? (+prefs.news || 0) : NEWS[0].id;
     $('news').innerHTML = NEWS.map(function (x) {
