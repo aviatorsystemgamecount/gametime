@@ -294,11 +294,14 @@
     </div>
     <label class="l" for="auMail" id="auMailLabel">Почта или имя пользователя</label>
     <input class="field" id="auMail" type="text" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username">
-    <label class="l" for="auPass" data-en="Password" data-fr="Mot de passe">Пароль</label>
+    <div class="locksub" id="recNote" style="margin:0 0 8px" hidden></div>
+    <label class="l" for="auPass" id="auPassLabel">Пароль</label>
     <input class="field" id="auPass" type="password" autocomplete="current-password">
     <div class="hint" id="passHint" hidden data-en="At least 8 characters." data-fr="Au moins 8 caractères.">Не короче 8 знаков.</div>
     <button class="btn" type="submit" id="authBtn">Войти</button>
     <div class="lockerr" id="authErr" role="alert"></div>
+    <div style="text-align:center;font-size:12px"><a href="#" id="resend" hidden style="color:var(--gold)"></a></div>
+    <div style="text-align:center;font-size:12px;margin-top:6px"><a href="#" id="forgot" style="color:var(--ink2)"></a></div>
     <div class="locksub" id="inviteNote" style="margin:8px 0 0" hidden></div>
     <div class="locksub" id="upTerms" style="margin:8px 0 0" hidden data-en="By signing up you accept the terms of use and the privacy text below." data-fr="En vous inscrivant, vous acceptez les conditions d’utilisation et le texte de confidentialité ci-dessous.">Регистрируясь, вы принимаете условия использования и текст о конфиденциальности — ссылки ниже.</div>
     <div style="text-align:center;margin-top:4px"><select class="ghost langsel" data-full="1" aria-label="Язык / Language / Langue"></select></div>
@@ -659,7 +662,7 @@ var LIVE_MS = 12 * 60 * 1000;                        // a "live" session counts 
 // A small client for Supabase's REST interface: sign-up, sign-in, keeping the session fresh, and data requests.
 // The session (access + refresh token, never the password) is kept in localStorage so the page opens signed in next time.
 var Api = (function () {
-  var KEY = 'gametime-session', sess = null, refreshing = null, onLost = function () {};
+  var KEY = 'gametime-session', sess = null, refreshing = null, onLost = function () {}, HOME = location.origin + location.pathname.replace(/[^\/]*$/, '');
   try { sess = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { sess = null; }
   function keep(s) { sess = s; try { if (s) localStorage.setItem(KEY, JSON.stringify(s)); else localStorage.removeItem(KEY); } catch (e) {} }
   function raw(method, path, body, token, prefer) {
@@ -693,7 +696,17 @@ var Api = (function () {
   return {
     user: function () { return sess ? sess.user : null; },
     lost: function (f) { onLost = f; },
-    signUp: function (email, password, username) { return raw('POST', '/auth/v1/signup', { email: email, password: password, data: { username: username } }).then(take); },
+    signUp: function (email, password, username) { return raw('POST', '/auth/v1/signup?redirect_to=' + encodeURIComponent(HOME), { email: email, password: password, data: { username: username } }).then(take); },
+    // a message with a link for setting a new password; the answer is the same whether the address is registered or not
+    recover: function (email) { return raw('POST', '/auth/v1/recover?redirect_to=' + encodeURIComponent(HOME), { email: email }); },
+    // the message that confirms the address, once more
+    resend: function (email) { return raw('POST', '/auth/v1/resend?redirect_to=' + encodeURIComponent(HOME), { type: 'signup', email: email }); },
+    setPassword: function (password) { return token().then(function (t) { return raw('PUT', '/auth/v1/user', { password: password }, t); }); },
+    // a link from a message brings the sign-in in the address (…#access_token=…): it becomes this browser's sign-in
+    fromLink: function (p) {
+      var at = p.get('access_token');
+      return raw('GET', '/auth/v1/user', undefined, at).then(function (u) { keep({ access_token: at, refresh_token: p.get('refresh_token'), expires_at: Date.now() + (+p.get('expires_in') || 3600) * 1000, user: { id: u.id, email: u.email } }); return u; });
+    },
     signIn: function (email, password) { return raw('POST', '/auth/v1/token?grant_type=password', { email: email, password: password }).then(take); },
     signOut: function () { var t = sess && sess.access_token; keep(null); return t ? raw('POST', '/auth/v1/logout', undefined, t).catch(function () {}) : Promise.resolve(); },
     // asks the server whether this sign-in is still good (signing out in the tracker or on another device ends it); false = it is over
@@ -2512,20 +2525,35 @@ var App = (function () {
   }
 
   // ----- sign in / sign up -----
-  var mode = 'in';
+  var mode = 'in', lastMail = '';
+  // "Forgot your password?" is shown to everyone once the service can send mail (its own mail provider is set up);
+  // until then only the address …/?mail=1 shows it, for trying it out
+  var MAIL_ON = /[?&]mail=1\b/.test(location.search);
   function setMode(m) {
     mode = m;
     Array.prototype.forEach.call($('authTabs').querySelectorAll('button'), function (b) { b.className = b.getAttribute('data-m') === m ? 'on' : ''; });
-    $('upOnly').hidden = m !== 'up'; $('passHint').hidden = m !== 'up'; $('upTerms').hidden = m !== 'up';
-    $('authBtn').textContent = m === 'up' ? L('Зарегистрироваться', 'Sign up', 'S’inscrire') : L('Войти', 'Sign in', 'Se connecter');
-    $('auMailLabel').textContent = m === 'up' ? L('Электронная почта', 'E-mail', 'E-mail') : L('Почта или имя пользователя', 'E-mail or user name', 'E-mail ou nom d’utilisateur');
+    $('upOnly').hidden = m !== 'up'; $('passHint').hidden = m !== 'up' && m !== 'new'; $('upTerms').hidden = m !== 'up';
+    // 'rec' = ask for a message to set a new password; 'new' = the link of that message was opened: type the new password
+    $('authTabs').hidden = m === 'rec' || m === 'new'; $('resend').hidden = true;
+    $('auMailLabel').hidden = $('auMail').hidden = m === 'new'; $('auPassLabel').hidden = $('auPass').hidden = m === 'rec';
+    $('auPassLabel').textContent = m === 'new' ? L('Новый пароль', 'New password', 'Nouveau mot de passe') : L('Пароль', 'Password', 'Mot de passe');
+    $('recNote').hidden = m !== 'rec' && m !== 'new';
+    $('recNote').textContent = m === 'rec' ? L('Введите адрес почты, на который зарегистрирован аккаунт. Мы отправим письмо со ссылкой для нового пароля.', 'Enter the e-mail address the account is registered with. We will send a message with a link for a new password.', 'Saisissez l’adresse e-mail avec laquelle le compte est enregistré. Nous enverrons un message avec un lien pour un nouveau mot de passe.')
+      : m === 'new' ? L('Придумайте новый пароль для аккаунта.', 'Choose a new password for the account.', 'Choisissez un nouveau mot de passe pour le compte.') : '';
+    $('forgot').hidden = m === 'up' || m === 'new' || !MAIL_ON;
+    $('forgot').textContent = m === 'rec' ? L('← Вернуться ко входу', '← Back to signing in', '← Retour à la connexion') : L('Забыли пароль?', 'Forgot your password?', 'Mot de passe oublié ?');
+    $('resend').textContent = L('Отправить письмо ещё раз', 'Send the message again', 'Renvoyer le message');
+    $('authBtn').textContent = m === 'up' ? L('Зарегистрироваться', 'Sign up', 'S’inscrire') : m === 'rec' ? L('Отправить письмо', 'Send the message', 'Envoyer le message') : m === 'new' ? L('Сохранить пароль', 'Save the password', 'Enregistrer le mot de passe') : L('Войти', 'Sign in', 'Se connecter');
+    $('auMailLabel').textContent = m === 'up' || m === 'rec' ? L('Электронная почта', 'E-mail', 'E-mail') : L('Почта или имя пользователя', 'E-mail or user name', 'E-mail ou nom d’utilisateur');
     $('auMail').setAttribute('autocomplete', m === 'up' ? 'email' : 'username');
-    $('auPass').setAttribute('autocomplete', m === 'up' ? 'new-password' : 'current-password'); $('authErr').textContent = '';
+    $('auPass').setAttribute('autocomplete', m === 'up' || m === 'new' ? 'new-password' : 'current-password'); $('authErr').textContent = '';
   }
   function authText(e) {
     var c = e.code || '', m = (e.message || '').toLowerCase();
     if (c === 'invalid_credentials' || m.indexOf('invalid login') >= 0) return L('Неверная почта или пароль', 'Wrong e-mail or password', 'E-mail ou mot de passe incorrect');
     if (c === 'user_already_exists' || m.indexOf('already registered') >= 0) return L('Эта почта уже зарегистрирована — попробуйте войти', 'This e-mail is already registered — try signing in', 'Cet e-mail est déjà enregistré — essayez de vous connecter');
+    if (c === 'email_not_confirmed') return L('Адрес почты ещё не подтверждён: откройте письмо, которое пришло при регистрации, и нажмите ссылку в нём.', 'The e-mail address is not confirmed yet: open the message you got when signing up and follow its link.', 'L’adresse e-mail n’est pas encore confirmée : ouvrez le message reçu à l’inscription et suivez son lien.');
+    if (c === 'same_password') return L('Новый пароль должен отличаться от прежнего', 'The new password must differ from the old one', 'Le nouveau mot de passe doit différer de l’ancien');
     if (c === 'weak_password') return L('Слишком простой пароль — нужен подлиннее', 'The password is too simple — make it longer', 'Mot de passe trop simple — choisissez-en un plus long');
     if (c === 'email_address_invalid' || c === 'validation_failed') return L('Проверьте адрес почты', 'Check the e-mail address', 'Vérifiez l’adresse e-mail');
     if (c === 'over_request_rate_limit' || c === 'over_email_send_rate_limit' || e.status === 429) return L('Слишком много попыток — подождите минуту', 'Too many attempts — wait a minute', 'Trop de tentatives — patientez une minute');
@@ -2537,6 +2565,21 @@ var App = (function () {
     var mail = $('auMail').value.trim(), pass = $('auPass').value, name = $('auName').value.trim(), err = $('authErr'), btn = $('authBtn');
     var isMail = /^\S+@\S+\.\S+$/.test(mail), login = mail.replace(/^@/, '');
     err.style.color = '';
+    if (mode === 'rec') {
+      if (!isMail) { err.textContent = L('Введите адрес электронной почты', 'Enter your e-mail address', 'Saisissez votre adresse e-mail'); return; }
+      btn.disabled = true; err.textContent = '';
+      Api.recover(mail).then(function () {
+        err.style.color = 'var(--good)';
+        err.textContent = L('Если этот адрес зарегистрирован, на него отправлено письмо со ссылкой. Оно может идти несколько минут; загляните и в папку «Спам».', 'If this address is registered, a message with a link has been sent to it. It may take a few minutes; look in the spam folder too.', 'Si cette adresse est enregistrée, un message avec un lien lui a été envoyé. Cela peut prendre quelques minutes ; regardez aussi dans le dossier de courrier indésirable.');
+      }, function (e) { err.textContent = authText(e); }).then(function () { btn.disabled = false; });
+      return;
+    }
+    if (mode === 'new') {
+      if (pass.length < 8) { err.textContent = L('Пароль должен быть не короче 8 знаков', 'The password must be at least 8 characters long', 'Le mot de passe doit compter au moins 8 caractères'); return; }
+      btn.disabled = true; err.textContent = '';
+      Api.setPassword(pass).then(function () { $('auPass').value = ''; mode = 'in'; return start(); }).catch(function (e) { err.textContent = authText(e); }).then(function () { btn.disabled = false; });
+      return;
+    }
     if (mode === 'up' && !isMail) { err.textContent = L('Введите адрес электронной почты', 'Enter your e-mail address', 'Saisissez votre adresse e-mail'); return; }
     if (mode === 'in' && !isMail && !/^[A-Za-z0-9_]{3,20}$/.test(login)) { err.textContent = L('Введите почту или имя пользователя', 'Enter your e-mail or user name', 'Saisissez votre e-mail ou nom d’utilisateur'); return; }
     if (!pass) { err.textContent = L('Введите пароль', 'Enter your password', 'Saisissez votre mot de passe'); return; }
@@ -2544,13 +2587,14 @@ var App = (function () {
       if (!/^[A-Za-z0-9_]{3,20}$/.test(name)) { err.textContent = L('Имя пользователя: 3–20 знаков, латинские буквы, цифры и «_»', 'User name: 3–20 characters, Latin letters, digits and “_”', 'Nom d’utilisateur : 3 à 20 caractères, lettres latines, chiffres et « _ »'); return; }
       if (pass.length < 8) { err.textContent = L('Пароль должен быть не короче 8 знаков', 'The password must be at least 8 characters long', 'Le mot de passe doit compter au moins 8 caractères'); return; }
     }
-    btn.disabled = true; err.textContent = '';
+    btn.disabled = true; err.textContent = ''; lastMail = isMail ? mail : ''; $('resend').hidden = true;
     // sign-in by user name: the server tells the e-mail of the name only together with the right password (and counts wrong tries), the rest is an ordinary sign-in
     var signIn = isMail ? Api.signIn(mail, pass) : Api.loginCheck(login, pass).then(null, function (e) {
       if (/too_many_tries/.test(e.message || '')) { e = new Error(L('Слишком много неверных попыток. Подождите 15 минут или войдите по адресу почты.', 'Too many wrong attempts. Wait 15 minutes or sign in with your e-mail address.', 'Trop de tentatives incorrectes. Attendez 15 minutes ou connectez-vous avec votre adresse e-mail.')); e.code = 'name_taken'; }
       throw e;
     }).then(function (m) {
       if (!m) { var e = new Error(L('Неверное имя пользователя или пароль', 'Wrong user name or password', 'Nom d’utilisateur ou mot de passe incorrect')); e.code = 'name_taken'; throw e; }
+      lastMail = m;
       return Api.signIn(m, pass).catch(function (e) { if (e.code === 'invalid_credentials') { e = new Error(L('Неверное имя пользователя или пароль', 'Wrong user name or password', 'Nom d’utilisateur ou mot de passe incorrect')); e.code = 'name_taken'; } throw e; });
     });
     var job = mode === 'in' ? signIn : Api.nameFree(name).then(function (free) {
@@ -2560,9 +2604,28 @@ var App = (function () {
     });
     job.then(function (d) {
       $('auPass').value = '';
-      if (!Api.user()) { err.style.color = 'var(--good)'; err.textContent = L('Почти готово: откройте письмо, которое мы отправили на ' + mail + ', и подтвердите адрес.', 'Almost done: open the message we sent to ' + mail + ' and confirm your address.', 'Presque terminé : ouvrez le message que nous avons envoyé à ' + mail + ' et confirmez votre adresse.'); return; }
+      if (!Api.user()) { $('resend').hidden = false; err.style.color = 'var(--good)'; err.textContent = L('Почти готово: откройте письмо, которое мы отправили на ' + mail + ', и подтвердите адрес.', 'Almost done: open the message we sent to ' + mail + ' and confirm your address.', 'Presque terminé : ouvrez le message que nous avons envoyé à ' + mail + ' et confirmez votre adresse.'); return; }
       return start();
-    }).catch(function (e) { err.style.color = ''; err.textContent = e.code === 'name_taken' ? e.message : authText(e); }).then(function () { btn.disabled = false; });
+    }).catch(function (e) { err.style.color = ''; err.textContent = e.code === 'name_taken' ? e.message : authText(e); $('resend').hidden = !(e.code === 'email_not_confirmed' && lastMail); }).then(function () { btn.disabled = false; });
+  }
+  function resendMail() {
+    var err = $('authErr'); if (!lastMail) return;
+    $('resend').hidden = true;
+    Api.resend(lastMail).then(function () { err.style.color = 'var(--good)'; err.textContent = L('Письмо отправлено ещё раз. Загляните и в папку «Спам».', 'The message has been sent again. Look in the spam folder too.', 'Le message a été renvoyé. Regardez aussi dans le dossier de courrier indésirable.'); },
+      function (e) { err.style.color = ''; err.textContent = authText(e); $('resend').hidden = false; });
+  }
+  // a link from a message (new password, confirmed address) arrives as …#access_token=…&type=recovery|signup, a dead one as …#error=…
+  function fromMail() {
+    if (!/(^#|&)(access_token|error|error_code)=/.test(location.hash)) return null;
+    var p = new URLSearchParams(location.hash.slice(1));
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    if (!p.get('access_token')) {
+      return start().then(function () { if (!me) { $('authErr').style.color = ''; $('authErr').textContent = L('Ссылка из письма устарела или уже использована. Запросите письмо ещё раз.', 'The link from the message is out of date or already used. Ask for the message again.', 'Le lien du message est périmé ou déjà utilisé. Demandez de nouveau le message.'); } });
+    }
+    return Api.fromLink(p).then(function () {
+      if (p.get('type') === 'recovery') { showAuth(); setMode('new'); return; }
+      return start();
+    }, function () { showAuth(); $('authErr').textContent = L('Ссылка из письма устарела или уже использована. Запросите письмо ещё раз.', 'The link from the message is out of date or already used. Ask for the message again.', 'Le lien du message est périmé ou déjà utilisé. Demandez de nouveau le message.'); });
   }
 
   function showAuth() { closeWin(); openChat(false); clearInterval(chatsTimer); clearInterval(chatTimer); chatRows = []; chatId = null; cv = 'list'; $('fabLN').hidden = true; $('grpPanel').hidden = true; sessRows = null; clearInterval(noteTimer); openNotes(false); $('bellN').hidden = true; priv = null; lastSoc = null; grpSel = -1; grpEdit = false; noteLive = []; inviteNote(); cacheWipe(); offline(false); $('tour').hidden = true; $('ownerTab').hidden = true; me = null; watching = null; libData = null; libGame = null; prefs = { fav: [], hidden: [] }; prefsFor = null; prefsOK = false; $('main').hidden = true; $('auth').hidden = false; setMode(mode); }
@@ -2740,7 +2803,9 @@ var App = (function () {
     }
     pubRead();
     if (pubName) { $('pub').hidden = false; drawPub(); return; }      // a public profile page: no sign-in needed
-    start();
+    $('forgot').addEventListener('click', function (e) { e.preventDefault(); setMode(mode === 'rec' ? 'in' : 'rec'); });
+    $('resend').addEventListener('click', function (e) { e.preventDefault(); resendMail(); });
+    if (!fromMail()) start();
   }
   return { init: init };
 })();
