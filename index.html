@@ -411,10 +411,14 @@
   body { font-weight: 550; letter-spacing: .005em; -webkit-font-smoothing: antialiased; }
   h1, h2, .sect, .brand, .tile .v, .mhead h2 { font-family: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif; font-weight: 750; letter-spacing: 0; }
   b, strong, th, .btn, .nav button.on, summary b { font-weight: 700; }
+  @media (min-width: 861px) and (max-width: 1179px) { .tile .v { font-size: 22px; white-space: normal; } }   /* four narrow tiles beside the side menu: the heavier figures must not push out of them */
   /* ===== every window that comes out over the page has round corners, on a phone too */
   .droppanel { border-radius: 16px; padding: 7px; } .droppanel button { border-radius: 10px; }
   .tip { border-radius: 14px; } .notes, .chat, .tourbox { border-radius: 20px; } .mbox { border-radius: 24px; }
   @media (max-width: 640px) { .modal, html[data-glass] .modal { padding: 8px; } .mbox, html[data-glass] .mbox { border: 1px solid var(--border); border-radius: 22px; min-height: calc(100% - 2px); } }
+  /* the page's own lists in place of the browser's square ones (language, the game to hide) */
+  .drop.sel { display: inline-block; vertical-align: middle; min-width: 0; } html[data-glass] #main > .head { position: relative; z-index: 5; }   /* the header's list opens over the tiles below */ .drop.sel .dropbtn { width: 100%; box-sizing: border-box; justify-content: space-between; font-size: 13px; padding: 5px 10px; } .drop.sel.toright .droppanel { left: auto; right: 0; }
+  .drop.sel .droppanel { max-height: 250px; overflow-y: auto; } html[data-glass] .drop.sel .droppanel { background: var(--solid); } .drop.sel .droppanel button { flex: none; overflow: hidden; text-overflow: ellipsis; }
   /* the colour of the avatar fills its whole round mark; the browser's own grey frame around the colour is taken away */
   #avaHex { width: 36px; height: 36px; padding: 0; border: 2px solid var(--border); border-radius: 50%; cursor: pointer; flex: none; }
   /* the site's own palette: every corner round */
@@ -815,9 +819,35 @@ function applyLang() {
   // the language lists: full names on the sign-in screen, two letters in the header
   each('select.langsel', function (s) {
     if (!s.options.length) LANGS.forEach(function (x) { var o = document.createElement('option'); o.value = x[0]; o.textContent = s.getAttribute('data-full') ? x[1] : x[0].toUpperCase(); s.appendChild(o); });
-    s.value = LANG;
+    s.value = LANG; fancySel(s);
   });
   each('[data-lang]', function (b) { var on = b.getAttribute('data-lang') === LANG; b.style.color = on ? 'var(--ink)' : ''; b.style.borderColor = on ? 'var(--gold)' : ''; });
+}
+// A list of the browser opens as a square window that the page cannot restyle, so every <select> gets the page's own round list instead:
+// the <select> stays in the page, hidden, and remains the one place where the value lives (its 'change' is sent as before).
+function fancySel(s) {
+  if (s._sync) { s._sync(); return; }
+  var d = document.createElement('div'); d.className = 'drop sel' + (s.closest && s.closest('.who') ? ' toright' : '');
+  if (s.getAttribute('style')) d.setAttribute('style', s.getAttribute('style'));
+  d.innerHTML = '<button type="button" class="dropbtn" aria-haspopup="listbox" aria-expanded="false"><b></b><i>&#9660;</i></button><div class="droppanel" role="listbox" hidden></div>';
+  var b = d.firstChild, p = d.lastChild; b.setAttribute('aria-label', s.getAttribute('aria-label') || '');
+  s.style.display = 'none'; s.parentNode.insertBefore(d, s.nextSibling);
+  function shut() { p.hidden = true; b.setAttribute('aria-expanded', 'false'); }
+  s._sync = function () { var o = s.options[s.selectedIndex]; b.firstChild.textContent = o ? o.textContent : ''; };
+  b.addEventListener('click', function () {
+    if (!p.hidden) { shut(); return; }
+    p.innerHTML = '';
+    Array.prototype.forEach.call(s.options, function (o, i) {
+      var x = document.createElement('button'); x.type = 'button'; x.setAttribute('role', 'option'); x.textContent = o.textContent; if (i === s.selectedIndex) x.className = 'on';
+      x.addEventListener('click', function () { shut(); if (s.selectedIndex !== i) { s.selectedIndex = i; s._sync(); s.dispatchEvent(new Event('change', { bubbles: true })); } b.focus(); });
+      p.appendChild(x);
+    });
+    p.hidden = false; b.setAttribute('aria-expanded', 'true');
+  });
+  document.addEventListener('click', function (e) { if (!d.contains(e.target)) shut(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') shut(); });
+  if (window.MutationObserver) new MutationObserver(s._sync).observe(s, { childList: true });
+  s._sync();
 }
 function setLang(l) { LANG = knownLang(l) ? l : 'ru'; try { localStorage.setItem('gametime-lang', LANG); } catch (e) {} applyLang(); }
 function fmt(sec) { var m = Math.round(sec / 60), h = Math.floor(m / 60), H = L(' ч', ' h', ' h'), M = L(' мин', ' min', ' min'); m = m % 60; return h ? (h + H + (m ? ' ' + m + M : '')) : (m + M); }
@@ -2101,6 +2131,10 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 48, d: '31.12.2026', t: ['Круглые списки', 'Round lists', 'Des listes arrondies'], items: [
+      ['Список языков и список игр в «Приватности» теперь свои, со скруглёнными углами, в одном стиле с остальными. Раньше раскрывался квадратный список браузера.',
+       'The list of languages and the list of games in “Privacy” are now our own, with round corners, in the same style as the others. Before, a square browser list opened.',
+       'La liste des langues et la liste des jeux dans « Confidentialité » sont désormais les nôtres, aux coins arrondis, dans le même style que les autres. Avant, une liste carrée du navigateur s’ouvrait.'] ] },
     { id: 47, d: '31.12.2026', t: ['Своя палитра', 'Our own palette', 'Notre propre palette'], items: [
       ['Палитра цвета аватара теперь своя, со скруглёнными углами, и раскрывается прямо в настройках: поле оттенка и яркости, полоска цветов и код цвета. Раньше открывалось квадратное окно браузера.',
        'The avatar’s colour palette is now our own, with round corners, and opens right in the settings: a field of shade and brightness, a strip of hues and the colour code. Before, a square browser window opened.',
@@ -3018,6 +3052,7 @@ var App = (function () {
     // privacy
     $('pvLive').addEventListener('change', function () { if (priv) priv.share_live = this.checked; });
     $('pvPublic').addEventListener('change', function () { if (priv) { priv.public_profile = this.checked; drawPrivacy(); if (this.checked) say($('pvMsg'), L('Страница откроется для всех после нажатия «Сохранить».', 'The page becomes public once you press “Save”.', 'La page deviendra publique après « Enregistrer ».')); } });
+    fancySel($('pvAdd'));
     $('pvAddBtn').addEventListener('click', function () { var g = $('pvAdd').value; if (priv && g && priv.private_games.indexOf(g) < 0) { priv.private_games.push(g); drawPrivacy(); } });
     $('pvGames').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-x]'); if (b && priv) { priv.private_games.splice(+b.getAttribute('data-x'), 1); drawPrivacy(); } });
     $('pvSave').addEventListener('click', savePrivacy);
