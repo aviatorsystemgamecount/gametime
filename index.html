@@ -61,6 +61,11 @@
   .btn { font: inherit; font-weight: 600; color: var(--ongold); background: var(--gold); border: 0; border-radius: 8px; padding: 7px 14px; cursor: pointer; white-space: nowrap; }
   .btn:hover { filter: brightness(1.08); }
   .btn:disabled, .ghost:disabled { opacity: .55; cursor: default; }
+  .modal { position: fixed; inset: 0; z-index: 16; background: rgba(0,0,0,.62); overflow-y: auto; padding: 28px 16px; }
+  .mbox { max-width: 860px; margin: 0 auto; background: var(--page); border: 1px solid var(--border); border-radius: 14px; padding: 16px 20px 22px; }
+  .mhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 14px; } .mhead h2 { margin: 0; font-size: 20px; }
+  .ico { position: relative; padding: 3px 9px; font-size: 17px; line-height: 1.3; color: var(--ink); } .ico .badge { position: absolute; right: -6px; top: -7px; font-style: normal; margin: 0; }
+  @media (max-width: 640px) { .modal { padding: 0; } .mbox { border: 0; border-radius: 0; min-height: 100%; padding: 12px; box-sizing: border-box; } }
   .nav { display: flex; gap: 6px; margin: 0 0 16px; border-bottom: 1px solid var(--grid); }
   .nav button { font: inherit; color: var(--ink2); background: transparent; border: 0; border-bottom: 2px solid transparent; padding: 8px 12px; margin-bottom: -1px; cursor: pointer; }
   .nav button:hover { color: var(--ink); }
@@ -290,13 +295,12 @@
 
 <!-- ============ the service ============ -->
 <div class="wrap" id="main" hidden>
-  <div class="head"><h1 data-en="Screen Time" data-fr="Temps d’écran">Экранное время</h1><div class="who"><span id="whoName"></span><button type="button" class="ghost" id="bell" aria-label="Уведомления / Notifications">&#128276;<i class="badge" id="bellN" hidden></i></button><button type="button" class="ghost" id="reload" aria-label="Обновить страницу / Reload / Actualiser"><b>&#8635;</b><span data-en=" Reload" data-fr=" Actualiser"> Обновить</span></button><select class="ghost langsel" aria-label="Язык / Language / Langue"></select><button type="button" class="ghost" id="logout" data-en="Sign out" data-fr="Déconnexion">Выйти</button></div></div>
+  <div class="head"><h1 data-en="Screen Time" data-fr="Temps d’écran">Экранное время</h1><div class="who"><span id="whoName"></span><button type="button" class="ghost" id="bell" aria-label="Уведомления / Notifications">&#128276;<i class="badge" id="bellN" hidden></i></button><button type="button" class="ghost" id="reload" aria-label="Обновить страницу / Reload / Actualiser"><b>&#8635;</b><span data-en=" Reload" data-fr=" Actualiser"> Обновить</span></button><select class="ghost langsel" aria-label="Язык / Language / Langue"></select><button type="button" class="ghost" id="logout" data-en="Sign out" data-fr="Déconnexion">Выйти</button><button type="button" class="ghost ico" id="achBtn" title="Достижения / Badges" aria-label="Достижения / Badges">&#127942;<i class="badge" id="achN" hidden></i></button><button type="button" class="ghost ico" id="gear" title="Настройки / Settings / Paramètres" aria-label="Настройки / Settings / Paramètres">&#9881;<i class="badge" id="newsBadge" hidden></i></button></div></div>
   <div class="rule"></div>
   <div class="nav" id="nav">
     <button type="button" data-v="stats" data-en="Statistics" data-fr="Statistiques">Статистика</button>
     <button type="button" data-v="library" data-en="Library" data-fr="Bibliothèque">Библиотека</button>
     <button type="button" data-v="friends"><span data-en="Friends" data-fr="Amis">Друзья</span><span class="badge" id="reqBadge" hidden></span></button>
-    <button type="button" data-v="settings"><span data-en="Settings" data-fr="Paramètres">Настройки</span><span class="badge" id="newsBadge" hidden></span></button>
   </div>
   <div class="offbar" id="offline" hidden><span id="offText"></span><button type="button" class="ghost" id="offRetry" data-en="Try again" data-fr="Réessayer">Повторить</button></div>
 
@@ -385,7 +389,7 @@
     <div class="card" id="commonCard" hidden><h2 data-en="Games in common" data-fr="Jeux en commun">Общие игры</h2><div class="h2s" data-en="Games both you and your friends play · all the recorded time" data-fr="Jeux auxquels vous et vos amis jouez · sur toute la durée enregistrée">Игры, в которые играете и вы, и друзья · за всё записанное время</div><div id="common"></div></div>
   </section>
 
-  <section id="v-settings" hidden>
+  <section id="v-settings" class="modal" hidden><div class="mbox"><div class="mhead"><h2 data-en="Settings" data-fr="Paramètres">Настройки</h2><button type="button" class="ghost" id="setClose" aria-label="Закрыть / Close / Fermer">&#10005;</button></div>
     <div class="card form">
       <h2 data-en="Profile" data-fr="Profil">Профиль</h2>
       <div class="h2s" id="setUser"></div>
@@ -482,7 +486,8 @@
       <div class="row" style="margin-top:10px"><button class="btn" type="button" id="fbSend" data-en="Send" data-fr="Envoyer">Отправить</button></div>
       <div class="msg" id="fbMsg" role="status"></div>
     </div>
-  </section>
+  </div></section>
+  <section id="achWin" class="modal" hidden><div class="mbox"><div class="mhead"><h2 data-en="Badges" data-fr="Badges">Достижения</h2><button type="button" class="ghost" id="achClose" aria-label="Закрыть / Close / Fermer">&#10005;</button></div><div class="h2s" id="achSub" style="margin-bottom:12px"></div><div class="badges" id="achList"></div></div></section>
   <div class="foot"><button type="button" class="link" id="footNews" data-en="What’s new" data-fr="Nouveautés">Что нового</button><span>·</span><button type="button" class="link" id="footFb" data-en="Feedback" data-fr="Votre avis">Обратная связь</button></div>
 </div>
 <div class="tip" id="tip"></div>
@@ -1205,11 +1210,11 @@ var App = (function () {
   }
   // the badges card under the statistics: mine with progress, a friend's as their profile lists them
   function drawBadges(S, who) {
-    var card = $('badgeCard'), own = !who, st = own ? badgeState(S) : null, ids = own ? BADGES.filter(function (b) { return st[b.id][0]; }).map(function (b) { return b.id; }) : (who.badges || []);
+    var card = $('badgeCard'), own = !who, sub = $(own ? 'achSub' : 'badgeSub'), box = $(own ? 'achList' : 'badges'), st = own ? badgeState(S) : null, ids = own ? BADGES.filter(function (b) { return st[b.id][0]; }).map(function (b) { return b.id; }) : (who.badges || []);
     var list = own ? BADGES : BADGES.filter(function (b) { return ids.indexOf(b.id) >= 0; });
-    card.hidden = !list.length; if (!list.length) return;
-    $('badgeSub').textContent = own ? L('Получено ' + ids.length + ' из ' + BADGES.length + ' · считаются по записанным сессиям', 'Earned ' + ids.length + ' of ' + BADGES.length + ' · counted from the recorded sessions', ids.length + ' obtenus sur ' + BADGES.length + ' · comptés d’après les sessions enregistrées') : L('Получено: ', 'Earned: ', 'Obtenus : ') + ids.length;
-    $('badges').innerHTML = list.map(function (b) {
+    card.hidden = own || !list.length; if (own) { $('achN').textContent = ids.length; $('achN').hidden = !ids.length; } if (!list.length) return;
+    sub.textContent = own ? L('Получено ' + ids.length + ' из ' + BADGES.length + ' · считаются по записанным сессиям', 'Earned ' + ids.length + ' of ' + BADGES.length + ' · counted from the recorded sessions', ids.length + ' obtenus sur ' + BADGES.length + ' · comptés d’après les sessions enregistrées') : L('Получено: ', 'Earned: ', 'Obtenus : ') + ids.length;
+    box.innerHTML = list.map(function (b) {
       var got = ids.indexOf(b.id) >= 0, prog = own && !got && st[b.id][1] ? ' · ' + st[b.id][1] : '';
       return '<div class="bdg' + (got ? '' : ' no') + '"><span class="i">' + b.i + '</span><div style="min-width:0"><b>' + esc(T3(b.n)) + '</b><span>' + esc(T3(b.d)) + prog + '</span></div></div>';
     }).join('');
@@ -1227,12 +1232,20 @@ var App = (function () {
   function outgoing() { return links.filter(function (l) { return l.status === 'pending' && l.requester === me.id; }); }
 
   function go(v) {
-    view = v; tipOff();
-    ['stats', 'library', 'friends', 'settings'].forEach(function (n) { $('v-' + n).hidden = n !== v; });
+    if (v === 'settings') { openWin('set'); return; }
+    closeWin(); view = v; tipOff();
+    ['stats', 'library', 'friends'].forEach(function (n) { $('v-' + n).hidden = n !== v; });
     Array.prototype.forEach.call($('nav').querySelectorAll('button'), function (b) { b.className = b.getAttribute('data-v') === v ? 'on' : ''; });
     if (v === 'stats') loadStats(); else if (v === 'library') loadLibrary(); else if (v === 'friends') loadFriends(); else fillSettings();
     window.scrollTo(0, 0);
   }
+  var win = null;                                            /* the open window: 'set' (settings) or 'ach' (badges) */
+  function openWin(w) {
+    closeWin(); win = w; tipOff(); document.body.style.overflow = 'hidden';
+    var el = $(w === 'set' ? 'v-settings' : 'achWin'); el.hidden = false; el.scrollTop = 0;
+    if (w === 'set') fillSettings();
+  }
+  function closeWin() { if (!win) return; win = null; $('v-settings').hidden = true; $('achWin').hidden = true; document.body.style.overflow = ''; }
   function tipOff() { $('tip').style.display = 'none'; }
 
   // Screen time (all programs, not only games) is switched off for now: only games are tracked. true brings the card back
@@ -1308,7 +1321,7 @@ var App = (function () {
     if (prefsFor === me.id) return Promise.resolve();
     try { prefs = tidyPrefs(JSON.parse(localStorage.getItem('gametime-prefs-' + me.id) || 'null')); } catch (e) { prefs = tidyPrefs(null); }
     var id = me.id;
-    return Api.get('user_prefs?select=data&user_id=eq.' + id).then(function (r) { if (me && me.id === id) { if (r && r[0]) prefs = tidyPrefs(r[0].data); prefsFor = id; prefsOK = true; var c = Look.get(); if ((prefs.theme && prefs.theme !== c.theme) || (prefs.accent && prefs.accent !== c.accent)) { Look.set(prefs.theme || c.theme, prefs.accent || c.accent); if (view === 'settings') fillLook(); } } }, function () { prefsFor = id; });
+    return Api.get('user_prefs?select=data&user_id=eq.' + id).then(function (r) { if (me && me.id === id) { if (r && r[0]) prefs = tidyPrefs(r[0].data); prefsFor = id; prefsOK = true; var c = Look.get(); if ((prefs.theme && prefs.theme !== c.theme) || (prefs.accent && prefs.accent !== c.accent)) { Look.set(prefs.theme || c.theme, prefs.accent || c.accent); if (win === 'set') fillLook(); } } }, function () { prefsFor = id; });
   }
   function savePrefs() {
     try { localStorage.setItem('gametime-prefs-' + me.id, JSON.stringify(prefs)); } catch (e) {}
@@ -1633,7 +1646,7 @@ var App = (function () {
   }
   function freshen() {
     var a = document.activeElement, tag = a && a.tagName, typing = tag === 'TEXTAREA' || (tag === 'INPUT' && !/^(checkbox|radio|button|submit)$/i.test(a.type || ''));
-    if (!me || freshBusy || document.hidden || view === 'settings' || typing) return;
+    if (!me || freshBusy || document.hidden || win === 'set' || typing) return;
     var seq = loadSeq, v = view, id = watching || me.id, job;
     function still() { return me && seq === loadSeq && v === view; }
     if (v === 'stats') {
@@ -1714,6 +1727,9 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 14, d: '31.12.2026', t: ['Шестерёнка и достижения', 'Gear and badges', 'Roue dentée et badges'], items: [
+      ['Настройки больше не вкладка: они открываются окном по шестерёнке в правом верхнем углу.', 'Settings are no longer a tab: they open as a window from the gear in the top right corner.', 'Les paramètres ne sont plus un onglet : ils s’ouvrent dans une fenêtre via la roue dentée en haut à droite.'],
+      ['Достижения переехали туда же — кнопка с кубком рядом с шестерёнкой показывает, сколько получено.', 'Badges moved there too — the cup button next to the gear shows how many you have earned.', 'Les badges y sont aussi — le bouton coupe à côté de la roue dentée indique combien vous en avez obtenus.']] },
     { id: 13, d: '31.12.2026', t: ['Мои сеансы', 'My sessions', 'Mes sessions'], items: [
       ['«Настройки → Мои сеансы»: список устройств и программ, где выполнен вход в аккаунт, с адресом и временем активности.', '“Settings → My sessions”: the devices and programs signed in to the account, with address and time of activity.', '« Paramètres → Mes sessions » : les appareils et programmes connectés au compte, avec adresse et heure d’activité.'],
       ['Любой сеанс можно завершить отдельно — или все, кроме текущего, одной кнопкой.', 'Any session can be ended on its own — or all but the current one with a single button.', 'Chaque session peut être terminée séparément — ou toutes sauf l’actuelle, d’un seul bouton.']] },
@@ -1888,12 +1904,12 @@ var App = (function () {
       { v: 'friends', t: L('Друзья', 'Friends', 'Amis'),
         b: L('Добавьте друга по имени пользователя или отправьте ему ссылку-приглашение — появятся сравнение, таблица недели и лента. Ваше имя: <b>@' + esc(me.username) + '</b>.', 'Add a friend by user name or send them your invite link — you get a comparison, a leaderboard of the week and a feed. Your user name: <b>@' + esc(me.username) + '</b>.', 'Ajoutez un ami par son nom d’utilisateur ou envoyez-lui votre lien d’invitation — vous aurez une comparaison, un classement de la semaine et un fil d’activité. Votre nom : <b>@' + esc(me.username) + '</b>.') },
       { v: 'settings', t: L('Настройки', 'Settings', 'Paramètres'),
-        b: L('Здесь программа учёта для Windows, тема оформления, язык, «Что нового» и обратная связь. Этот обзор можно открыть снова в любой момент.', 'Here are the tracking program for Windows, the theme, the language, “What’s new” and feedback. You can open this tour again at any time.', 'Vous trouverez ici le programme de suivi pour Windows, le thème, la langue, les « Nouveautés » et le formulaire d’avis. Cette visite peut être rouverte à tout moment.') }
+        b: L('Настройки открываются <b>шестерёнкой</b> справа вверху, рядом — ваши достижения. Здесь программа учёта для Windows, тема оформления, язык, «Что нового» и обратная связь. Этот обзор можно открыть снова в любой момент.', 'Settings open with the <b>gear</b> in the top right corner, your badges are next to it. Here are the tracking program for Windows, the theme, the language, “What’s new” and feedback. You can open this tour again at any time.', 'Les paramètres s’ouvrent avec la <b>roue dentée</b> en haut à droite, vos badges sont à côté. Vous trouverez ici le programme de suivi pour Windows, le thème, la langue, les « Nouveautés » et le formulaire d’avis. Cette visite peut être rouverte à tout moment.') }
     ];
   }
   function drawTour() {
     var st = tourSteps(), s = st[tourAt], last = tourAt === st.length - 1;
-    if (view !== s.v) { watching = null; go(s.v); }
+    if (s.v === 'settings') openWin('set'); else { closeWin(); if (view !== s.v) { watching = null; go(s.v); } }
     $('tourN').textContent = L('Обзор · шаг ', 'Tour · step ', 'Visite · étape ') + (tourAt + 1) + L(' из ', ' of ', ' sur ') + st.length;
     $('tourT').textContent = s.t; $('tourB').innerHTML = s.b;
     $('tourBack').hidden = !tourAt; $('tourSkip').hidden = last; $('tourNext').textContent = last ? L('Готово', 'Done', 'Terminé') : L('Далее', 'Next', 'Suivant');
@@ -2184,7 +2200,7 @@ var App = (function () {
     }).catch(function (e) { err.style.color = ''; err.textContent = e.code === 'name_taken' ? e.message : authText(e); }).then(function () { btn.disabled = false; });
   }
 
-  function showAuth() { sessRows = null; clearInterval(noteTimer); openNotes(false); $('bellN').hidden = true; priv = null; lastSoc = null; grpSel = -1; grpEdit = false; noteLive = []; inviteNote(); cacheWipe(); offline(false); $('tour').hidden = true; me = null; watching = null; libData = null; libGame = null; prefs = { fav: [], hidden: [] }; prefsFor = null; prefsOK = false; $('main').hidden = true; $('auth').hidden = false; setMode(mode); }
+  function showAuth() { closeWin(); sessRows = null; clearInterval(noteTimer); openNotes(false); $('bellN').hidden = true; priv = null; lastSoc = null; grpSel = -1; grpEdit = false; noteLive = []; inviteNote(); cacheWipe(); offline(false); $('tour').hidden = true; me = null; watching = null; libData = null; libGame = null; prefs = { fav: [], hidden: [] }; prefsFor = null; prefsOK = false; $('main').hidden = true; $('auth').hidden = false; setMode(mode); }
   function start() {
     var u = Api.user(); if (!u) { showAuth(); return Promise.resolve(); }
     return Api.alive().then(function (ok) { if (!ok) { showAuth(); return; } return openProfile(u); });
@@ -2210,7 +2226,7 @@ var App = (function () {
         if (!me || !prefsOK) return;
         var fresh = false; try { fresh = localStorage.getItem('gametime-newacc') === '1'; localStorage.removeItem('gametime-newacc'); } catch (e) {}
         if (fresh && !prefs.news) { prefs.news = NEWS[0].id; savePrefs(); }          // a new account has nothing to catch up on
-        newsBadge(); if (view === 'settings') fillNews();
+        newsBadge(); if (win === 'set') fillNews();
         if (!prefs.tour && !want && !invite) openTour();
       });
     }).catch(function (e) {
@@ -2234,7 +2250,10 @@ var App = (function () {
     $('lib').addEventListener('click', libClick);
     // an open drop-down closes on a click anywhere else and on Esc
     document.addEventListener('click', function (e) { var p = e.composedPath ? e.composedPath() : []; if (!p.some(function (n) { return n.classList && n.classList.contains('drop'); })) libClose(); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') libClose(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (win) closeWin(); else libClose(); } });
+    $('gear').addEventListener('click', function () { openWin('set'); }); $('achBtn').addEventListener('click', function () { openWin('ach'); });
+    $('setClose').addEventListener('click', closeWin); $('achClose').addEventListener('click', closeWin);
+    ['v-settings', 'achWin'].forEach(function (id) { $(id).addEventListener('mousedown', function (e) { if (e.target === this) closeWin(); }); });
     $('backMine').addEventListener('click', function () { watching = null; go('stats'); });
     $('addForm').addEventListener('submit', function (e) { e.preventDefault(); addFriend($('addName').value); });
     $('v-friends').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-act]'); if (b) friendAction(b.getAttribute('data-act'), b.getAttribute('data-id'), b); });
