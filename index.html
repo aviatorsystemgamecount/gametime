@@ -405,6 +405,19 @@
   @media (max-width: 899px) { html[data-glass] #main > .head { flex-wrap: wrap; } html[data-glass] #main > .head h1 { white-space: nowrap; } html[data-glass] #main > .head .who { flex-wrap: wrap; justify-content: flex-end; margin-left: auto; } html[data-glass] #main > .rule { display: none; } html[data-glass] #main > .head { margin-bottom: 14px; } }
   html[data-glass] .game { transition: transform .16s, border-color .16s; } html[data-glass] .game:hover { transform: translateY(-2px); }
   @media (prefers-reduced-motion: reduce) { html[data-glass] *, html[data-glass] *::before { animation: none !important; transition: none !important; } html[data-glass] .game:hover { transform: none; } }
+  /* ===== the type: Windows 11's own variable Segoe (falls back to the system font elsewhere), a notch heavier than regular so that it reads
+     firmly on glass; headings and figures heavier still */
+  body, button, input, select, textarea { font-family: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; }
+  body { font-weight: 550; letter-spacing: .005em; -webkit-font-smoothing: antialiased; }
+  h1, h2, .sect, .brand, .tile .v, .mhead h2 { font-family: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif; font-weight: 750; letter-spacing: 0; }
+  b, strong, th, .btn, .nav button.on, summary b { font-weight: 700; }
+  /* ===== every window that comes out over the page has round corners, on a phone too */
+  .droppanel { border-radius: 16px; padding: 7px; } .droppanel button { border-radius: 10px; }
+  .tip { border-radius: 14px; } .notes, .chat, .tourbox { border-radius: 20px; } .mbox { border-radius: 24px; }
+  @media (max-width: 640px) { .modal, html[data-glass] .modal { padding: 8px; } .mbox, html[data-glass] .mbox { border: 1px solid var(--border); border-radius: 22px; min-height: calc(100% - 2px); } }
+  /* the colour of the avatar fills its whole round mark; the browser's own grey frame around the colour is taken away */
+  .avahex input { -webkit-appearance: none; appearance: none; width: 36px; height: 36px; padding: 0; border: 2px solid var(--border); border-radius: 50%; overflow: hidden; background: none; }
+  .avahex input::-webkit-color-swatch-wrapper { padding: 0; } .avahex input::-webkit-color-swatch { border: 0; border-radius: 50%; } .avahex input::-moz-color-swatch { border: 0; border-radius: 50%; }
 </style>
 </head>
 <body>
@@ -598,7 +611,7 @@
       <div class="avabox"><span id="avaPrev"></span><div style="min-width:0">
         <details class="avamore"><summary><span class="link" data-en="Choose an icon and a colour" data-fr="Choisir une icône et une couleur">Выбрать иконку и цвет</span></summary>
         <div class="avapick" id="avaEmoji"></div>
-        <label class="avahex" id="avaColor"><input type="color" id="avaHex" value="#5a5f68"><span data-en="Background colour — click the square to open the palette" data-fr="Couleur de fond — cliquez sur le carré pour ouvrir la palette">Цвет фона — нажмите на квадрат, чтобы открыть палитру</span></label>
+        <label class="avahex" id="avaColor"><input type="color" id="avaHex" value="#5a5f68"><span data-en="Background colour — click the circle to open the palette" data-fr="Couleur de fond — cliquez sur le rond pour ouvrir la palette">Цвет фона — нажмите на кружок, чтобы открыть палитру</span></label>
         </details>
         <div class="row"><button type="button" class="ghost" id="avaUp" data-en="Upload a picture" data-fr="Importer une image">Загрузить картинку</button><button type="button" class="ghost" id="avaLetter" data-en="First letter of the name" data-fr="Première lettre du nom">Первая буква имени</button><input type="file" id="avaFile" accept="image/png,image/jpeg,image/webp" hidden></div>
       </div></div>
@@ -2080,6 +2093,13 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 46, d: '31.12.2026', t: ['Шрифт плотнее, окна круглее', 'A firmer type, rounder windows', 'Une police plus ferme, des fenêtres plus rondes'], items: [
+      ['Текст на сайте стал плотнее и жирнее, заголовки и цифры — ещё жирнее: так он лучше читается на стекле.',
+       'The text of the site is firmer and bolder, headings and figures bolder still: it reads better on glass.',
+       'Le texte du site est plus ferme et plus gras, les titres et les chiffres encore plus : il se lit mieux sur le verre.'],
+      ['У всех всплывающих окон — настроек, списков выбора, уведомлений, чатов, подсказок — скруглённые углы, в том числе на телефоне. Цвет аватара целиком заполняет свой кружок.',
+       'Every pop-up window — settings, choice lists, notifications, chats, hints — has round corners, on a phone too. The avatar’s colour fills its whole round mark.',
+       'Toutes les fenêtres qui s’ouvrent — réglages, listes de choix, notifications, discussions, infobulles — ont des coins arrondis, sur téléphone aussi. La couleur de l’avatar remplit tout son rond.'] ] },
     { id: 45, d: '31.12.2026', t: ['Любой цвет аватара', 'Any colour for the avatar', 'N’importe quelle couleur pour l’avatar'], items: [
       ['Цвет фона аватара теперь выбирается в палитре — любой, а не из восьми готовых. На светлом фоне буква сама становится тёмной, чтобы её было видно.',
        'The avatar’s background colour is now picked in a palette — any colour instead of eight ready ones. On a light background the letter turns dark by itself so that it stays visible.',
