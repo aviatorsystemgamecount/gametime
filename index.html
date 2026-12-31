@@ -179,6 +179,12 @@
   #inviteMsg:empty { display: none; }
   .ghost.danger { color: var(--bad); } .btn.danger { background: var(--bad); color: var(--ongood); }
   .foot { margin-top: 22px; display: flex; gap: 10px; justify-content: center; color: var(--ink2); font-size: 13px; } .foot .link { color: var(--ink2); }
+  .fab { position: fixed; z-index: 14; right: max(18px, env(safe-area-inset-right)); bottom: calc(18px + env(safe-area-inset-bottom)); width: 52px; height: 52px; border-radius: 50%; border: 0; background: var(--gold); color: var(--ongold); font-size: 24px; line-height: 1; cursor: pointer; box-shadow: 0 6px 24px var(--shadow); }
+  .chat { position: fixed; z-index: 15; right: max(18px, env(safe-area-inset-right)); bottom: calc(80px + env(safe-area-inset-bottom)); width: min(360px, calc(100vw - 24px)); max-height: min(72vh, 540px); display: flex; flex-direction: column; background: var(--raise); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 10px 40px var(--shadow); padding: 12px; }
+  .chat[hidden] { display: none; } .chat .mhead { margin-bottom: 4px; } .chat .mhead h2 { font-size: 16px; }
+  .chat-l { flex: 1; min-height: 60px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+  .chat-m { align-self: flex-end; max-width: 88%; background: var(--gold); color: var(--ongold); border-radius: 12px 12px 3px 12px; padding: 6px 10px; white-space: pre-wrap; overflow-wrap: anywhere; } .chat-m small { display: block; opacity: .7; font-size: 11px; margin-top: 2px; text-align: right; }
+  .chat-r { display: flex; gap: 8px; align-items: flex-end; } .chat-r textarea { flex: 1; resize: none; font-size: 14px; }
   .news-i { padding: 10px 0; border-bottom: 1px solid var(--grid); } .news-i:first-child { padding-top: 0; } .news-i:last-child { border-bottom: 0; padding-bottom: 0; }
   .news-i .k { color: var(--ink2); font-size: 12.5px; margin-bottom: 2px; } .news-i ul { margin: 6px 0 0; padding-left: 18px; color: var(--ink2); } .news-i li { margin: 2px 0; }
   .offbar { display: flex; gap: 10px; align-items: center; justify-content: space-between; border: 1px solid var(--border); border-left: 3px solid var(--bad); border-radius: 8px; padding: 8px 12px; margin: 0 0 12px; color: var(--ink2); font-size: 13px; }
@@ -295,12 +301,13 @@
 
 <!-- ============ the service ============ -->
 <div class="wrap" id="main" hidden>
-  <div class="head"><h1 data-en="Screen Time" data-fr="Temps d’écran">Экранное время</h1><div class="who"><span id="whoName"></span><button type="button" class="ghost" id="bell" aria-label="Уведомления / Notifications">&#128276;<i class="badge" id="bellN" hidden></i></button><button type="button" class="ghost" id="reload" aria-label="Обновить страницу / Reload / Actualiser"><b>&#8635;</b><span data-en=" Reload" data-fr=" Actualiser"> Обновить</span></button><select class="ghost langsel" aria-label="Язык / Language / Langue"></select><button type="button" class="ghost" id="logout" data-en="Sign out" data-fr="Déconnexion">Выйти</button><button type="button" class="ghost ico" id="achBtn" title="Достижения / Badges" aria-label="Достижения / Badges">&#127942;<i class="badge" id="achN" hidden></i></button><button type="button" class="ghost ico" id="gear" title="Настройки / Settings / Paramètres" aria-label="Настройки / Settings / Paramètres">&#9881;<i class="badge" id="newsBadge" hidden></i></button></div></div>
+  <div class="head"><h1 data-en="Screen Time" data-fr="Temps d’écran">Экранное время</h1><div class="who"><span id="whoName"></span><button type="button" class="ghost" id="bell" aria-label="Уведомления / Notifications">&#128276;<i class="badge" id="bellN" hidden></i></button><button type="button" class="ghost" id="reload" aria-label="Обновить страницу / Reload / Actualiser"><b>&#8635;</b><span data-en=" Reload" data-fr=" Actualiser"> Обновить</span></button><select class="ghost langsel" aria-label="Язык / Language / Langue"></select><button type="button" class="ghost" id="logout" data-en="Sign out" data-fr="Déconnexion">Выйти</button><button type="button" class="ghost ico" id="achBtn" title="Достижения / Badges" aria-label="Достижения / Badges">&#127942;<i class="badge" id="achN" hidden></i></button><button type="button" class="ghost ico" id="gear" title="Настройки / Settings / Paramètres" aria-label="Настройки / Settings / Paramètres">&#9881;</button></div></div>
   <div class="rule"></div>
   <div class="nav" id="nav">
     <button type="button" data-v="stats" data-en="Statistics" data-fr="Statistiques">Статистика</button>
     <button type="button" data-v="library" data-en="Library" data-fr="Bibliothèque">Библиотека</button>
     <button type="button" data-v="friends"><span data-en="Friends" data-fr="Amis">Друзья</span><span class="badge" id="reqBadge" hidden></span></button>
+    <button type="button" data-v="news"><span data-en="What’s new" data-fr="Nouveautés">Что нового</span><span class="badge" id="newsBadge" hidden></span></button>
   </div>
   <div class="offbar" id="offline" hidden><span id="offText"></span><button type="button" class="ghost" id="offRetry" data-en="Try again" data-fr="Réessayer">Повторить</button></div>
 
@@ -389,6 +396,23 @@
     <div class="card" id="commonCard" hidden><h2 data-en="Games in common" data-fr="Jeux en commun">Общие игры</h2><div class="h2s" data-en="Games both you and your friends play · all the recorded time" data-fr="Jeux auxquels vous et vos amis jouez · sur toute la durée enregistrée">Игры, в которые играете и вы, и друзья · за всё записанное время</div><div id="common"></div></div>
   </section>
 
+  <section id="v-news" hidden>
+    <div class="card" id="newsCard">
+      <h2 data-en="What’s new" data-fr="Nouveautés">Что нового</h2>
+      <div class="h2s" data-en="Recent changes to the site and the tracking program" data-fr="Changements récents du site et du programme de suivi">Последние изменения сайта и программы учёта</div>
+      <div id="news"></div>
+      <div id="newsMore" hidden></div>
+      <div class="row" style="margin-top:12px"><button type="button" class="ghost" id="newsTog"></button></div>
+      <div class="row" style="margin-top:12px"><button type="button" class="ghost" id="tourAgain" data-en="Show the tour of the service" data-fr="Afficher la visite du service">Показать обзор сервиса</button></div>
+    </div>
+    <div class="card form gap" id="fbCard">
+      <h2 data-en="Feedback" data-fr="Votre avis">Обратная связь</h2>
+      <div class="h2s" data-en="Found a bug or have an idea? Write here — the author of the service will read it." data-fr="Vous avez trouvé un bug ou vous avez une idée ? Écrivez ici — l’auteur du service le lira.">Нашли ошибку или есть идея? Напишите здесь — сообщение прочитает автор сервиса.</div>
+      <textarea class="field" id="fbText" maxlength="2000" rows="4" style="width:100%;resize:vertical;font-size:14px" placeholder="Ваше сообщение" data-en-ph="Your message" data-fr-ph="Votre message"></textarea>
+      <div class="row" style="margin-top:10px"><button class="btn" type="button" id="fbSend" data-en="Send" data-fr="Envoyer">Отправить</button></div>
+      <div class="msg" id="fbMsg" role="status"></div>
+    </div>
+  </section>
   <section id="v-settings" class="modal" hidden><div class="mbox"><div class="mhead"><h2 data-en="Settings" data-fr="Paramètres">Настройки</h2><button type="button" class="ghost" id="setClose" aria-label="Закрыть / Close / Fermer">&#10005;</button></div>
     <div class="card form">
       <h2 data-en="Profile" data-fr="Profil">Профиль</h2>
@@ -473,21 +497,16 @@
         </div>
       </div>
     </div>
-    <div class="card" id="newsCard">
-      <h2 data-en="What’s new" data-fr="Nouveautés">Что нового</h2>
-      <div class="h2s" data-en="Recent changes to the site and the tracking program" data-fr="Changements récents du site et du programme de suivi">Последние изменения сайта и программы учёта</div>
-      <div id="news"></div>
-      <div class="row" style="margin-top:12px"><button type="button" class="ghost" id="tourAgain" data-en="Show the tour of the service" data-fr="Afficher la visite du service">Показать обзор сервиса</button></div>
-    </div>
-    <div class="card form" id="fbCard">
-      <h2 data-en="Feedback" data-fr="Votre avis">Обратная связь</h2>
-      <div class="h2s" data-en="Found a bug or have an idea? Write here — the author of the service will read it." data-fr="Vous avez trouvé un bug ou vous avez une idée ? Écrivez ici — l’auteur du service le lira.">Нашли ошибку или есть идея? Напишите здесь — сообщение прочитает автор сервиса.</div>
-      <textarea class="field" id="fbText" maxlength="2000" rows="4" style="width:100%;resize:vertical;font-size:14px" placeholder="Ваше сообщение" data-en-ph="Your message" data-fr-ph="Votre message"></textarea>
-      <div class="row" style="margin-top:10px"><button class="btn" type="button" id="fbSend" data-en="Send" data-fr="Envoyer">Отправить</button></div>
-      <div class="msg" id="fbMsg" role="status"></div>
-    </div>
   </div></section>
   <section id="achWin" class="modal" hidden><div class="mbox"><div class="mhead"><h2 data-en="Badges" data-fr="Badges">Достижения</h2><button type="button" class="ghost" id="achClose" aria-label="Закрыть / Close / Fermer">&#10005;</button></div><div class="h2s" id="achSub" style="margin-bottom:12px"></div><div class="badges" id="achList"></div></div></section>
+  <button type="button" class="fab" id="fab" title="Обратная связь / Feedback / Votre avis" aria-label="Обратная связь / Feedback / Votre avis">&#128172;</button>
+  <div class="chat" id="chat" hidden>
+    <div class="mhead"><h2 data-en="Feedback" data-fr="Votre avis">Обратная связь</h2><button type="button" class="ghost" id="chatClose" aria-label="Закрыть / Close / Fermer">&#10005;</button></div>
+    <div class="h2s" data-en="Bug or idea? Write to the author of the service. Replies do not arrive here yet — fixes show up in “What’s new”." data-fr="Un bug ou une idée ? Écrivez à l’auteur du service. Les réponses n’arrivent pas encore ici — les corrections paraissent dans « Nouveautés ».">Ошибка или идея? Напишите автору сервиса. Ответы сюда пока не приходят — исправления появляются в «Что нового».</div>
+    <div class="chat-l" id="chatList"></div>
+    <div class="chat-r"><textarea class="field" id="chatText" maxlength="2000" rows="2" placeholder="Ваше сообщение" data-en-ph="Your message" data-fr-ph="Votre message"></textarea><button class="btn" type="button" id="chatSend" aria-label="Отправить / Send / Envoyer">&#10148;</button></div>
+    <div class="msg" id="chatMsg" role="status"></div>
+  </div>
   <div class="foot"><button type="button" class="link" id="footNews" data-en="What’s new" data-fr="Nouveautés">Что нового</button><span>·</span><button type="button" class="link" id="footFb" data-en="Feedback" data-fr="Votre avis">Обратная связь</button></div>
 </div>
 <div class="tip" id="tip"></div>
@@ -1234,9 +1253,9 @@ var App = (function () {
   function go(v) {
     if (v === 'settings') { openWin('set'); return; }
     closeWin(); view = v; tipOff();
-    ['stats', 'library', 'friends'].forEach(function (n) { $('v-' + n).hidden = n !== v; });
+    ['stats', 'library', 'friends', 'news'].forEach(function (n) { $('v-' + n).hidden = n !== v; });
     Array.prototype.forEach.call($('nav').querySelectorAll('button'), function (b) { b.className = b.getAttribute('data-v') === v ? 'on' : ''; });
-    if (v === 'stats') loadStats(); else if (v === 'library') loadLibrary(); else if (v === 'friends') loadFriends(); else fillSettings();
+    if (v === 'stats') loadStats(); else if (v === 'library') loadLibrary(); else if (v === 'friends') loadFriends(); else if (v === 'news') { newsAll = false; fillNews(); }
     window.scrollTo(0, 0);
   }
   var achIds = [];                                         /* my earned badges; the cup counts those not seen yet */
@@ -1731,6 +1750,9 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 15, d: '31.12.2026', t: ['Вкладка «Что нового» и чат обратной связи', '“What’s new” tab and feedback chat', 'Onglet « Nouveautés » et discussion d’avis'], items: [
+      ['«Что нового» — отдельная вкладка: пять последних записей на виду, более ранние разворачиваются кнопкой; ниже — обратная связь.', '“What’s new” is a tab of its own: the five latest entries in view, earlier ones unfold with a button; feedback is below.', '« Nouveautés » est un onglet à part : les cinq dernières entrées visibles, les précédentes se déplient d’un bouton ; le formulaire d’avis est en dessous.'],
+      ['Круглый значок справа внизу на любой странице открывает чат обратной связи с вашими прошлыми сообщениями.', 'The round button in the bottom right corner of any page opens the feedback chat with your earlier messages.', 'Le bouton rond en bas à droite de chaque page ouvre la discussion d’avis avec vos messages précédents.']] },
     { id: 14, d: '31.12.2026', t: ['Шестерёнка и достижения', 'Gear and badges', 'Roue dentée et badges'], items: [
       ['Настройки больше не вкладка: они открываются окном по шестерёнке в правом верхнем углу.', 'Settings are no longer a tab: they open as a window from the gear in the top right corner.', 'Les paramètres ne sont plus un onglet : ils s’ouvrent dans une fenêtre via la roue dentée en haut à droite.'],
       ['Достижения переехали туда же — кнопка с кубком рядом с шестерёнкой показывает, сколько получено.', 'Badges moved there too — the cup button next to the gear shows how many you have earned.', 'Les badges y sont aussi — le bouton coupe à côté de la roue dentée indique combien vous en avez obtenus.']] },
@@ -1782,11 +1804,17 @@ var App = (function () {
   ];
   function T(a) { return L(a[0], a[1], a[2]); }
   function newsBadge() { achBadge(); var n = prefsOK ? NEWS.filter(function (x) { return x.id > (+prefs.news || 0); }).length : 0, b = $('newsBadge'); b.hidden = !n; b.textContent = n; }
+  var newsAll = false;                                     /* the earlier entries are unfolded */
   function fillNews() {
     var seen = prefsOK ? (+prefs.news || 0) : NEWS[0].id;
-    $('news').innerHTML = NEWS.map(function (x) {
+    var one = function (x) {
       return '<div class="news-i"><div class="k">' + x.d + (x.id > seen ? ' <span class="badge">' + L('новое', 'new', 'nouveau') + '</span>' : '') + '</div><b>' + esc(T(x.t)) + '</b><ul>' + x.items.map(function (i) { return '<li>' + esc(T(i)) + '</li>'; }).join('') + '</ul></div>';
-    }).join('');
+    };
+    var top = 5, rest = NEWS.slice(top);
+    $('news').innerHTML = NEWS.slice(0, top).map(one).join('');
+    $('newsMore').innerHTML = rest.map(one).join(''); $('newsMore').hidden = !newsAll || !rest.length;
+    $('newsMore').style.cssText = 'border-top:1px solid var(--grid);margin-top:10px;padding-top:10px';
+    $('newsTog').hidden = !rest.length; $('newsTog').textContent = newsAll ? L('Свернуть', 'Fold', 'Replier') : L('Показать более ранние (' + rest.length + ')', 'Show earlier ones (' + rest.length + ')', 'Afficher les précédentes (' + rest.length + ')');
     if (prefsOK && seen < NEWS[0].id) { prefs.news = NEWS[0].id; savePrefs(); newsBadge(); }       // opening the section counts as reading it
   }
 
@@ -1883,12 +1911,25 @@ var App = (function () {
   }
 
   // ----- feedback: a message to the author of the service -----
-  function sendFeedback() {
-    var box = $('fbText'), text = box.value.trim(), msg = $('fbMsg'), b = $('fbSend');
+  function chatWhen(t) { var d = new Date(t), p = function (n) { return (n < 10 ? '0' : '') + n; }; return p(d.getDate()) + '.' + p(d.getMonth() + 1) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); }
+  function fillChat() {
+    var box = $('chatList');
+    Api.get('feedback?select=message,created_at&order=created_at.desc&limit=30').then(function (r) {
+      r = (r || []).slice().reverse();
+      box.innerHTML = r.length ? r.map(function (m) { return '<div class="chat-m">' + esc(m.message) + '<small>' + chatWhen(m.created_at) + '</small></div>'; }).join('')
+        : '<div class="muted" style="margin:auto;text-align:center">' + L('Здесь будут ваши сообщения.', 'Your messages will appear here.', 'Vos messages apparaîtront ici.') + '</div>';
+      box.scrollTop = box.scrollHeight;
+    }, function () {});
+  }
+  function openChat(on) { $('chat').hidden = !on; if (on) { say($('chatMsg'), ''); fillChat(); $('chatText').focus(); } }
+  function sendFeedback(chat) {
+    chat = chat === true;
+    var box = $(chat ? 'chatText' : 'fbText'), text = box.value.trim(), msg = $(chat ? 'chatMsg' : 'fbMsg'), b = $(chat ? 'chatSend' : 'fbSend');
     if (text.length < 3) { say(msg, L('Напишите хотя бы пару слов.', 'Please write at least a few words.', 'Écrivez au moins quelques mots.'), 'bad'); return; }
     b.disabled = true; say(msg, L('Отправляю…', 'Sending…', 'Envoi…'));
     Api.post('feedback', { message: text.slice(0, 2000), page: view, lang: LANG, agent: String(navigator.userAgent || '').slice(0, 300) }).then(function () {
       box.value = ''; say(msg, L('Спасибо! Сообщение отправлено.', 'Thank you! Your message has been sent.', 'Merci ! Votre message a été envoyé.'), 'good');
+      if (!$('chat').hidden) fillChat();
     }, function (e) {
       say(msg, /feedback_limit/.test(e.message) ? L('Сегодня уже отправлено 10 сообщений — попробуйте завтра.', 'You have already sent 10 messages today — please try tomorrow.', 'Vous avez déjà envoyé 10 messages aujourd’hui — réessayez demain.')
         : L('Не получилось: ', 'That did not work: ', 'Cela n’a pas fonctionné : ') + e.message, 'bad');
@@ -1900,15 +1941,17 @@ var App = (function () {
   function tourSteps() {
     return [
       { v: 'stats', t: L('Добро пожаловать в AGCOUNT', 'Welcome to AGCOUNT', 'Bienvenue sur AGCOUNT'),
-        b: L('Сервис считает, сколько времени вы проводите в играх, и показывает это вам и вашим друзьям. Короткий обзор — пять шагов.', 'The service counts the time you spend in games and shows it to you and your friends. A short tour — five steps.', 'Le service compte le temps que vous passez dans les jeux et le montre à vous et à vos amis. Une courte visite — cinq étapes.') },
+        b: L('Сервис считает, сколько времени вы проводите в играх, и показывает это вам и вашим друзьям. Короткий обзор — шесть шагов.', 'The service counts the time you spend in games and shows it to you and your friends. A short tour — six steps.', 'Le service compte le temps que vous passez dans les jeux et le montre à vous et à vos amis. Une courte visite — six étapes.') },
       { v: 'stats', t: L('Статистика', 'Statistics', 'Statistiques'),
         b: L('Часы по дням и по играм, рекорды и сравнение периодов. Данные появляются сами, когда на компьютере работает <b>программа учёта</b> — её можно скачать в «Настройках».', 'Hours by day and by game, records and period comparison. The data arrives by itself once the <b>tracking program</b> runs on your computer — download it in “Settings”.', 'Heures par jour et par jeu, records et comparaison de périodes. Les données arrivent toutes seules dès que le <b>programme de suivi</b> tourne sur votre ordinateur — téléchargez-le dans « Paramètres ».') },
       { v: 'library', t: L('Библиотека', 'Library', 'Bibliothèque'),
         b: L('Все ваши игры с картинками: сколько наиграно и когда запускали. Нажмите на игру — откроется её страница; <b>звёздочка</b> ставит игру первой.', 'All your games with pictures: time played and last launch. Click a game to open its page; the <b>star</b> puts a game first.', 'Tous vos jeux en images : temps de jeu et dernier lancement. Cliquez sur un jeu pour ouvrir sa page ; l’<b>étoile</b> le place en tête.') },
       { v: 'friends', t: L('Друзья', 'Friends', 'Amis'),
         b: L('Добавьте друга по имени пользователя или отправьте ему ссылку-приглашение — появятся сравнение, таблица недели и лента. Ваше имя: <b>@' + esc(me.username) + '</b>.', 'Add a friend by user name or send them your invite link — you get a comparison, a leaderboard of the week and a feed. Your user name: <b>@' + esc(me.username) + '</b>.', 'Ajoutez un ami par son nom d’utilisateur ou envoyez-lui votre lien d’invitation — vous aurez une comparaison, un classement de la semaine et un fil d’activité. Votre nom : <b>@' + esc(me.username) + '</b>.') },
+      { v: 'news', t: L('Что нового и обратная связь', 'What’s new and feedback', 'Nouveautés et avis'),
+        b: L('На этой вкладке — последние изменения сервиса. Нашли ошибку или есть идея — нажмите <b>круглый значок чата</b> справа внизу, он есть на каждой странице.', 'This tab lists the latest changes to the service. Found a bug or have an idea — press the <b>round chat button</b> in the bottom right corner, it is on every page.', 'Cet onglet présente les derniers changements du service. Un bug ou une idée — appuyez sur le <b>bouton rond de discussion</b> en bas à droite, présent sur chaque page.') },
       { v: 'settings', t: L('Настройки', 'Settings', 'Paramètres'),
-        b: L('Настройки открываются <b>шестерёнкой</b> справа вверху, рядом — ваши достижения. Здесь программа учёта для Windows, тема оформления, язык, «Что нового» и обратная связь. Этот обзор можно открыть снова в любой момент.', 'Settings open with the <b>gear</b> in the top right corner, your badges are next to it. Here are the tracking program for Windows, the theme, the language, “What’s new” and feedback. You can open this tour again at any time.', 'Les paramètres s’ouvrent avec la <b>roue dentée</b> en haut à droite, vos badges sont à côté. Vous trouverez ici le programme de suivi pour Windows, le thème, la langue, les « Nouveautés » et le formulaire d’avis. Cette visite peut être rouverte à tout moment.') }
+        b: L('Настройки открываются <b>шестерёнкой</b> справа вверху, рядом — ваши достижения. Здесь программа учёта для Windows, тема оформления, язык, приватность и ваши сеансы. Этот обзор можно открыть снова в любой момент.', 'Settings open with the <b>gear</b> in the top right corner, your badges are next to it. Here are the tracking program for Windows, the theme, the language, privacy and your sessions. You can open this tour again at any time.', 'Les paramètres s’ouvrent avec la <b>roue dentée</b> en haut à droite, vos badges sont à côté. Vous trouverez ici le programme de suivi pour Windows, le thème, la langue, la confidentialité et vos sessions. Cette visite peut être rouverte à tout moment.') }
     ];
   }
   function drawTour() {
@@ -2204,7 +2247,7 @@ var App = (function () {
     }).catch(function (e) { err.style.color = ''; err.textContent = e.code === 'name_taken' ? e.message : authText(e); }).then(function () { btn.disabled = false; });
   }
 
-  function showAuth() { closeWin(); sessRows = null; clearInterval(noteTimer); openNotes(false); $('bellN').hidden = true; priv = null; lastSoc = null; grpSel = -1; grpEdit = false; noteLive = []; inviteNote(); cacheWipe(); offline(false); $('tour').hidden = true; me = null; watching = null; libData = null; libGame = null; prefs = { fav: [], hidden: [] }; prefsFor = null; prefsOK = false; $('main').hidden = true; $('auth').hidden = false; setMode(mode); }
+  function showAuth() { closeWin(); openChat(false); sessRows = null; clearInterval(noteTimer); openNotes(false); $('bellN').hidden = true; priv = null; lastSoc = null; grpSel = -1; grpEdit = false; noteLive = []; inviteNote(); cacheWipe(); offline(false); $('tour').hidden = true; me = null; watching = null; libData = null; libGame = null; prefs = { fav: [], hidden: [] }; prefsFor = null; prefsOK = false; $('main').hidden = true; $('auth').hidden = false; setMode(mode); }
   function start() {
     var u = Api.user(); if (!u) { showAuth(); return Promise.resolve(); }
     return Api.alive().then(function (ok) { if (!ok) { showAuth(); return; } return openProfile(u); });
@@ -2230,7 +2273,7 @@ var App = (function () {
         if (!me || !prefsOK) return;
         var fresh = false; try { fresh = localStorage.getItem('gametime-newacc') === '1'; localStorage.removeItem('gametime-newacc'); } catch (e) {}
         if (fresh && !prefs.news) { prefs.news = NEWS[0].id; savePrefs(); }          // a new account has nothing to catch up on
-        newsBadge(); if (win === 'set') fillNews();
+        newsBadge(); if (view === 'news') fillNews();
         if (!prefs.tour && !want && !invite) openTour();
       });
     }).catch(function (e) {
@@ -2254,7 +2297,7 @@ var App = (function () {
     $('lib').addEventListener('click', libClick);
     // an open drop-down closes on a click anywhere else and on Esc
     document.addEventListener('click', function (e) { var p = e.composedPath ? e.composedPath() : []; if (!p.some(function (n) { return n.classList && n.classList.contains('drop'); })) libClose(); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (win) closeWin(); else libClose(); } });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (win) closeWin(); else if (!$('chat').hidden) openChat(false); else libClose(); } });
     $('gear').addEventListener('click', function () { openWin('set'); }); $('achBtn').addEventListener('click', function () { openWin('ach'); });
     $('setClose').addEventListener('click', closeWin); $('achClose').addEventListener('click', closeWin);
     ['v-settings', 'achWin'].forEach(function (id) { $(id).addEventListener('mousedown', function (e) { if (e.target === this) closeWin(); }); });
@@ -2262,7 +2305,11 @@ var App = (function () {
     $('addForm').addEventListener('submit', function (e) { e.preventDefault(); addFriend($('addName').value); });
     $('v-friends').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-act]'); if (b) friendAction(b.getAttribute('data-act'), b.getAttribute('data-id'), b); });
     $('setSave').addEventListener('click', saveSettings);
-    $('fbSend').addEventListener('click', sendFeedback);
+    $('fbSend').addEventListener('click', function () { sendFeedback(false); });
+    $('chatSend').addEventListener('click', function () { sendFeedback(true); });
+    $('chatText').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendFeedback(true); } });
+    $('fab').addEventListener('click', function () { openChat($('chat').hidden); }); $('chatClose').addEventListener('click', function () { openChat(false); });
+    $('newsTog').addEventListener('click', function () { newsAll = !newsAll; fillNews(); });
     // profile look
     $('avaEmoji').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-e]'); if (b) { draft.avatar = AVA_E[+b.getAttribute('data-e')]; fillAva(); } });
     $('avaColor').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-c]'); if (b) { draft.color = AVA_C[+b.getAttribute('data-c')]; fillAva(); } });
@@ -2327,8 +2374,8 @@ var App = (function () {
     $('tourBack').addEventListener('click', function () { if (tourAt) { tourAt--; drawTour(); } });
     $('tourNext').addEventListener('click', function () { if (tourAt < tourSteps().length - 1) { tourAt++; drawTour(); } else closeTour(); });
     function toCard(id) { go('settings'); var c = $(id); if (c.scrollIntoView) c.scrollIntoView(); }
-    $('footNews').addEventListener('click', function () { toCard('newsCard'); });
-    $('footFb').addEventListener('click', function () { toCard('fbCard'); $('fbText').focus(); });
+    $('footNews').addEventListener('click', function () { go('news'); });
+    $('footFb').addEventListener('click', function () { openChat(true); });
     // the saved copy of the page itself (sw.js): lets the site open with no connection; the network always goes first
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) { try { navigator.serviceWorker.register('sw.js').then(null, function () {}); } catch (e) {} }
     var lastCheck = Date.now();                      // coming back to an open tab: see whether the sign-in was ended elsewhere
