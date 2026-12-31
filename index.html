@@ -184,6 +184,13 @@
   .chat { position: fixed; z-index: 15; right: max(18px, env(safe-area-inset-right)); bottom: calc(80px + env(safe-area-inset-bottom)); width: min(360px, calc(100vw - 24px)); max-height: min(72vh, 540px); display: flex; flex-direction: column; background: var(--raise); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 10px 40px var(--shadow); padding: 12px; }
   .fab.left, .chat.left { right: auto; left: max(18px, env(safe-area-inset-left)); } .chat.left { width: min(440px, calc(100vw - 24px)); overflow-y: auto; display: block; }
   #grpRow { margin: 12px 0; }
+  .fab .badge { position: absolute; top: -4px; right: -4px; margin: 0; font-style: normal; font-size: 11.5px; line-height: 18px; background: #e5484d; color: #fff; }
+  .chat-rows { display: flex; flex-direction: column; gap: 2px; max-height: min(46vh, 340px); overflow-y: auto; }
+  .chat-row { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; font: inherit; color: var(--ink); background: transparent; border: 0; border-radius: 8px; padding: 7px 8px; cursor: pointer; }
+  .chat-row:hover { background: var(--hover); } .chat-row .t { flex: 1; min-width: 0; } .chat-row .t b { display: block; font-weight: 600; } .chat-row .t > span { display: block; color: var(--ink2); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chat-row .badge { font-style: normal; flex: none; } .chat-row .gi { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--hover); display: inline-flex; align-items: center; justify-content: center; font-size: 15px; }
+  #cmList { height: min(44vh, 320px); flex: none; } #grpPanel .mhead h2 { display: flex; align-items: center; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chat-m.in { align-self: flex-start; background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 12px 12px 12px 3px; } .chat-m.in small { text-align: left; } .chat-m b { display: block; font-size: 12px; color: var(--gold); }
   .chat[hidden] { display: none; } .chat .mhead { margin-bottom: 4px; } .chat .mhead h2 { font-size: 16px; }
   .chat-l { flex: 1; min-height: 60px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
   .chat-m { align-self: flex-end; max-width: 88%; background: var(--gold); color: var(--ongold); border-radius: 12px 12px 3px 12px; padding: 6px 10px; white-space: pre-wrap; overflow-wrap: anywhere; } .chat-m small { display: block; opacity: .7; font-size: 11px; margin-top: 2px; text-align: right; }
@@ -495,7 +502,7 @@
     </div>
   </div></section>
   <section id="achWin" class="modal" hidden><div class="mbox"><div class="mhead"><h2 data-en="Badges" data-fr="Badges">Достижения</h2><button type="button" class="ghost" id="achClose" aria-label="Закрыть / Close / Fermer">&#10005;</button></div><div class="h2s" id="achSub" style="margin-bottom:12px"></div><div class="badges" id="achList"></div></div></section>
-  <button type="button" class="fab left" id="fabL" hidden title="Создать группу или чат / New group or chat / Nouveau groupe ou discussion" aria-label="Создать группу или чат / New group or chat / Nouveau groupe ou discussion">&#128101;</button>
+  <button type="button" class="fab left" id="fabL" hidden title="Чаты и группы / Chats and groups / Discussions et groupes" aria-label="Чаты и группы / Chats and groups / Discussions et groupes">&#128101;<i class="badge" id="fabLN" hidden></i></button>
   <div class="chat left" id="grpPanel" hidden></div>
   <button type="button" class="fab" id="fab" title="Обратная связь / Feedback / Votre avis" aria-label="Обратная связь / Feedback / Votre avis">&#128172;</button>
   <div class="chat" id="chat" hidden>
@@ -1250,7 +1257,7 @@ var App = (function () {
 
   function go(v) {
     if (v === 'settings') { openWin('set'); return; }
-    closeWin(); view = v; tipOff(); $('fabL').hidden = v !== 'friends'; if (v !== 'friends') { grpEdit = false; $('grpPanel').hidden = true; }
+    closeWin(); view = v; tipOff(); chatMark();
     ['stats', 'library', 'friends', 'news'].forEach(function (n) { $('v-' + n).hidden = n !== v; });
     Array.prototype.forEach.call($('nav').querySelectorAll('button'), function (b) { b.className = b.getAttribute('data-v') === v ? 'on' : ''; });
     if (v === 'stats') loadStats(); else if (v === 'library') loadLibrary(); else if (v === 'friends') loadFriends(); else if (v === 'news') { newsAll = false; fillNews(); }
@@ -1748,6 +1755,10 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 18, d: '31.12.2026', t: ['Чаты с друзьями', 'Chats with friends', 'Discussions avec les amis'], items: [
+      ['Круглая кнопка слева внизу во вкладке «Друзья» открывает чаты: можно написать любому другу или собрать группу до 20 человек.', 'The round button in the bottom left corner of the “Friends” tab opens the chats: write to any friend or put together a group of up to 20 people.', 'Le bouton rond en bas à gauche de l’onglet « Amis » ouvre les discussions : écrivez à un ami ou créez un groupe de 20 personnes au plus.'],
+      ['Непрочитанные сообщения — красный счётчик на кнопке; пока они есть, кнопка видна на любой вкладке.', 'Unread messages show as a red counter on the button; while there are any, the button is visible on every tab.', 'Les messages non lus s’affichent en compteur rouge sur le bouton ; tant qu’il y en a, le bouton est visible sur chaque onglet.'],
+      ['Переписку видят только участники чата. Прежние личные списки друзей остались — «Списки для сравнения…» внизу окошка.', 'Only the members of a chat can read it. The earlier personal lists of friends are still there — “Lists for comparison…” at the bottom of the panel.', 'Seuls les membres d’une discussion peuvent la lire. Les anciennes listes personnelles d’amis sont toujours là — « Listes de comparaison… » en bas du panneau.']] },
     { id: 17, d: '31.12.2026', t: ['Друзья: кнопка групп', 'Friends: the groups button', 'Amis : le bouton des groupes'], items: [
       ['Во вкладке «Друзья» слева внизу — круглая кнопка: создать группу и выбрать, кто в неё входит. Надписи «Все друзья» больше нет: нажмите на группу, чтобы сузить список, и ещё раз — чтобы вернуть всех.', 'The “Friends” tab has a round button in the bottom left corner: create a group and choose who is in it. The “All friends” label is gone: click a group to narrow the list, and once more to bring everyone back.', 'L’onglet « Amis » a un bouton rond en bas à gauche : créez un groupe et choisissez ses membres. L’étiquette « Tous les amis » a disparu : cliquez sur un groupe pour restreindre la liste, et encore une fois pour revoir tout le monde.']] },
     { id: 16, d: '31.12.2026', t: ['Уведомления', 'Notifications', 'Notifications'], items: [
@@ -1851,12 +1862,13 @@ var App = (function () {
       soft(Api.get('friendships?select=requester,addressee,status,created_at')),
       soft(Api.get('user_prefs?select=data,updated_at&user_id=eq.' + me.id)),
       soft(Api.get('feedback?select=message,page,lang,created_at&order=created_at.asc')),
-      soft(everyRow('screen_time?select=device,day,program,seconds,is_game&user_id=eq.' + me.id + '&order=day.asc,program.asc,device.asc'))
+      soft(everyRow('screen_time?select=device,day,program,seconds,is_game&user_id=eq.' + me.id + '&order=day.asc,program.asc,device.asc')),
+      soft(everyRow('chat_messages?select=chat_id,body,created_at&user_id=eq.' + me.id + '&order=id.asc'))
     ]).then(function (r) {
       var u = Api.user() || {};
       saveFile(name + '.json', JSON.stringify({
         service: 'AGCOUNT', exported_at: new Date().toISOString(), account: { id: me.id, email: u.email || null },
-        profile: (r[0] || [])[0] || null, sessions: r[1], games: r[2] || [], friendships: r[3] || [], settings: ((r[4] || [])[0] || {}).data || null, feedback: r[5] || [], screen_time: r[6] || []
+        profile: (r[0] || [])[0] || null, sessions: r[1], games: r[2] || [], friendships: r[3] || [], settings: ((r[4] || [])[0] || {}).data || null, feedback: r[5] || [], screen_time: r[6] || [], chat_messages: r[7] || []
       }, null, 2), 'application/json');
       return r[1].length;
     });
@@ -2075,21 +2087,116 @@ var App = (function () {
   function groups() { if (!Array.isArray(prefs.groups)) prefs.groups = []; return prefs.groups; }
   function groupIds() { var all = friendIds(), g = groups()[grpSel]; return g ? all.filter(function (i) { return (g.ids || []).indexOf(i) >= 0; }) : all; }
   function drawGroups() {
-    var row = $('grpRow'), panel = $('grpPanel'), G = groups(), fr = friendIds();
+    var row = $('grpRow'), G = groups(), fr = friendIds();
     if (grpSel >= G.length) grpSel = -1;
-    row.hidden = !fr.length || !G.length; panel.hidden = !grpEdit;
+    row.hidden = !fr.length || !G.length;
     row.innerHTML = G.map(function (g, i) { return '<button type="button" data-g="' + i + '"' + (grpSel === i ? ' class="on"' : '') + '>' + esc(g.n) + ' · ' + fr.filter(function (f) { return (g.ids || []).indexOf(f) >= 0; }).length + '</button>'; }).join('');
-    if (panel.hidden) return;
-    var head = '<div class="mhead"><h2>' + L('Группы и чаты', 'Groups and chats', 'Groupes et discussions') + '</h2><button type="button" class="ghost" data-gx="1" aria-label="' + L('Закрыть', 'Close', 'Fermer') + '">&#10005;</button></div>';
-    if (!fr.length) { panel.innerHTML = head + '<div class="h2s">' + L('Сначала добавьте хотя бы одного друга — тогда здесь можно будет собрать группу.', 'Add at least one friend first — then you can put a group together here.', 'Ajoutez d’abord au moins un ami — vous pourrez ensuite créer un groupe ici.') + '</div>'; return; }
-    panel.innerHTML = head + '<div class="h2s">' + L('Ваши собственные списки: сужают сравнение, таблицу недели, ленту и общие игры. Друзья их не видят.', 'Your own lists: they narrow the comparison, the leaderboard, the feed and the games in common. Your friends do not see them.', 'Vos propres listes : elles restreignent la comparaison, le classement, le fil et les jeux en commun. Vos amis ne les voient pas.') + '</div>' +
-      G.map(function (g, i) {
-        return '<div class="grp"><div class="row"><b>' + esc(g.n) + '</b><button type="button" class="ghost" data-gd="' + i + '">' + L('Удалить группу', 'Delete the group', 'Supprimer le groupe') + '</button></div><div class="m">' +
-          fr.map(function (f) { return '<label><input type="checkbox" data-gm="' + i + '" value="' + f + '"' + ((g.ids || []).indexOf(f) >= 0 ? ' checked' : '') + '>' + esc(label(people[f])) + '</label>'; }).join('') + '</div></div>';
-      }).join('') +
-      '<form class="row" id="grpForm" style="margin-top:12px"><input class="field" id="grpName" type="text" maxlength="24" placeholder="' + L('Название новой группы', 'Name of a new group', 'Nom du nouveau groupe') + '" style="flex:0 1 260px;font-size:14px"><button class="btn" type="submit">' + L('Создать группу', 'Create the group', 'Créer le groupe') + '</button></form>' +
-      '<div class="h2s" style="margin-top:12px">' + L('Нажмите на группу над таблицей, чтобы сузить сравнение; нажмите ещё раз — снова все друзья. Чаты с друзьями появятся позже.', 'Click a group above the table to narrow the comparison; click again for all friends. Chats with friends will come later.', 'Cliquez sur un groupe au-dessus du tableau pour restreindre la comparaison ; cliquez encore pour revoir tous les amis. Les discussions avec les amis viendront plus tard.') + '</div>';
+    if (cv === 'lists') drawPanel();
   }
+  // ----- chats: one-to-one with a friend, and groups. The window lives in #grpPanel, opened by the round button on the left -----
+  var chatRows = [], cv = 'list', chatId = null, chatMsgs = [], chatTimer = 0, chatsTimer = 0, chatOK = true;
+  function chatOf(id) { for (var i = 0; i < chatRows.length; i++) if (chatRows[i].id === id) return chatRows[i]; return null; }
+  function chatWho(c) { return (c.members || []).filter(function (m) { return m.id !== me.id; }); }
+  function chatMan(c, id) { var m = (c && c.members || []).filter(function (x) { return x.id === id; })[0]; return m || people[id] || null; }
+  function chatTitle(c) { return c.is_group ? (c.name || L('Группа', 'Group', 'Groupe')) : label(chatWho(c)[0]); }
+  function chatMark() {
+    var n = chatRows.reduce(function (a, c) { return a + (+c.unread || 0); }, 0), b = $('fabLN');
+    b.hidden = !n; b.textContent = n > 99 ? '99+' : n;
+    $('fabL').hidden = !(view === 'friends' || n > 0 || grpEdit);
+  }
+  function loadChats() {
+    if (!me) return Promise.resolve();
+    var id = me.id;
+    return Api.rpc('my_chats').then(function (r) {
+      if (!me || me.id !== id) return;
+      chatOK = true; chatRows = Array.isArray(r) ? r : []; chatMark();
+      if (grpEdit && cv === 'list') drawPanel();
+    }, function (e) { if (e && e.status === 404) chatOK = false; });
+  }
+  function panelHead(title, back) {
+    return '<div class="mhead"><h2>' + (back ? '<button type="button" class="ghost" data-cb="1" aria-label="' + L('Назад', 'Back', 'Retour') + '" style="margin-right:8px">&#8592;</button>' : '') + esc(title) +
+      '</h2><button type="button" class="ghost" data-gx="1" aria-label="' + L('Закрыть', 'Close', 'Fermer') + '">&#10005;</button></div>';
+  }
+  function closePanel() { grpEdit = false; cv = 'list'; chatId = null; clearInterval(chatTimer); drawPanel(); chatMark(); }
+  function drawPanel() {
+    var panel = $('grpPanel'), fr = friendIds(), G = groups(); panel.hidden = !grpEdit; if (!grpEdit) return;
+    if (cv === 'chat') { drawChat(); return; }
+    var noFriends = '<div class="h2s">' + L('Сначала добавьте хотя бы одного друга во вкладке «Друзья».', 'Add at least one friend in the “Friends” tab first.', 'Ajoutez d’abord au moins un ami dans l’onglet « Amis ».') + '</div>';
+    if (cv === 'lists') {
+      panel.innerHTML = panelHead(L('Списки для сравнения', 'Lists for comparison', 'Listes de comparaison'), true) + (fr.length ? '<div class="h2s">' + L('Ваши собственные списки: сужают сравнение, таблицу недели, ленту и общие игры. Друзья их не видят. Нажмите на список над таблицей, чтобы включить его, и ещё раз — чтобы вернуть всех.', 'Your own lists: they narrow the comparison, the leaderboard, the feed and the games in common. Your friends do not see them. Click a list above the table to switch it on, and once more to bring everyone back.', 'Vos propres listes : elles restreignent la comparaison, le classement, le fil et les jeux en commun. Vos amis ne les voient pas. Cliquez sur une liste au-dessus du tableau pour l’activer, et encore une fois pour revoir tout le monde.') + '</div>' +
+        G.map(function (g, i) {
+          return '<div class="grp"><div class="row"><b>' + esc(g.n) + '</b><button type="button" class="ghost" data-gd="' + i + '">' + L('Удалить список', 'Delete the list', 'Supprimer la liste') + '</button></div><div class="m">' +
+            fr.map(function (f) { return '<label><input type="checkbox" data-gm="' + i + '" value="' + f + '"' + ((g.ids || []).indexOf(f) >= 0 ? ' checked' : '') + '>' + esc(label(people[f])) + '</label>'; }).join('') + '</div></div>';
+        }).join('') +
+        '<form class="row" id="grpForm" style="margin-top:12px"><input class="field" id="grpName" type="text" maxlength="24" placeholder="' + L('Название нового списка', 'Name of a new list', 'Nom de la nouvelle liste') + '" style="flex:1 1 160px;font-size:14px"><button class="btn" type="submit">' + L('Создать список', 'Create the list', 'Créer la liste') + '</button></form>' : noFriends);
+      return;
+    }
+    if (cv === 'new') {
+      panel.innerHTML = panelHead(L('Написать другу', 'Message a friend', 'Écrire à un ami'), true) + (fr.length ? '<div class="chat-rows">' +
+        fr.map(function (f) { return '<button type="button" class="chat-row" data-cd="' + f + '">' + ava(people[f] || {}, 28) + '<span class="t"><b>' + esc(label(people[f])) + '</b></span></button>'; }).join('') + '</div><div class="msg" id="cgMsg" role="status"></div>' : noFriends);
+      return;
+    }
+    if (cv === 'group') {
+      panel.innerHTML = panelHead(L('Новая группа', 'New group', 'Nouveau groupe'), true) + (fr.length ? '<form id="cgForm"><input class="field" id="cgName" type="text" maxlength="40" placeholder="' + L('Название группы', 'Name of the group', 'Nom du groupe') + '" style="width:100%;box-sizing:border-box;font-size:14px">' +
+        '<div class="h2s" style="margin:10px 0 0">' + L('Кто в группе (до 19 друзей):', 'Who is in the group (up to 19 friends):', 'Membres du groupe (jusqu’à 19 amis) :') + '</div><div class="grp"><div class="m">' +
+        fr.map(function (f) { return '<label><input type="checkbox" name="cg" value="' + f + '">' + esc(label(people[f])) + '</label>'; }).join('') + '</div></div>' +
+        '<div class="row" style="margin-top:10px"><button class="btn" type="submit">' + L('Создать группу', 'Create the group', 'Créer le groupe') + '</button></div><div class="msg" id="cgMsg" role="status"></div></form>' : noFriends);
+      return;
+    }
+    panel.innerHTML = panelHead(L('Чаты и группы', 'Chats and groups', 'Discussions et groupes'), false) +
+      (chatOK ? '<div class="row" style="margin:0 0 8px"><button type="button" class="btn" data-cm="new">' + L('Написать другу', 'Message a friend', 'Écrire à un ami') + '</button><button type="button" class="ghost" data-cm="group">' + L('Создать группу', 'Create a group', 'Créer un groupe') + '</button></div>' +
+        (chatRows.length ? '<div class="chat-rows">' + chatRows.map(function (c) {
+          var o = chatWho(c), last = c.last, who = last ? (last.user_id === me.id ? L('Вы: ', 'You: ', 'Vous : ') : c.is_group ? label(chatMan(c, last.user_id)) + ': ' : '') : '';
+          return '<button type="button" class="chat-row" data-co="' + esc(c.id) + '">' + (c.is_group ? '<span class="gi">&#128101;</span>' : ava(o[0] || {}, 28)) + '<span class="t"><b>' + esc(chatTitle(c)) + (c.is_group ? ' <span class="muted">· ' + (c.members || []).length + '</span>' : '') + '</b><span>' +
+            esc(last ? who + last.body : L('Сообщений пока нет', 'No messages yet', 'Pas encore de messages')) + '</span></span>' + (+c.unread ? '<i class="badge">' + c.unread + '</i>' : '') + '</button>';
+        }).join('') + '</div>' : '<div class="h2s">' + L('Чатов пока нет. Напишите другу или соберите группу.', 'No chats yet. Message a friend or put a group together.', 'Pas encore de discussions. Écrivez à un ami ou créez un groupe.') + '</div>')
+        : '<div class="h2s">' + L('Чаты пока недоступны.', 'Chats are not available yet.', 'Les discussions ne sont pas encore disponibles.') + '</div>') +
+      '<div style="margin-top:10px"><button type="button" class="link" data-cm="lists">' + L('Списки для сравнения…', 'Lists for comparison…', 'Listes de comparaison…') + '</button></div>';
+  }
+  function drawChat() {
+    var c = chatOf(chatId), panel = $('grpPanel'); if (!c) { cv = 'list'; drawPanel(); return; }
+    panel.innerHTML = panelHead(chatTitle(c), true) +
+      (c.is_group ? '<div class="h2s">' + esc((c.members || []).map(function (m) { return m.id === me.id ? L('вы', 'you', 'vous') : label(m); }).join(', ')) + ' · <button type="button" class="link" data-cl="1">' + L('Выйти из группы', 'Leave the group', 'Quitter le groupe') + '</button></div>' : '') +
+      '<div class="chat-l" id="cmList"></div><div class="chat-r"><textarea class="field" id="cmText" maxlength="2000" rows="2" placeholder="' + L('Сообщение', 'Message', 'Message') + '"></textarea><button class="btn" type="button" id="cmSend" data-cs="1" aria-label="' + L('Отправить', 'Send', 'Envoyer') + '">&#10148;</button></div><div class="msg" id="cmMsg" role="status"></div>';
+    drawMsgs(true);
+  }
+  function drawMsgs(toEnd) {
+    var box = $('cmList'), c = chatOf(chatId); if (!box || !c) return;
+    var near = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+    box.innerHTML = chatMsgs.length ? chatMsgs.map(function (m) {
+      var mine = m.user_id === me.id;
+      return '<div class="chat-m' + (mine ? '' : ' in') + '">' + (!mine && c.is_group ? '<b>' + esc(label(chatMan(c, m.user_id))) + '</b>' : '') + esc(m.body) + '<small>' + chatWhen(m.created_at) + '</small></div>';
+    }).join('') : '<div class="muted" style="margin:auto;text-align:center">' + L('Сообщений пока нет — напишите первое.', 'No messages yet — write the first one.', 'Pas encore de messages — écrivez le premier.') + '</div>';
+    if (toEnd || near) box.scrollTop = box.scrollHeight;
+  }
+  function openChatWith(id) {
+    chatId = id; cv = 'chat'; chatMsgs = []; grpEdit = true; drawPanel(); chatMark(); pullMsgs(true);
+    clearInterval(chatTimer); chatTimer = setInterval(function () { pullMsgs(false); }, 4000);
+    var t = $('cmText'); if (t) t.focus();
+  }
+  function pullMsgs(first) {
+    if (!me || cv !== 'chat' || !grpEdit || !chatId || (document.hidden && !first)) return;
+    var id = chatId, last = chatMsgs.length ? chatMsgs[chatMsgs.length - 1].id : 0;
+    Api.get('chat_messages?select=id,user_id,body,created_at&chat_id=eq.' + id + (last ? '&id=gt.' + last + '&order=id.asc' : '&order=id.desc&limit=80')).then(function (r) {
+      if (id !== chatId || cv !== 'chat') return;
+      r = r || []; if (!last) r.reverse();
+      r = r.filter(function (m) { return !chatMsgs.some(function (x) { return x.id === m.id; }); });
+      if (!r.length && !first) return;
+      chatMsgs = chatMsgs.concat(r); drawMsgs(first);
+      if (first || r.some(function (m) { return m.user_id !== me.id; })) Api.rpc('chat_read', { c: id }).then(loadChats, function () {});
+    }, function () {});
+  }
+  function sendChat() {
+    var box = $('cmText'), b = $('cmSend'), id = chatId; if (!box || !id) return;
+    var text = box.value.trim(); if (!text || b.disabled) return;
+    b.disabled = true;
+    Api.post('chat_messages', { chat_id: id, body: text.slice(0, 2000) }).then(function () { if ($('cmText')) { $('cmText').value = ''; say($('cmMsg'), ''); } pullMsgs(false); }, function (e) {
+      if ($('cmMsg')) say($('cmMsg'), /chat_limit/.test(e.message) ? L('Слишком много сообщений подряд — подождите минуту.', 'Too many messages in a row — wait a minute.', 'Trop de messages d’affilée — attendez une minute.')
+        : /chat_not_friends/.test(e.message) ? L('Написать можно только другу — вы больше не в друзьях.', 'You can only write to a friend — you are no longer friends.', 'Vous ne pouvez écrire qu’à un ami — vous n’êtes plus amis.')
+        : L('Не получилось: ', 'That did not work: ', 'Cela n’a pas fonctionné : ') + e.message, 'bad');
+    }).then(function () { var x = $('cmSend'); if (x) x.disabled = false; var t = $('cmText'); if (t) t.focus(); });
+  }
+  function chatFail(e) { var m = $('cgMsg'); if (m) say(m, /chat_not_friends/.test(e.message) ? L('Можно писать только друзьям.', 'You can only write to friends.', 'Vous ne pouvez écrire qu’à des amis.') : /chat_limit/.test(e.message) ? L('Слишком много групп.', 'Too many groups.', 'Trop de groupes.') : L('Не получилось: ', 'That did not work: ', 'Cela n’a pas fonctionné : ') + e.message, 'bad'); }
   function regroup() { drawGroups(); if (lastSoc) { drawCompare(lastSoc.S, lastSoc.art); drawSocial(lastSoc.S, lastSoc.art); } }
 
   // ----- notifications: the bell in the header -----
@@ -2268,7 +2375,7 @@ var App = (function () {
     }).catch(function (e) { err.style.color = ''; err.textContent = e.code === 'name_taken' ? e.message : authText(e); }).then(function () { btn.disabled = false; });
   }
 
-  function showAuth() { closeWin(); openChat(false); sessRows = null; clearInterval(noteTimer); openNotes(false); $('bellN').hidden = true; priv = null; lastSoc = null; grpSel = -1; grpEdit = false; noteLive = []; inviteNote(); cacheWipe(); offline(false); $('tour').hidden = true; me = null; watching = null; libData = null; libGame = null; prefs = { fav: [], hidden: [] }; prefsFor = null; prefsOK = false; $('main').hidden = true; $('auth').hidden = false; setMode(mode); }
+  function showAuth() { closeWin(); openChat(false); clearInterval(chatsTimer); clearInterval(chatTimer); chatRows = []; chatId = null; cv = 'list'; $('fabLN').hidden = true; $('grpPanel').hidden = true; sessRows = null; clearInterval(noteTimer); openNotes(false); $('bellN').hidden = true; priv = null; lastSoc = null; grpSel = -1; grpEdit = false; noteLive = []; inviteNote(); cacheWipe(); offline(false); $('tour').hidden = true; me = null; watching = null; libData = null; libGame = null; prefs = { fav: [], hidden: [] }; prefsFor = null; prefsOK = false; $('main').hidden = true; $('auth').hidden = false; setMode(mode); }
   function start() {
     var u = Api.user(); if (!u) { showAuth(); return Promise.resolve(); }
     return Api.alive().then(function (ok) { if (!ok) { showAuth(); return; } return openProfile(u); });
@@ -2290,6 +2397,7 @@ var App = (function () {
       if (invite && invite.toLowerCase() === me.username.toLowerCase()) inviteDrop();          // one's own link
       go(invite ? 'friends' : want === 'friends' || want === 'settings' ? want : 'stats'); if (view !== 'friends') loadLinks().catch(function () {});
       clearInterval(noteTimer); noteTimer = setInterval(pollNotes, 180000); pollNotes();
+      clearInterval(chatsTimer); chatsTimer = setInterval(function () { if (!document.hidden) loadChats(); }, 30000); loadChats();
       loadPrefs().then(function () {
         if (!me || !prefsOK) return;
         var fresh = false; try { fresh = localStorage.getItem('gametime-newacc') === '1'; localStorage.removeItem('gametime-newacc'); } catch (e) {}
@@ -2366,16 +2474,35 @@ var App = (function () {
     document.addEventListener('click', function (e) { if (!$('notes').hidden && !(e.target.closest && e.target.closest('#notes'))) openNotes(false); });
     // groups
     $('grpRow').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-g]'); if (!b) return; var v = b.getAttribute('data-g'); grpSel = +v === grpSel ? -1 : +v; regroup(); });
-    $('fabL').addEventListener('click', function () { grpEdit = !grpEdit; drawGroups(); });
+    $('fabL').addEventListener('click', function () { if (grpEdit) { closePanel(); return; } grpEdit = true; cv = 'list'; drawPanel(); chatMark(); loadChats(); });
     $('grpPanel').addEventListener('change', function (e) {
       var c = e.target; if (!c.getAttribute || c.getAttribute('data-gm') === null) return;
       var g = groups()[+c.getAttribute('data-gm')]; if (!g) return; g.ids = g.ids || [];
       var at = g.ids.indexOf(c.value); if (c.checked && at < 0) g.ids.push(c.value); if (!c.checked && at >= 0) g.ids.splice(at, 1);
       savePrefs(); regroup();
     });
-    $('grpPanel').addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-gx]')) { grpEdit = false; drawGroups(); return; } var b = e.target.closest && e.target.closest('[data-gd]'); if (!b) return; groups().splice(+b.getAttribute('data-gd'), 1); grpSel = -1; savePrefs(); regroup(); });
+    $('grpPanel').addEventListener('click', function (e) {
+      var hit = function (a) { var b = e.target.closest && e.target.closest('[' + a + ']'); return b ? b.getAttribute(a) : null; }, v;
+      if (hit('data-gx') !== null) { closePanel(); return; }
+      if (hit('data-cb') !== null) { cv = 'list'; chatId = null; clearInterval(chatTimer); drawPanel(); loadChats(); return; }
+      if ((v = hit('data-cm')) !== null) { cv = v; drawPanel(); var n = $('cgName'); if (n) n.focus(); return; }
+      if ((v = hit('data-co')) !== null) { openChatWith(v); return; }
+      if ((v = hit('data-cd')) !== null) { Api.rpc('chat_direct', { friend: v }).then(function (id) { return loadChats().then(function () { openChatWith(id); }); }).then(null, chatFail); return; }
+      if (hit('data-cl') !== null) { var id = chatId; Api.rpc('chat_leave', { c: id }).then(function () { cv = 'list'; chatId = null; clearInterval(chatTimer); drawPanel(); return loadChats(); }).then(null, function () {}); return; }
+      if (hit('data-cs') !== null) { sendChat(); return; }
+      if ((v = hit('data-gd')) !== null) { groups().splice(+v, 1); grpSel = -1; savePrefs(); regroup(); }
+    });
+    $('grpPanel').addEventListener('keydown', function (e) { if (e.target.id === 'cmText' && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); } });
     $('grpPanel').addEventListener('submit', function (e) {
-      e.preventDefault(); var n = $('grpName').value.trim(); if (!n) return;
+      e.preventDefault();
+      if (e.target.id === 'cgForm') {
+        var t = $('cgName').value.trim(), ids = Array.prototype.map.call(e.target.querySelectorAll('input[name=cg]:checked'), function (c) { return c.value; });
+        if (!t) { say($('cgMsg'), L('Дайте группе название.', 'Give the group a name.', 'Donnez un nom au groupe.'), 'bad'); return; }
+        if (!ids.length) { say($('cgMsg'), L('Отметьте хотя бы одного друга.', 'Tick at least one friend.', 'Cochez au moins un ami.'), 'bad'); return; }
+        Api.rpc('chat_group', { title: t.slice(0, 40), ids: ids.slice(0, 19) }).then(function (id) { return loadChats().then(function () { openChatWith(id); }); }).then(null, chatFail);
+        return;
+      }
+      var n = $('grpName').value.trim(); if (!n) return;
       if (groups().length >= 12) return;
       groups().push({ n: n.slice(0, 24), ids: [] }); savePrefs(); regroup();
     });
