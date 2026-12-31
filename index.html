@@ -1873,6 +1873,8 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 33, d: '31.12.2026', t: ['Восстановление пароля', 'Password recovery', 'Récupération du mot de passe'], items: [
+      ['На экране входа появилась ссылка «Забыли пароль?»: укажите адрес почты, и на него придёт письмо со ссылкой, по которой задаётся новый пароль. Если письма нет — загляните в папку «Спам».', 'The sign-in screen now has a “Forgot your password?” link: give your e-mail address and you will get a message with a link for setting a new password. If there is no message, look in the spam folder.', 'L’écran de connexion a maintenant un lien « Mot de passe oublié ? » : indiquez votre adresse e-mail et vous recevrez un message avec un lien pour définir un nouveau mot de passe. S’il n’y a pas de message, regardez dans le dossier de courrier indésirable.'] ] },
     { id: 32, d: '31.12.2026', t: ['Конфиденциальность и условия использования', 'Privacy and terms of use', 'Confidentialité et conditions d’utilisation'], items: [
       ['Появилась страница, где простыми словами написано, какие данные хранит сервис, кто их видит, каким сторонним службам они передаются и как всё удалить. Ссылки — на экране входа и в Настройках, в карточке «Мои данные».', 'There is now a page that says in plain words what data the service keeps, who sees it, which outside services receive it and how to delete everything. The links are on the sign-in screen and in Settings, in the “My data” card.', 'Une page explique désormais en termes simples quelles données le service conserve, qui les voit, quels services tiers les reçoivent et comment tout supprimer. Les liens sont sur l’écran de connexion et dans les Réglages, dans la carte « Mes données ».'],
       ['Там же — условия использования: что можно и чего нельзя делать в сервисе.', 'The same page has the terms of use: what is and is not allowed in the service.', 'La même page contient les conditions d’utilisation : ce qui est permis ou non dans le service.'] ] },
@@ -2526,9 +2528,8 @@ var App = (function () {
 
   // ----- sign in / sign up -----
   var mode = 'in', lastMail = '';
-  // "Forgot your password?" is shown to everyone once the service can send mail (its own mail provider is set up);
-  // until then only the address …/?mail=1 shows it, for trying it out
-  var MAIL_ON = /[?&]mail=1\b/.test(location.search);
+  // "Forgot your password?" needs the service's mail sending (set up on 31.12.2026); false hides the link again
+  var MAIL_ON = true;
   function setMode(m) {
     mode = m;
     Array.prototype.forEach.call($('authTabs').querySelectorAll('button'), function (b) { b.className = b.getAttribute('data-m') === m ? 'on' : ''; });
