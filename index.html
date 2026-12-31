@@ -182,6 +182,8 @@
   .foot { margin-top: 22px; display: flex; gap: 10px; justify-content: center; color: var(--ink2); font-size: 13px; } .foot .link { color: var(--ink2); }
   .fab { position: fixed; z-index: 14; right: max(18px, env(safe-area-inset-right)); bottom: calc(18px + env(safe-area-inset-bottom)); width: 52px; height: 52px; border-radius: 50%; border: 0; background: var(--gold); color: var(--ongold); font-size: 24px; line-height: 1; cursor: pointer; box-shadow: 0 6px 24px var(--shadow); }
   .chat { position: fixed; z-index: 15; right: max(18px, env(safe-area-inset-right)); bottom: calc(80px + env(safe-area-inset-bottom)); width: min(360px, calc(100vw - 24px)); max-height: min(72vh, 540px); display: flex; flex-direction: column; background: var(--raise); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 10px 40px var(--shadow); padding: 12px; }
+  .fab.left, .chat.left { right: auto; left: max(18px, env(safe-area-inset-left)); } .chat.left { width: min(440px, calc(100vw - 24px)); overflow-y: auto; display: block; }
+  #grpRow { margin: 12px 0; }
   .chat[hidden] { display: none; } .chat .mhead { margin-bottom: 4px; } .chat .mhead h2 { font-size: 16px; }
   .chat-l { flex: 1; min-height: 60px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
   .chat-m { align-self: flex-end; max-width: 88%; background: var(--gold); color: var(--ongold); border-radius: 12px 12px 3px 12px; padding: 6px 10px; white-space: pre-wrap; overflow-wrap: anywhere; } .chat-m small { display: block; opacity: .7; font-size: 11px; margin-top: 2px; text-align: right; }
@@ -390,7 +392,6 @@
     <div class="card" id="inCard" hidden><h2 data-en="Requests to you" data-fr="Demandes reçues">Заявки вам</h2><div class="people" id="inList"></div></div>
     <div class="card" id="outCard" hidden><h2 data-en="Your requests" data-fr="Vos demandes">Ваши заявки</h2><div class="h2s" data-en="Waiting for an answer" data-fr="En attente de réponse">Ждут ответа</div><div class="people" id="outList"></div></div>
     <div class="filters wrapf" id="grpRow" hidden></div>
-    <div class="card" id="grpPanel" hidden></div>
     <div class="card"><h2 data-en="Comparison" data-fr="Comparaison">Сравнение</h2><div class="h2s" id="cmpSub" data-en="You and your friends · click a name to open that friend’s statistics" data-fr="Vous et vos amis · cliquez sur un nom pour ouvrir les statistiques de cet ami">Вы и ваши друзья · нажмите на имя, чтобы открыть статистику друга</div><div id="cmp"></div></div>
     <div class="card" id="weekCard" hidden><h2 data-en="Leaderboard of the week" data-fr="Classement de la semaine">Таблица недели</h2><div class="h2s" id="weekSub"></div><div id="weekTbl"></div></div>
     <div class="card" id="feedCard" hidden><h2 data-en="Feed" data-fr="Fil d’activité">Лента</h2><div class="h2s" data-en="Who is playing now and what your friends played lately" data-fr="Qui joue en ce moment et à quoi vos amis ont joué récemment">Кто играет сейчас и во что друзья играли недавно</div><div class="people" id="feed"></div></div>
@@ -494,6 +495,8 @@
     </div>
   </div></section>
   <section id="achWin" class="modal" hidden><div class="mbox"><div class="mhead"><h2 data-en="Badges" data-fr="Badges">Достижения</h2><button type="button" class="ghost" id="achClose" aria-label="Закрыть / Close / Fermer">&#10005;</button></div><div class="h2s" id="achSub" style="margin-bottom:12px"></div><div class="badges" id="achList"></div></div></section>
+  <button type="button" class="fab left" id="fabL" hidden title="Создать группу или чат / New group or chat / Nouveau groupe ou discussion" aria-label="Создать группу или чат / New group or chat / Nouveau groupe ou discussion">&#128101;</button>
+  <div class="chat left" id="grpPanel" hidden></div>
   <button type="button" class="fab" id="fab" title="Обратная связь / Feedback / Votre avis" aria-label="Обратная связь / Feedback / Votre avis">&#128172;</button>
   <div class="chat" id="chat" hidden>
     <div class="mhead"><h2 data-en="Feedback" data-fr="Votre avis">Обратная связь</h2><button type="button" class="ghost" id="chatClose" aria-label="Закрыть / Close / Fermer">&#10005;</button></div>
@@ -1247,7 +1250,7 @@ var App = (function () {
 
   function go(v) {
     if (v === 'settings') { openWin('set'); return; }
-    closeWin(); view = v; tipOff();
+    closeWin(); view = v; tipOff(); $('fabL').hidden = v !== 'friends'; if (v !== 'friends') { grpEdit = false; $('grpPanel').hidden = true; }
     ['stats', 'library', 'friends', 'news'].forEach(function (n) { $('v-' + n).hidden = n !== v; });
     Array.prototype.forEach.call($('nav').querySelectorAll('button'), function (b) { b.className = b.getAttribute('data-v') === v ? 'on' : ''; });
     if (v === 'stats') loadStats(); else if (v === 'library') loadLibrary(); else if (v === 'friends') loadFriends(); else if (v === 'news') { newsAll = false; fillNews(); }
@@ -1745,6 +1748,8 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 17, d: '31.12.2026', t: ['Друзья: кнопка групп', 'Friends: the groups button', 'Amis : le bouton des groupes'], items: [
+      ['Во вкладке «Друзья» слева внизу — круглая кнопка: создать группу и выбрать, кто в неё входит. Надписи «Все друзья» больше нет: нажмите на группу, чтобы сузить список, и ещё раз — чтобы вернуть всех.', 'The “Friends” tab has a round button in the bottom left corner: create a group and choose who is in it. The “All friends” label is gone: click a group to narrow the list, and once more to bring everyone back.', 'L’onglet « Amis » a un bouton rond en bas à gauche : créez un groupe et choisissez ses membres. L’étiquette « Tous les amis » a disparu : cliquez sur un groupe pour restreindre la liste, et encore une fois pour revoir tout le monde.']] },
     { id: 16, d: '31.12.2026', t: ['Уведомления', 'Notifications', 'Notifications'], items: [
       ['Галочка «Системные уведомления» переехала из настроек в само окошко колокольчика. В «Моих сеансах» рядом с адресом показана страна.', 'The “System notifications” checkbox moved from the settings into the bell panel itself. “My sessions” shows the country next to the address.', 'La case « Notifications système » est passée des paramètres au panneau de la cloche. « Mes sessions » affiche le pays à côté de l’adresse.']] },
     { id: 15, d: '31.12.2026', t: ['Вкладка «Что нового» и чат обратной связи', '“What’s new” tab and feedback chat', 'Onglet « Nouveautés » et discussion d’avis'], items: [
@@ -2071,18 +2076,19 @@ var App = (function () {
   function groupIds() { var all = friendIds(), g = groups()[grpSel]; return g ? all.filter(function (i) { return (g.ids || []).indexOf(i) >= 0; }) : all; }
   function drawGroups() {
     var row = $('grpRow'), panel = $('grpPanel'), G = groups(), fr = friendIds();
-    row.hidden = !fr.length; panel.hidden = !grpEdit || !fr.length; if (!fr.length) return;
     if (grpSel >= G.length) grpSel = -1;
-    row.innerHTML = '<span>' + L('Группа', 'Group', 'Groupe') + '</span><button type="button" data-g="-1"' + (grpSel < 0 ? ' class="on"' : '') + '>' + L('Все друзья', 'All friends', 'Tous les amis') + '</button>' +
-      G.map(function (g, i) { return '<button type="button" data-g="' + i + '"' + (grpSel === i ? ' class="on"' : '') + '>' + esc(g.n) + ' · ' + fr.filter(function (f) { return (g.ids || []).indexOf(f) >= 0; }).length + '</button>'; }).join('') +
-      '<button type="button" data-g="edit">' + (grpEdit ? L('Готово', 'Done', 'Terminé') : L('Настроить группы…', 'Edit groups…', 'Gérer les groupes…')) + '</button>';
+    row.hidden = !fr.length || !G.length; panel.hidden = !grpEdit;
+    row.innerHTML = G.map(function (g, i) { return '<button type="button" data-g="' + i + '"' + (grpSel === i ? ' class="on"' : '') + '>' + esc(g.n) + ' · ' + fr.filter(function (f) { return (g.ids || []).indexOf(f) >= 0; }).length + '</button>'; }).join('');
     if (panel.hidden) return;
-    panel.innerHTML = '<h2>' + L('Группы друзей', 'Groups of friends', 'Groupes d’amis') + '</h2><div class="h2s">' + L('Ваши собственные списки: сужают сравнение, таблицу недели, ленту и общие игры. Друзья их не видят.', 'Your own lists: they narrow the comparison, the leaderboard, the feed and the games in common. Your friends do not see them.', 'Vos propres listes : elles restreignent la comparaison, le classement, le fil et les jeux en commun. Vos amis ne les voient pas.') + '</div>' +
+    var head = '<div class="mhead"><h2>' + L('Группы и чаты', 'Groups and chats', 'Groupes et discussions') + '</h2><button type="button" class="ghost" data-gx="1" aria-label="' + L('Закрыть', 'Close', 'Fermer') + '">&#10005;</button></div>';
+    if (!fr.length) { panel.innerHTML = head + '<div class="h2s">' + L('Сначала добавьте хотя бы одного друга — тогда здесь можно будет собрать группу.', 'Add at least one friend first — then you can put a group together here.', 'Ajoutez d’abord au moins un ami — vous pourrez ensuite créer un groupe ici.') + '</div>'; return; }
+    panel.innerHTML = head + '<div class="h2s">' + L('Ваши собственные списки: сужают сравнение, таблицу недели, ленту и общие игры. Друзья их не видят.', 'Your own lists: they narrow the comparison, the leaderboard, the feed and the games in common. Your friends do not see them.', 'Vos propres listes : elles restreignent la comparaison, le classement, le fil et les jeux en commun. Vos amis ne les voient pas.') + '</div>' +
       G.map(function (g, i) {
         return '<div class="grp"><div class="row"><b>' + esc(g.n) + '</b><button type="button" class="ghost" data-gd="' + i + '">' + L('Удалить группу', 'Delete the group', 'Supprimer le groupe') + '</button></div><div class="m">' +
           fr.map(function (f) { return '<label><input type="checkbox" data-gm="' + i + '" value="' + f + '"' + ((g.ids || []).indexOf(f) >= 0 ? ' checked' : '') + '>' + esc(label(people[f])) + '</label>'; }).join('') + '</div></div>';
       }).join('') +
-      '<form class="row" id="grpForm" style="margin-top:12px"><input class="field" id="grpName" type="text" maxlength="24" placeholder="' + L('Название новой группы', 'Name of a new group', 'Nom du nouveau groupe') + '" style="flex:0 1 260px;font-size:14px"><button class="btn" type="submit">' + L('Создать группу', 'Create the group', 'Créer le groupe') + '</button></form>';
+      '<form class="row" id="grpForm" style="margin-top:12px"><input class="field" id="grpName" type="text" maxlength="24" placeholder="' + L('Название новой группы', 'Name of a new group', 'Nom du nouveau groupe') + '" style="flex:0 1 260px;font-size:14px"><button class="btn" type="submit">' + L('Создать группу', 'Create the group', 'Créer le groupe') + '</button></form>' +
+      '<div class="h2s" style="margin-top:12px">' + L('Нажмите на группу над таблицей, чтобы сузить сравнение; нажмите ещё раз — снова все друзья. Чаты с друзьями появятся позже.', 'Click a group above the table to narrow the comparison; click again for all friends. Chats with friends will come later.', 'Cliquez sur un groupe au-dessus du tableau pour restreindre la comparaison ; cliquez encore pour revoir tous les amis. Les discussions avec les amis viendront plus tard.') + '</div>';
   }
   function regroup() { drawGroups(); if (lastSoc) { drawCompare(lastSoc.S, lastSoc.art); drawSocial(lastSoc.S, lastSoc.art); } }
 
@@ -2359,14 +2365,15 @@ var App = (function () {
     $('notes').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-n]'); if (!b) return; var n = noteList[+b.getAttribute('data-n')]; openNotes(false); if (n) { watching = null; go(n.go || 'friends'); } });
     document.addEventListener('click', function (e) { if (!$('notes').hidden && !(e.target.closest && e.target.closest('#notes'))) openNotes(false); });
     // groups
-    $('grpRow').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-g]'); if (!b) return; var v = b.getAttribute('data-g'); if (v === 'edit') grpEdit = !grpEdit; else grpSel = +v; regroup(); });
+    $('grpRow').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-g]'); if (!b) return; var v = b.getAttribute('data-g'); grpSel = +v === grpSel ? -1 : +v; regroup(); });
+    $('fabL').addEventListener('click', function () { grpEdit = !grpEdit; drawGroups(); });
     $('grpPanel').addEventListener('change', function (e) {
       var c = e.target; if (!c.getAttribute || c.getAttribute('data-gm') === null) return;
       var g = groups()[+c.getAttribute('data-gm')]; if (!g) return; g.ids = g.ids || [];
       var at = g.ids.indexOf(c.value); if (c.checked && at < 0) g.ids.push(c.value); if (!c.checked && at >= 0) g.ids.splice(at, 1);
       savePrefs(); regroup();
     });
-    $('grpPanel').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-gd]'); if (!b) return; groups().splice(+b.getAttribute('data-gd'), 1); grpSel = -1; savePrefs(); regroup(); });
+    $('grpPanel').addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-gx]')) { grpEdit = false; drawGroups(); return; } var b = e.target.closest && e.target.closest('[data-gd]'); if (!b) return; groups().splice(+b.getAttribute('data-gd'), 1); grpSel = -1; savePrefs(); regroup(); });
     $('grpPanel').addEventListener('submit', function (e) {
       e.preventDefault(); var n = $('grpName').value.trim(); if (!n) return;
       if (groups().length >= 12) return;
