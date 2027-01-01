@@ -579,6 +579,9 @@
   :is(#avaPal, #accPal):not([hidden]) { display: grid; grid-template-columns: 1fr 96px; gap: 10px; align-items: center; } :is(#avaPal, #accPal) :is(#palSV, #accSV) { grid-column: 1 / -1; height: 132px; } :is(#avaPal, #accPal) :is(#palHue, #accHue) { margin: 0; } :is(#avaPal, #accPal) :is(#palHexT, #accHexT) { width: 96px; box-sizing: border-box; padding-top: 6px; padding-bottom: 6px; }
   .setpane > .card { display: none; margin-top: 0; } .setpane > .card.on:not([hidden]) { display: block; } .setpane > .card.on + .card.on { margin-top: 12px; }
   details.setfold { margin-top: 10px; } details.setfold > summary { cursor: pointer; user-select: none; padding: 2px 0; }
+  /* Steam accounts: the main one is picked in the settings, another account's hours of a game are ticked */
+  .stacc { padding: 12px 0; border-bottom: 1px solid var(--grid); } .stacc:last-child { border-bottom: 0; } .stacc > .check { margin-top: 0; }
+  .stacc details.setfold { margin: 6px 0 0 26px; } .stacc details .check, #gSteam .check { margin-top: 9px; } .settabs button[hidden] { display: none; }
   .avacol { flex: 1 1 300px; min-width: 0; }
   /* "Sign out" is the last button on the right and is red */
   .settabs .badge { font-style: normal; }
@@ -804,7 +807,7 @@
     </div>
   </section>
   <section id="v-settings" class="modal" hidden><div class="mbox"><div class="mhead"><h2 data-en="Settings" data-fr="Paramètres">Настройки</h2><button type="button" class="ghost" id="setClose" aria-label="Закрыть / Close / Fermer">&#10005;</button></div>
-    <div class="setwrap"><div class="settabs" id="setTabs"><button type="button" data-t="profile" class="on" data-en="Profile" data-fr="Profil">Профиль</button><button type="button" data-t="look" data-en="Look and language" data-fr="Apparence et langue">Оформление и язык</button><button type="button" data-t="privacy" data-en="Privacy" data-fr="Confidentialité">Приватность</button><button type="button" data-t="sessions" data-en="My sessions" data-fr="Mes sessions">Мои сеансы</button><button type="button" data-t="discord">Discord</button><button type="button" data-t="tracker" data-en="Tracking program" data-fr="Programme de suivi">Программа учёта</button><button type="button" data-t="data" data-en="My data" data-fr="Mes données">Мои данные</button><button type="button" id="achBtn"><span data-en="Badges" data-fr="Badges">Достижения</span> <i class="badge" id="achN" hidden></i></button></div><div class="setpane" id="setPane">
+    <div class="setwrap"><div class="settabs" id="setTabs"><button type="button" data-t="profile" class="on" data-en="Profile" data-fr="Profil">Профиль</button><button type="button" data-t="look" data-en="Look and language" data-fr="Apparence et langue">Оформление и язык</button><button type="button" data-t="privacy" data-en="Privacy" data-fr="Confidentialité">Приватность</button><button type="button" data-t="sessions" data-en="My sessions" data-fr="Mes sessions">Мои сеансы</button><button type="button" data-t="discord">Discord</button><button type="button" data-t="tracker" data-en="Tracking program" data-fr="Programme de suivi">Программа учёта</button><button type="button" data-t="steam" hidden>Steam</button><button type="button" data-t="data" data-en="My data" data-fr="Mes données">Мои данные</button><button type="button" id="achBtn"><span data-en="Badges" data-fr="Badges">Достижения</span> <i class="badge" id="achN" hidden></i></button></div><div class="setpane" id="setPane">
     <div class="card form on" data-t="profile">
       <h2 data-en="Profile" data-fr="Profil">Профиль</h2>
       <div class="h2s" id="setUser"></div>
@@ -882,6 +885,13 @@
       <div class="h2s" style="margin:8px 0 0" data-en="From version 3.1 on the program updates itself: every hour it checks this site, downloads a newer version and restarts when you are not in a game. Only a file signed by the publisher is installed." data-fr="À partir de la version 3.1, le programme se met à jour tout seul : toutes les heures, il consulte ce site, télécharge la nouvelle version et redémarre quand vous n’êtes pas en jeu. Seul un fichier signé par l’éditeur est installé.">Начиная с версии 3.1 программа обновляется сама: раз в час проверяет этот сайт, скачивает новую версию и перезапускается, когда вы не в игре. Устанавливается только файл с подписью издателя.</div>
       <div class="h2s" style="margin:8px 0 0" data-en="This site also keeps itself up to date: an open tab or app window notices a new version within a few minutes and reloads by itself." data-fr="Ce site se met lui aussi à jour tout seul : un onglet ou une fenêtre d’application ouverts remarquent une nouvelle version en quelques minutes et se rechargent d’eux-mêmes.">Сайт тоже обновляется сам: открытая вкладка или окно приложения замечают новую версию в течение нескольких минут и перезагружаются.</div>
       </details>
+    </div>
+    <div class="card form" id="steamCard" data-t="steam">
+      <h2>Steam</h2>
+      <div class="h2s" data-en="If several Steam accounts are used on your computer, the library takes its hours from the main one. For a single game you can add the hours of another account on top. The time recorded by the tracking program itself does not change." data-fr="Si plusieurs comptes Steam sont utilisés sur votre ordinateur, la bibliothèque prend ses heures sur le compte principal. Pour un jeu précis, vous pouvez y ajouter les heures d’un autre compte. Le temps enregistré par le programme de suivi lui-même ne change pas.">Если на компьютере несколько учётных записей Steam, часы в библиотеке берутся с основной. Для отдельной игры можно прибавить часы с другой учётной записи. Время, записанное самой программой учёта, от этого не меняется.</div>
+      <div id="stAcc"></div>
+      <div class="msg" id="stMsg" role="status"></div>
+      <div class="h2s" style="margin:14px 0 0" data-en="The tracking program (version 3.25 or newer) sends the number of each Steam account found on the computer, its name in Steam and the minutes in the games found there. Only you see this list." data-fr="Le programme de suivi (version 3.25 ou plus récente) envoie le numéro de chaque compte Steam trouvé sur l’ordinateur, son nom dans Steam et les minutes dans les jeux qui s’y trouvent. Vous seul voyez cette liste.">Программа учёта (версия 3.25 или новее) передаёт номер каждой учётной записи Steam, найденной на компьютере, её имя в Steam и минуты в найденных там играх. Этот список видите только вы.</div>
     </div>
     <div class="card form" id="dataCard" data-t="data">
       <h2 data-en="My data" data-fr="Mes données">Мои данные</h2>
@@ -2427,7 +2437,7 @@ var App = (function () {
       tile(L('Наиграно', 'Time played', 'Temps de jeu'), steam ? steamHours(g.min) : fmt(g.t), steam ? L('по данным Steam · программой записано ', 'according to Steam · recorded by the program: ', 'selon Steam · enregistré par le programme : ') + fmt(g.t) : L('записано программой учёта', 'recorded by the tracking program', 'enregistré par le programme de suivi')) +
       tile(L('За 7 дней', 'Last 7 days', '7 derniers jours'), fmt(t7), twoWeeks ? L('неделей раньше ', 'the week before ', 'la semaine d’avant ') + fmt(t7p) : L('сравнение — после 14 дней учёта', 'comparison after 14 days of tracking', 'comparaison après 14 jours de suivi')) +
       tile(L('За 30 дней', 'Last 30 days', '30 derniers jours'), fmt(t30), L('в среднем ' + fmt(t30 / 30) + ' в день', fmt(t30 / 30) + ' a day on average', fmt(t30 / 30) + ' par jour en moyenne')) +
-      tile(L('Запусков', 'Sessions', 'Sessions'), g.n, L('средняя ', 'average ', 'moyenne ') + fmt(g.t / g.n) + L(' · самая длинная ', ' · longest ', ' · la plus longue ') + fmt(longest)) + '</div>' +
+      tile(L('Запусков', 'Sessions', 'Sessions'), g.n, L('средняя ', 'average ', 'moyenne ') + fmt(g.t / g.n) + L(' · самая длинная ', ' · longest ', ' · la plus longue ') + fmt(longest)) + '</div><div id="gSteam"></div>' +
       '<div class="card"><h2>' + L('По дням', 'By day', 'Par jour') + '</h2><div class="h2s">' + L('Последние 30 дней · всего ', 'The last 30 days · total ', 'Les 30 derniers jours · total ') + fmt(t30) + '</div><div id="gDaily"></div></div>' +
       '<div class="card gap"><h2>' + L('У друзей', 'At your friends', 'Chez vos amis') + '</h2><div class="h2s">' + L('Время в этой игре, записанное программой учёта', 'Time in this game as recorded by the tracking program', 'Temps dans ce jeu enregistré par le programme de suivi') + '</div><div id="gFriends"><div class="empty">' + L('Загрузка…', 'Loading…', 'Chargement…') + '</div></div></div>';
     var list = g.S.slice().reverse(), shown = list.slice(0, 40);
@@ -2439,6 +2449,7 @@ var App = (function () {
       }).join('') + '</table></div>';
     box.innerHTML = h;
     $('gBack').addEventListener('click', function () { libGame = null; drawLibrary(); });
+    gameSteam(g, seq);
     $('gFav').addEventListener('click', function () { flip(prefs.fav, g.name); drawLibrary(); });
     $('gHide').addEventListener('click', function () { flip(prefs.hidden, g.name); drawLibrary(); });
     var days = [], col = Report.colorOf(g.name) || 'var(--hue)'; for (var d = addDays(today, -29); d < tomorrow; d = addDays(d, 1)) days.push(d);
@@ -2465,6 +2476,63 @@ var App = (function () {
           }).join('') + '</table>';
       });
     }).catch(function () { if (seq === gameSeq && $('gFriends')) $('gFriends').innerHTML = '<div class="empty">' + L('Не удалось загрузить.', 'Could not load.', 'Impossible de charger.') + '</div>'; });
+  }
+  // ----- Steam accounts: the main one gives the library its hours; another account's hours of a single game are added by choice -----
+  // steamAcc = { acc: [{ account, name, main }], time: [{ account, app, minutes, added }], names: { app: game } }; null = the server has no such list
+  var steamAcc = null, steamJob = null, steamFor = null;
+  function loadSteam(force) {
+    var id = me.id; if (steamJob && steamFor === id && !force) return steamJob;
+    steamFor = id;
+    return steamJob = Promise.all([Api.get('steam_accounts?select=account,name,main&user_id=eq.' + id + '&order=account.asc'), everyRow('steam_time?select=account,app,minutes,added&user_id=eq.' + id + '&order=account.asc,app.asc'), Api.get('game_art?select=game,steam_app&user_id=eq.' + id)]).then(function (r) {
+      var names = {}; (r[2] || []).forEach(function (a) { if (a.steam_app) names[a.steam_app] = a.game; });
+      return steamAcc = { acc: r[0] || [], time: r[1] || [], names: names };
+    }, function () { steamJob = null; return steamAcc = null; });
+  }
+  function steamName(a) { return a.name || L('Учётная запись ', 'Account ', 'Compte ') + a.account; }
+  // a choice goes to the server, which counts the library's hours again; then the list and the library are read anew
+  function steamSet(job, msg) {
+    say(msg, L('Сохраняю…', 'Saving…', 'Enregistrement…'));
+    return job.then(function () { return loadSteam(true); }).then(function () { say(msg, L('Сохранено', 'Saved', 'Enregistré'), 'good'); if (view === 'library') loadLibrary(); return true; },
+      function (e) { say(msg, L('Не получилось: ', 'That did not work: ', 'Cela n’a pas fonctionné : ') + e.message, 'bad'); return false; });
+  }
+  function drawSteam() {
+    var d = steamAcc, box = $('stAcc'), tab = $('setTabs').querySelector('[data-t="steam"]');
+    tab.hidden = !d; if (!d) return;
+    if (!d.acc.length) { box.innerHTML = '<div class="empty">' + L('Программа учёта ещё не сообщила об учётных записях Steam. Нужна версия 3.25 или новее — список появится через пару минут после её запуска.', 'The tracking program has not reported any Steam accounts yet. Version 3.25 or newer is needed — the list appears a couple of minutes after it starts.', 'Le programme de suivi n’a encore signalé aucun compte Steam. Il faut la version 3.25 ou plus récente — la liste apparaît quelques minutes après son lancement.') + '</div>'; return; }
+    box.innerHTML = d.acc.map(function (a) {
+      var rows = d.time.filter(function (t) { return t.account === a.account && d.names[t.app]; }).sort(function (x, y) { return y.minutes - x.minutes; });
+      var sum = rows.reduce(function (s, t) { return s + t.minutes; }, 0);
+      return '<div class="stacc"><label class="check"><input type="radio" name="stMain" value="' + a.account + '"' + (a.main ? ' checked' : '') + '><span><b>' + esc(steamName(a)) + '</b>' + (a.main ? ' <span class="muted">· ' + L('основная', 'main', 'principal') + '</span>' : '') +
+        '<br><span class="muted">' + L('игр с часами: ', 'games with hours: ', 'jeux avec des heures : ') + rows.length + (rows.length ? ' · ' + steamHours(sum) : '') + '</span></span></label>' +
+        (!a.main && rows.length ? '<details class="setfold"><summary><span class="link">' + L('Прибавить часы отдельных игр', 'Add the hours of single games', 'Ajouter les heures de certains jeux') + '</span></summary>' +
+          rows.map(function (t) { return '<label class="check"><input type="checkbox" data-acc="' + a.account + '" data-app="' + t.app + '"' + (t.added ? ' checked' : '') + '><span>' + esc(d.names[t.app]) + ' <span class="muted">· ' + steamHours(t.minutes) + '</span></span></label>'; }).join('') + '</details>' : '') + '</div>';
+    }).join('');
+  }
+  function fillSteam() { say($('stMsg'), ''); loadSteam(true).then(drawSteam); }
+  function steamPick(e) {                                 // in the settings: a dot picks the main account, a tick adds a game's hours
+    var t = e.target, msg = $('stMsg');
+    if (t.name === 'stMain') steamSet(Api.rpc('steam_main', { p_account: +t.value }), msg).then(drawSteam);
+    else if (t.hasAttribute('data-app')) steamSet(Api.rpc('steam_add', { p_account: +t.getAttribute('data-acc'), p_app: +t.getAttribute('data-app'), p_on: t.checked }), msg).then(function (ok) { if (!ok) t.checked = !t.checked; });
+  }
+  // on a game's page: whose hours these are, and the other accounts that played this game
+  function gameSteam(g, seq) {
+    if (!g.app) return;
+    loadSteam().then(function (d) {
+      var box = $('gSteam'); if (seq !== gameSeq || !d || !box) return;
+      var main = d.acc.filter(function (a) { return a.main; })[0], rows = d.time.filter(function (t) { return t.app === g.app && t.minutes > 0; });
+      var mine = main ? rows.filter(function (t) { return t.account === main.account; })[0] : null, others = rows.filter(function (t) { return !main || t.account !== main.account; });
+      if (!main || !others.length) return;
+      box.innerHTML = '<div class="card"><h2>' + L('Учётные записи Steam', 'Steam accounts', 'Comptes Steam') + '</h2><div class="h2s">' + L('Часы берутся с основной учётной записи. Часы этой игры с другой записи можно прибавить.', 'The hours come from the main account. This game’s hours on another account can be added on top.', 'Les heures viennent du compte principal. Les heures de ce jeu sur un autre compte peuvent s’y ajouter.') + '</div>' +
+        '<div class="check" style="cursor:default"><span style="margin-left:26px"><b>' + esc(steamName(main)) + '</b> <span class="muted">· ' + L('основная · ', 'main · ', 'principal · ') + (mine ? steamHours(mine.minutes) : L('в эту игру не играли', 'has not played this game', 'n’a pas joué à ce jeu')) + '</span></span></div>' +
+        others.map(function (t) {
+          var a = d.acc.filter(function (x) { return x.account === t.account; })[0] || { account: t.account, name: '' };
+          return '<label class="check"><input type="checkbox" data-acc="' + t.account + '"' + (t.added ? ' checked' : '') + '><span>' + L('Прибавить часы с ', 'Add the hours of ', 'Ajouter les heures de ') + '<b>' + esc(steamName(a)) + '</b> <span class="muted">· ' + steamHours(t.minutes) + '</span></span></label>';
+        }).join('') + '<div class="msg" id="gSteamMsg" role="status"></div></div>';
+      box.addEventListener('change', function (e) {
+        var t = e.target; if (!t.hasAttribute('data-acc')) return;
+        steamSet(Api.rpc('steam_add', { p_account: +t.getAttribute('data-acc'), p_app: g.app, p_on: t.checked }), $('gSteamMsg')).then(function (ok) { if (!ok) t.checked = !t.checked; });
+      });
+    });
   }
   function buildLib(rows, arts) {
     var by = {};
@@ -2737,6 +2805,10 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 69, d: '01.01.2027', t: ['Несколько учётных записей Steam', 'Several Steam accounts', 'Plusieurs comptes Steam'], items: [
+      ['Часы в библиотеке берутся с одной, основной учётной записи Steam и больше не меняются, когда вы входите в Steam под другой. Основную можно выбрать: «Настройки → Steam».', 'The library takes its hours from one main Steam account, and they no longer change when you sign in to Steam under another one. Pick the main one in “Settings → Steam”.', 'La bibliothèque prend ses heures sur un seul compte Steam, le principal, et elles ne changent plus quand vous vous connectez à Steam sous un autre. Choisissez le principal dans « Paramètres → Steam ».'],
+      ['Часы отдельной игры с другой учётной записи можно прибавить — галочкой на странице игры или в тех же настройках.', 'The hours of a single game on another account can be added on top — with a tick on the game’s page or in the same settings.', 'Les heures d’un jeu précis sur un autre compte peuvent s’y ajouter — en cochant une case sur la page du jeu ou dans les mêmes paramètres.'],
+      ['Нужна программа учёта 3.25: она обновится сама.', 'Needs tracking program 3.25: it updates by itself.', 'Nécessite le programme de suivi 3.25 : il se met à jour tout seul.']] },
     { id: 68, d: '01.01.2027', t: ['Экранное время: все программы, а не только игры', 'Screen time: every program, not only games', 'Temps d’écran : tous les programmes, pas seulement les jeux'], items: [
       ['Новый раздел «Экранное время»: сколько всего вы провели за компьютером, кольцо по категориям (игры, работа, учёба, общение, браузер, видео и музыка), лента дня по часам и список программ.',
        'A new section, “Screen time”: how long you were at the computer in all, a ring by category (games, work, study, chat, browser, video and music), the day by hours and the list of programs.',
@@ -3062,12 +3134,14 @@ var App = (function () {
       soft(Api.get('feedback?select=message,page,lang,created_at&order=created_at.asc')),
       soft(Api.get('feedback_replies?select=body,created_at,read_at&order=id.asc')),
       soft(everyRow('screen_time?select=device,day,program,seconds,is_game&user_id=eq.' + me.id + '&order=day.asc,program.asc,device.asc')),
-      soft(everyRow('chat_messages?select=chat_id,body,created_at&user_id=eq.' + me.id + '&order=id.asc'))
+      soft(everyRow('chat_messages?select=chat_id,body,created_at&user_id=eq.' + me.id + '&order=id.asc')),
+      soft(Api.get('steam_accounts?select=account,name,main,seen_at&user_id=eq.' + me.id + '&order=account.asc')),
+      soft(everyRow('steam_time?select=account,app,minutes,added,updated_at&user_id=eq.' + me.id + '&order=account.asc,app.asc'))
     ]).then(function (r) {
       var u = Api.user() || {};
       saveFile(name + '.json', JSON.stringify({
         service: 'AGCOUNT', exported_at: new Date().toISOString(), account: { id: me.id, email: u.email || null },
-        profile: (r[0] || [])[0] || null, sessions: r[1], games: r[2] || [], friendships: r[3] || [], settings: ((r[4] || [])[0] || {}).data || null, feedback: r[5] || [], feedback_replies: r[6] || [], screen_time: r[7] || [], chat_messages: r[8] || []
+        profile: (r[0] || [])[0] || null, sessions: r[1], games: r[2] || [], friendships: r[3] || [], settings: ((r[4] || [])[0] || {}).data || null, feedback: r[5] || [], feedback_replies: r[6] || [], screen_time: r[7] || [], chat_messages: r[8] || [], steam_accounts: r[9] || [], steam_time: r[10] || []
       }, null, 2), 'application/json');
       return r[1].length;
     });
@@ -3760,7 +3834,7 @@ var App = (function () {
   }
 
   function fillSettings() {
-    fillSessions();
+    fillSessions(); fillSteam();
     fillLook(); fillNews(); delShow(false); say($('expMsg'), '');
     var mail = (Api.user() && Api.user().email) || '', mailTip = L('Показать или скрыть почту', 'Show or hide the e-mail', 'Afficher ou masquer l’e-mail');   // the e-mail: its first two signs are plain, the rest is blurred until clicked
     $('setUser').innerHTML = esc(L('Имя пользователя: @', 'User name: @', 'Nom d’utilisateur : @') + me.username) + (mail ? ' · <button type="button" class="mailhide" title="' + esc(mailTip) + '" aria-label="' + esc(mailTip) + '">' + esc(mail.slice(0, 2)) + '<span class="blur">' + esc(mail.slice(2)) + '</span></button>' : '') + esc(L(' · имя пользователя не меняется', ' · the user name cannot be changed', ' · le nom d’utilisateur ne peut pas être modifié'));
@@ -3879,7 +3953,7 @@ var App = (function () {
     }, function () { showAuth(); $('authErr').textContent = L('Ссылка из письма устарела или уже использована. Запросите письмо ещё раз.', 'The link from the message is out of date or already used. Ask for the message again.', 'Le lien du message est périmé ou déjà utilisé. Demandez de nouveau le message.'); });
   }
 
-  function showAuth() { priv = null; closeWin(); openChat(false); clearInterval(chatsTimer); clearInterval(chatTimer); chatRows = []; chatId = null; cv = 'list'; $('fabLN').hidden = true; $('grpPanel').hidden = true; sessRows = null; clearInterval(noteTimer); openNotes(false); $('bellN').hidden = true; priv = null; lastSoc = null; grpSel = -1; grpEdit = false; noteLive = []; inviteNote(); cacheWipe(); offline(false); $('tour').hidden = true; $('ownerTab').hidden = true; me = null; watching = null; libData = null; libGame = null; prefs = { fav: [], hidden: [] }; prefsFor = null; prefsOK = false; $('main').hidden = true; $('auth').hidden = false; setMode(mode); }
+  function showAuth() { priv = null; closeWin(); openChat(false); clearInterval(chatsTimer); clearInterval(chatTimer); chatRows = []; chatId = null; cv = 'list'; $('fabLN').hidden = true; $('grpPanel').hidden = true; sessRows = null; clearInterval(noteTimer); openNotes(false); $('bellN').hidden = true; priv = null; lastSoc = null; grpSel = -1; grpEdit = false; noteLive = []; inviteNote(); cacheWipe(); offline(false); $('tour').hidden = true; $('ownerTab').hidden = true; me = null; watching = null; steamAcc = null; steamJob = null; libData = null; libGame = null; prefs = { fav: [], hidden: [] }; prefsFor = null; prefsOK = false; $('main').hidden = true; $('auth').hidden = false; setMode(mode); }
   function start() {
     var u = Api.user(); if (!u) { showAuth(); return Promise.resolve(); }
     return Api.alive().then(function (ok) { if (!ok) { showAuth(); return; } return openProfile(u); });
@@ -4021,6 +4095,7 @@ var App = (function () {
     $('sessList').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-s]'); if (b) endSession(+b.getAttribute('data-s')); });
     $('sessOthers').addEventListener('click', endOthers);
     $('sessReload').addEventListener('click', function () { fillSessions(); });
+    $('stAcc').addEventListener('change', steamPick);
     $('pvCopy').addEventListener('click', function () { copyFrom($('pvLink'), $('pvMsg')); });
     $('pvLink').addEventListener('focus', function () { this.select(); });
     // system notifications
