@@ -384,8 +384,8 @@
   html[data-glass] .game { padding: 8px; } html[data-glass] .game .art { border-radius: 12px; overflow: hidden; } html[data-glass] .game .gi { padding: 10px 6px 4px; }
   @media (max-width: 899px) { #libList .drops { flex-wrap: wrap; } .libq { flex: 1 1 100%; } }
   /* islands (friends, statistics): the comparison is large, the other islands are small tiles with a short summary that fits whole; a pressed tile grows into a large window over the page, nothing moves */
-  .fduo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; align-items: start; }
-  .fduo > .card { margin-top: 0; position: relative; } .fduo > .card.big { grid-column: 1 / -1; }
+  .fduo { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-top: 12px; align-items: stretch; }   /* six tracks: three tiles in a row, and a short last row is stretched (see islFix) */
+  .fduo > .card, .isl-ph { grid-column: span 2; } .fduo > .card { margin-top: 0; position: relative; } .fduo > .card.big { grid-column: 1 / -1; }
   .fduo > .card.big .isl-s, .fduo > .card.zoom .isl-s, .fduo > .card:not(.big):not(.zoom) .isl-f { display: none; }
   .fduo > .card.zoom { position: fixed; z-index: 81; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(920px, calc(100vw - 24px)); max-height: calc(100vh - 48px); max-height: calc(100dvh - 48px); overflow: auto; box-sizing: border-box; box-shadow: 0 24px 80px rgba(0, 0, 0, .6); }
   .isl-back { position: fixed; inset: 0; z-index: 80; background: rgba(0, 0, 0, .6); } .isl-back[hidden] { display: none; }
@@ -396,7 +396,7 @@
   .isl-r { display: flex; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--grid); min-width: 0; } .isl-r.last { border-bottom: 0; }
   .isl-r .n { min-width: 0; overflow-wrap: anywhere; } .isl-r .v { margin-left: auto; padding-left: 8px; white-space: nowrap; color: var(--ink2); } .isl-r .cap { flex: none; margin: 0; } .isl-r .place { flex: none; } .isl-r .on { color: var(--good); }
   .isl-m { color: var(--ink2); font-size: 14px; padding-top: 6px; }
-  @media (max-width: 899px) { .fduo { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 899px) { .fduo { grid-template-columns: minmax(0, 1fr); } .fduo > .card, .isl-ph { grid-column: auto !important; } }
   /* only the island that is moving has a name of its own, and it is lifted above everything for the whole movement */
   ::view-transition-group(isl-top) { z-index: 100; animation-duration: .3s; overflow: clip; border-radius: 18px; }
   ::view-transition-old(isl-top), ::view-transition-new(isl-top) { height: 100%; width: 100%; object-fit: none; object-position: top left; }
@@ -1163,15 +1163,21 @@ function total(S, from, to) { var s = 0; S.forEach(function (x) { var a = Math.m
 
 // ---------- the statistics report (same picture as the personal page it grew from) ----------
 // ----- islands (friends, statistics): small tiles with a short summary; a pressed tile grows into a large window over the page and nothing moves
-function islRows(list, row, mine) {              // at most five lines that fit whole; my own line stays in sight
-  var n = list.length, cut = list.slice(0, 5), k = -1;
-  if (n > 5 && mine) { list.forEach(function (x, i) { if (mine(x)) k = i; }); if (k > 4) cut[4] = list[k]; }
+function islRows(list, row, mine) {              // at most three lines that fit whole (so tiles are about equally tall); my own line stays in sight
+  var n = list.length, cut = list.slice(0, 3), k = -1;
+  if (n > 3 && mine) { list.forEach(function (x, i) { if (mine(x)) k = i; }); if (k > 2) cut[2] = list[k]; }
   return cut.map(function (x, i) { return row(x, i === cut.length - 1 ? ' last' : ''); }).join('') + (n > cut.length ? '<div class="isl-m">' + L('и ещё ' + (n - cut.length), 'and ' + (n - cut.length) + ' more', 'et ' + (n - cut.length) + ' de plus') + '</div>' : '');
 }
 function islPair(rows) {                         // lines "what — how much" of a tile
   return rows.map(function (r, i) { return '<div class="isl-r' + (i === rows.length - 1 ? ' last' : '') + '"><span class="n">' + r[0] + '</span><span class="v">' + r[1] + '</span></div>'; }).join('');
 }
 function islFix() {
+  // no holes: three tiles in a row; a last row of one or two tiles is stretched to the whole width (four tiles stand two by two)
+  [].forEach.call(document.querySelectorAll('.fduo'), function (box) {
+    var t = [].filter.call(box.children, function (c) { return c.classList.contains('card') && !c.hidden && !c.classList.contains('big'); }), n = t.length, rest = n % 3;
+    var tail = n === 1 ? 1 : rest === 1 ? 4 : rest === 2 ? 2 : 0;
+    t.forEach(function (c, i) { c.style.gridColumn = i >= n - tail ? (n === 1 ? '1 / -1' : 'span 3') : ''; });
+  });
   [].forEach.call(document.querySelectorAll('.fduo > .card'), function (c) {
     if (c.classList.contains('big') || c.classList.contains('zoom')) { c.removeAttribute('role'); c.removeAttribute('tabindex'); c.removeAttribute('aria-label'); }
     else { c.setAttribute('role', 'button'); c.tabIndex = 0; c.setAttribute('aria-label', c.querySelector('h2').textContent + L(' — увеличить', ' — enlarge', ' — agrandir')); }
@@ -1189,7 +1195,7 @@ function islOpen(c) {                            // the tile grows into a large 
   if (!c || c.classList.contains('big') || c.classList.contains('zoom') || document.querySelector('.fduo > .zoom')) return;
   islAt = Date.now();
   islMove(c, function () {
-    var ph = document.createElement('div'); ph.className = 'isl-ph'; ph.style.height = c.offsetHeight + 'px'; c.parentNode.insertBefore(ph, c.nextSibling);
+    var ph = document.createElement('div'); ph.className = 'isl-ph'; ph.style.height = c.offsetHeight + 'px'; ph.style.gridColumn = c.style.gridColumn; c.parentNode.insertBefore(ph, c.nextSibling);
     c.classList.add('zoom'); c.parentNode.querySelector('.isl-back').hidden = false; islFix(); c.scrollTop = 0;
     c.tabIndex = -1; try { c.focus({ preventScroll: true }); } catch (e) {}
   });
@@ -1514,7 +1520,7 @@ var Report = (function () {
 
   // ----- the chosen period against the same number of days just before it
   function drawPrev(from, end, n, periodName) {
-    var card = $('cmpPCard'), all = !range && !custom; card.hidden = all; if (all) return;
+    var card = $('cmpPCard'), all = !range && !custom; card.hidden = all; islFix(); if (all) return;
     var pFrom = addDays(from, -n), cur = {}, prev = {}, tc = 0, tp = 0;
     // Two full periods must have been measured: a "period before" that starts earlier than the first recorded session
     // would look like "you played nothing then", which is not known. For 7 days that means 14 days of tracking.
@@ -1557,7 +1563,7 @@ var Report = (function () {
   // ----- records and streaks over everything recorded
   function nDays(n) { var m = n % 100, k = n % 10; return n + L(m > 10 && m < 20 || k === 0 || k > 4 ? ' дней' : k === 1 ? ' день' : ' дня', n === 1 ? ' day' : ' days', n < 2 ? ' jour' : ' jours'); }
   function drawRecords() {
-    var box = $('recs'); $('recCard').hidden = !S.length; if (!S.length) return;
+    var box = $('recs'); $('recCard').hidden = !S.length; islFix(); if (!S.length) return;
     var day = {}, week = {}, perGame = {}, longest = null, late = null, lateV = -1;
     S.forEach(function (x) {
       if (!longest || x.e - x.s > longest.e - longest.s) longest = x;
