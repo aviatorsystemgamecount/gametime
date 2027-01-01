@@ -28,10 +28,42 @@
       if (g === 'off') r.removeAttribute('data-glass'); else r.setAttribute('data-glass', g);
       r.setAttribute('data-theme', light ? 'light' : 'dark'); r.style.setProperty('--gold', A[this.get().accent][light ? 1 : 0]);
       if (m) m.setAttribute('content', light ? '#f3f2ef' : '#0b0b0b');
+      if (window.TG && TG.paint) TG.paint();
     }
   };
   Look.apply();
   try { matchMedia('(prefers-color-scheme: light)').addEventListener('change', function () { Look.apply(); }); } catch (e) {}
+})();
+</script>
+<script data-tg>
+// The site opened inside Telegram (as a mini app). Telegram's helper script is fetched only there: an ordinary visit never
+// touches telegram.org. Telegram names itself in the address (#tgWebAppData=…&tgWebAppVersion=…); the mark is kept for the
+// life of the window, because a reload may come without it. Nothing Telegram tells about the person is read or sent anywhere.
+(function () {
+  var KEY = 'gametime-tg', on = /(^#|&)tgWebApp(Data|Version|Platform)=/.test(location.hash) || !!window.TelegramWebviewProxy, wait = [];
+  try { if (on) sessionStorage.setItem(KEY, '1'); else on = sessionStorage.getItem(KEY) === '1'; } catch (e) {}
+  var T = window.TG = {
+    on: on, app: null,
+    then: function (f) { if (T.app) f(T.app); else if (on) wait.push(f); },                    // f runs once Telegram's script is there; never outside Telegram
+    ok: function (v) { try { return !!T.app && T.app.isVersionAtLeast(v); } catch (e) { return false; } },
+    // Telegram's own bars take the colour of the page
+    paint: function () {
+      if (!T.app) return; var c = Look.light() ? '#f3f2ef' : '#0b0b0b';
+      try { if (T.ok('6.1')) { T.app.setHeaderColor(c); T.app.setBackgroundColor(c); } if (T.ok('7.10')) T.app.setBottomBarColor(c); } catch (e) {}
+    },
+    tap: function () { try { if (T.ok('6.1')) T.app.HapticFeedback.selectionChanged(); } catch (e) {} }
+  };
+  if (!on) return;
+  document.documentElement.setAttribute('data-tg', '1');
+  var s = document.createElement('script'); s.src = 'https://telegram.org/js/telegram-web-app.js'; s.async = true;
+  s.onload = function () {
+    var W = window.Telegram && window.Telegram.WebApp; if (!W) return;
+    T.app = W;
+    try { W.ready(); W.expand(); if (T.ok('7.7')) W.disableVerticalSwipes(); } catch (e) {}   // full height; a swipe down scrolls the page instead of closing it
+    T.paint();
+    wait.forEach(function (f) { try { f(W); } catch (e) {} }); wait = [];
+  };
+  document.head.appendChild(s);
 })();
 </script>
 <link rel="icon" type="image/png" sizes="48x48" href="favicon.png">
@@ -358,6 +390,22 @@
     html[data-glass] #main { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
     html[data-glass] .fab { bottom: calc(88px + env(safe-area-inset-bottom)); }
     html[data-glass] .chat { bottom: calc(150px + env(safe-area-inset-bottom)); max-height: min(64vh, 540px); }
+  }
+  /* inside Telegram (mini app): the edges of the screen are told by Telegram (--tg-…), links that start the Windows program
+     are left out, and what cannot work there (.notg) gives way to a note (.onlytg) */
+  .onlytg { display: none; }
+  html[data-tg] .onlytg { display: block; }
+  html[data-tg] .notg, html[data-tg] a[href^="agcount:"] { display: none !important; }
+  html[data-tg] { --tgb: max(env(safe-area-inset-bottom), var(--tg-safe-area-inset-bottom, 0px)); --tgt: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)); }
+  html[data-tg] body { padding-top: var(--tgt); }
+  html[data-tg] #ver { top: calc(3px + var(--tgt)); }
+  html[data-tg] .fab { bottom: calc(18px + var(--tgb)); }
+  html[data-tg] .chat { bottom: calc(80px + var(--tgb)); }
+  @media (max-width: 899px) {
+    html[data-tg][data-glass] #nav { bottom: calc(10px + var(--tgb)); }
+    html[data-tg][data-glass] #main { padding-bottom: calc(96px + var(--tgb)); }
+    html[data-tg][data-glass] .fab { bottom: calc(88px + var(--tgb)); }
+    html[data-tg][data-glass] .chat { bottom: calc(150px + var(--tgb)); }
   }
   @media (max-width: 560px) { html[data-glass] #whoName { display: none; } html[data-glass] #main > .head .who { gap: 8px; } }
   /* the side panel of the glass look (wide windows only): the tabs stand in a column on the left with the name and the gear under them;
@@ -716,7 +764,8 @@
     <div class="card form" id="dataCard" data-t="data">
       <h2 data-en="My data" data-fr="Mes données">Мои данные</h2>
       <div class="h2s" data-en="Everything the service keeps about you can be downloaded as a file — or deleted together with the account." data-fr="Tout ce que le service conserve sur vous peut être téléchargé dans un fichier — ou supprimé avec le compte.">Всё, что сервис хранит о вас, можно скачать файлом — или удалить вместе с аккаунтом.</div>
-      <div class="row"><button class="ghost" type="button" id="expAll" data-en="Download everything (JSON)" data-fr="Tout télécharger (JSON)">Скачать всё (JSON)</button><button class="ghost" type="button" id="expCsv" data-en="Sessions as a table (CSV)" data-fr="Sessions en tableau (CSV)">Сессии таблицей (CSV)</button></div>
+      <div class="row notg"><button class="ghost" type="button" id="expAll" data-en="Download everything (JSON)" data-fr="Tout télécharger (JSON)">Скачать всё (JSON)</button><button class="ghost" type="button" id="expCsv" data-en="Sessions as a table (CSV)" data-fr="Sessions en tableau (CSV)">Сессии таблицей (CSV)</button></div>
+      <div class="onlytg" style="margin:0 0 8px"><span class="muted" data-en="Files cannot be saved inside Telegram — open the site in a browser to download them:" data-fr="Les fichiers ne peuvent pas être enregistrés dans Telegram — ouvrez le site dans un navigateur pour les télécharger :">Внутри Telegram файлы не сохраняются — чтобы скачать, откройте сайт в браузере:</span> <a class="link" id="tgOut" href="./#settings" target="_blank" rel="noopener" data-en="open in a browser" data-fr="ouvrir dans un navigateur">открыть в браузере</a></div>
       <div class="msg" id="expMsg" role="status"></div>
       <div style="font-size:13px;margin:2px 0 8px"><a href="legal.html#terms" style="color:var(--ink2)" data-en="Terms of use" data-fr="Conditions d’utilisation">Условия использования</a> · <a href="legal.html#privacy" style="color:var(--ink2)" data-en="Privacy" data-fr="Confidentialité">Конфиденциальность</a></div>
       <div style="border-top:1px solid var(--grid);margin-top:6px;padding-top:12px">
@@ -2084,7 +2133,7 @@ var App = (function () {
   }
   function loadFriends() {
     var seq = ++loadSeq;
-    inviteCard(); $('inviteLink').value = myInvite(); $('inviteShare').hidden = !navigator.share; say($('inviteMsg'), '');
+    inviteCard(); $('inviteLink').value = myInvite(); $('inviteShare').hidden = !navigator.share && !TG.on; say($('inviteMsg'), '');
     var saved = cacheGet('friends'), shown = false;
     if (saved && saved.v && saved.v.rows) {                 /* what this browser saved last time is on screen at once */
       links = saved.v.links || []; people = saved.v.people || {};
@@ -2479,6 +2528,11 @@ var App = (function () {
         q.delete('add'); var rest = q.toString(); history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
         a = a.replace(/^@/, ''); if (/^[A-Za-z0-9_]{3,20}$/.test(a)) sessionStorage.setItem('gametime-invite', a);
       }
+      var t = /^add-([A-Za-z0-9_]{3,20})$/.exec(q.get('tgWebAppStartParam') || '');   // the same through Telegram: t.me/<bot>?startapp=add-<user name>
+      if (t) {
+        q.delete('tgWebAppStartParam'); var rest2 = q.toString(); history.replaceState(null, '', location.pathname + (rest2 ? '?' + rest2 : '') + location.hash);
+        sessionStorage.setItem('gametime-invite', t[1]);
+      }
       invite = sessionStorage.getItem('gametime-invite') || '';
     } catch (e) { invite = ''; }
   }
@@ -2657,7 +2711,7 @@ var App = (function () {
 
   // ----- the public page of a profile: …/?u=<user name> -----
   var pubName = '';
-  function pubRead() { try { var u = new URLSearchParams(location.search).get('u'); if (u) { u = u.replace(/^@/, ''); if (/^[A-Za-z0-9_]{3,20}$/.test(u)) pubName = u; } } catch (e) {} }
+  function pubRead() { try { var q = new URLSearchParams(location.search), u = q.get('u'), t = /^u-(.+)$/.exec(q.get('tgWebAppStartParam') || ''); if (!u && t) u = t[1];   /* through Telegram: ?startapp=u-<user name> */ if (u) { u = u.replace(/^@/, ''); if (/^[A-Za-z0-9_]{3,20}$/.test(u)) pubName = u; } } catch (e) {} }
   function drawPub() {
     var box = $('pubBody');
     var home = '<div class="row" style="justify-content:center;margin-top:18px"><a class="btn" style="text-decoration:none" href="./?add=' + encodeURIComponent(pubName) + '">' + L('Добавить в друзья', 'Add as a friend', 'Ajouter en ami') + '</a><a class="ghost" style="text-decoration:none" href="./">' + L('Открыть AGCOUNT', 'Open AGCOUNT', 'Ouvrir AGCOUNT') + '</a></div>' +
@@ -3107,6 +3161,7 @@ var App = (function () {
       if (!me.display_name && me.username) Api.patch('profiles?id=eq.' + me.id + '&display_name=is.null', { display_name: me.username }).then(function (r) { if (r && r[0] && me && me.id === r[0].id) { me = r[0]; showWho(); } }, function () {});
       $('auth').hidden = true; $('main').hidden = false; watching = null;
       var want = location.hash.slice(1);             // a link may open a section directly: …/#friends, …/#settings
+      if (/(^|&)tgWebApp/.test(want)) want = '';     // Telegram's own launch data, not a section
       if (invite && invite.toLowerCase() === me.username.toLowerCase()) inviteDrop();          // one's own link
       go(invite ? 'friends' : want === 'friends' || want === 'settings' ? want : 'stats'); if (view !== 'friends' && view !== 'stats') loadLinks().catch(function () {});   // statistics read the links themselves, see drawAmong()
       clearInterval(noteTimer); noteTimer = setInterval(pollNotes, 180000); pollNotes();
@@ -3125,6 +3180,33 @@ var App = (function () {
     });
   }
 
+  // ----- inside Telegram (mini app) -----
+  // Telegram's «Back» button in its top bar closes what is open on top: a window, a chat, the notes, a game's page, a friend's statistics.
+  // Links that leave the site, and the program's file, open in the phone's browser: Telegram's window cannot save files.
+  function tgInit() {
+    TG.then(function (W) {
+      var B = W.BackButton, ids = ['v-settings', 'achWin', 'addWin', 'chat', 'grpPanel', 'notes'];
+      function open() { return ids.filter(function (id) { return !$(id).hidden; })[0] || (view === 'library' && libGame ? 'game' : view === 'stats' && watching ? 'friend' : ''); }
+      function sync() { try { if (me && open()) B.show(); else B.hide(); } catch (e) {} }
+      function back() {
+        var o = open();
+        if (win) closeWin(); else if (o === 'chat') openChat(false); else if (o === 'grpPanel') closePanel(); else if (o === 'notes') openNotes(false);
+        else if (o === 'game') { libGame = null; drawLibrary(); } else if (o === 'friend') { watching = null; go('stats'); }
+        sync();
+      }
+      if (B && TG.ok('6.1')) {
+        try { B.onClick(back); } catch (e) {}
+        if (window.MutationObserver) new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
+        sync();
+      }
+      document.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('a[href]'); if (!a || e.defaultPrevented) return;
+        if (!/^https?:/.test(a.href) || !(a.target === '_blank' || a.hasAttribute('download'))) return;
+        e.preventDefault(); try { W.openLink(a.href); } catch (x) { window.open(a.href, '_blank'); }
+      });
+    });
+  }
+
   function init() {
     applyLang(); inviteRead();
     // switching the language: the fixed texts change at once, the open section is drawn again in the new language
@@ -3137,6 +3219,8 @@ var App = (function () {
     $('logout').addEventListener('click', function () { Api.signOut(); showAuth(); });
     Array.prototype.forEach.call($('nav').querySelectorAll('button'), function (b) { b.addEventListener('click', function () { if (b.getAttribute('data-v') === 'stats') watching = null; if (b.getAttribute('data-v') === 'library') libGame = null; go(b.getAttribute('data-v')); }); });
     $('reload').addEventListener('click', function () { location.reload(); });
+    $('nav').addEventListener('click', function (e) { if (e.target.closest && e.target.closest('button')) TG.tap(); });
+    tgInit();
     $('lib').addEventListener('click', libClick);
     // an open drop-down closes on a click anywhere else and on Esc
     document.addEventListener('click', function (e) { var p = e.composedPath ? e.composedPath() : []; if (!p.some(function (n) { return n.classList && n.classList.contains('drop'); })) libClose(); });
@@ -3251,7 +3335,10 @@ var App = (function () {
     $('inviteNo').addEventListener('click', inviteDrop);
     $('inviteCopy').addEventListener('click', inviteCopy);
     $('inviteLink').addEventListener('focus', function () { this.select(); });
-    $('inviteShare').addEventListener('click', function () { try { navigator.share({ title: 'AGCOUNT', text: L('Добавь меня в друзья в AGCOUNT', 'Add me as a friend on AGCOUNT', 'Ajoute-moi en ami sur AGCOUNT'), url: $('inviteLink').value }).then(null, function () {}); } catch (e) {} });
+    $('inviteShare').addEventListener('click', function () {
+      var text = L('Добавь меня в друзья в AGCOUNT', 'Add me as a friend on AGCOUNT', 'Ajoute-moi en ami sur AGCOUNT');
+      if (TG.app) { try { TG.app.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent($('inviteLink').value) + '&text=' + encodeURIComponent(text)); } catch (e) {} return; }   // inside Telegram: pick a chat to send the link to
+      try { navigator.share({ title: 'AGCOUNT', text: L('Добавь меня в друзья в AGCOUNT', 'Add me as a friend on AGCOUNT', 'Ajoute-moi en ami sur AGCOUNT'), url: $('inviteLink').value }).then(null, function () {}); } catch (e) {} });
     $('offRetry').addEventListener('click', function () { if (me) go(view); });
     window.addEventListener('online', function () { if (!me) return; if (!$('offline').hidden || chatOff) { if (!win) go(view); loadChats(); pollNotes(); if (cv === 'chat') pullMsgs(true); } });
     window.addEventListener('offline', function () { if (!me) return; var c = cacheGet(view === 'friends' ? 'friends' : 'stats'); offline(true, c ? c.t : Date.now()); });
