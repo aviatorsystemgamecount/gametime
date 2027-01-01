@@ -430,6 +430,7 @@
   html[data-tg] #ver { top: calc(3px + var(--tgt)); }
   html[data-tg] .fab { bottom: calc(18px + var(--tgb)); }
   html[data-tg] .chat { bottom: calc(80px + var(--tgb)); }
+  html[data-tg] .fduo > .card.zoom { top: calc(50% + (var(--tgt) - var(--tgb)) / 2); max-height: calc(100vh - 48px - var(--tgt) - var(--tgb)); max-height: calc(100dvh - 48px - var(--tgt) - var(--tgb)); }
   @media (max-width: 899px) {
     html[data-tg][data-glass] #nav { bottom: calc(10px + var(--tgb)); }
     html[data-tg][data-glass] #main { padding-bottom: calc(96px + var(--tgb)); }
@@ -3516,16 +3517,16 @@ var App = (function () {
   }
 
   // ----- inside Telegram (mini app) -----
-  // Telegram's «Back» button in its top bar closes what is open on top: a window, a chat, the notes, a game's page, a friend's statistics.
+  // Telegram's «Back» button in its top bar closes what is open on top: a window, a chat, the notes, an enlarged island, a game's page, a friend's statistics.
   // Links that leave the site, and the program's file, open in the phone's browser: Telegram's window cannot save files.
   function tgInit() {
     TG.then(function (W) {
       var B = W.BackButton, ids = ['v-settings', 'achWin', 'addWin', 'chat', 'grpPanel', 'notes'];
-      function open() { return ids.filter(function (id) { return !$(id).hidden; })[0] || (view === 'library' && libGame ? 'game' : view === 'stats' && watching ? 'friend' : ''); }
+      function open() { return ids.filter(function (id) { return !$(id).hidden; })[0] || (document.querySelector('.fduo > .zoom') ? 'isl' : view === 'library' && libGame ? 'game' : view === 'stats' && watching ? 'friend' : ''); }
       function sync() { try { if (me && open()) B.show(); else B.hide(); } catch (e) {} }
       function back() {
         var o = open();
-        if (win) closeWin(); else if (o === 'chat') openChat(false); else if (o === 'grpPanel') closePanel(); else if (o === 'notes') openNotes(false);
+        if (win) closeWin(); else if (o === 'isl') islClose(); else if (o === 'chat') openChat(false); else if (o === 'grpPanel') closePanel(); else if (o === 'notes') openNotes(false);
         else if (o === 'game') { libGame = null; drawLibrary(); } else if (o === 'friend') { watching = null; go('stats'); }
         sync();
       }
