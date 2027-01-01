@@ -619,8 +619,8 @@
       <h2 data-en="Profile" data-fr="Profil">Профиль</h2>
       <div class="h2s" id="setUser"></div>
       <div class="avabox"><button type="button" class="avabtn" id="avaPrev" aria-expanded="false" aria-controls="avaMore" title="Изменить аватар / Change the avatar / Changer l’avatar" aria-label="Изменить аватар / Change the avatar / Changer l’avatar"></button><div class="avaside">
-        <label class="l" for="setName" data-en="Display name (optional)" data-fr="Nom affiché (facultatif)">Отображаемое имя (необязательно)</label>
-        <input class="field" id="setName" type="text" maxlength="40" autocomplete="nickname" style="width:100%;max-width:340px">
+        <label class="l" for="setName" data-en="Display name" data-fr="Nom affiché">Отображаемое имя</label>
+        <input class="field" id="setName" type="text" maxlength="40" required autocomplete="nickname" style="width:100%;max-width:340px">
         <label class="l" for="setBio" data-en="About me (optional, up to 160 characters)" data-fr="À propos de moi (facultatif, 160 caractères max.)">О себе (необязательно, до 160 знаков)</label>
         <input class="field" id="setBio" type="text" maxlength="160" style="width:100%;max-width:560px">
       </div></div>
@@ -2134,6 +2134,10 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 51, d: '01.01.2027', t: ['Отображаемое имя обязательно', 'The display name is required', 'Le nom affiché est obligatoire'], items: [
+      ['В «Настройках» → «Профиль» отображаемое имя теперь нужно заполнить: с пустым полем профиль не сохранится. У кого имени ещё не было, в поле подставлено имя пользователя — его можно заменить.',
+       'In “Settings” → “Profile” the display name now has to be filled in: the profile is not saved with an empty field. For those who had no name yet, the field is filled with the user name — you can replace it.',
+       'Dans « Paramètres » → « Profil », le nom affiché doit désormais être rempli : le profil n’est pas enregistré si le champ est vide. Pour ceux qui n’avaient pas encore de nom, le champ contient le nom d’utilisateur — vous pouvez le remplacer.'] ] },
     { id: 50, d: '01.01.2027', t: ['Профиль в настройках', 'Profile in the settings', 'Le profil dans les paramètres'], items: [
       ['В «Настройках» → «Профиль» аватар стоит слева сверху, а справа от него — имя и под ним «О себе». Чтобы сменить иконку, цвет или картинку, нажмите на сам аватар — отдельной кнопки больше нет.',
        'In “Settings” → “Profile” the avatar stands top left, with the name to its right and “About me” under it. To change the icon, the colour or the picture, click the avatar itself — there is no separate button any more.',
@@ -2864,12 +2868,13 @@ var App = (function () {
     fillSessions();
     fillLook(); fillNews(); delShow(false); say($('expMsg'), '');
     $('setUser').textContent = L('Имя пользователя: @', 'User name: @', 'Nom d’utilisateur : @') + me.username + ' · ' + (Api.user() ? Api.user().email : '') + L(' · имя пользователя не меняется', ' · the user name cannot be changed', ' · le nom d’utilisateur ne peut pas être modifié');
-    $('setName').value = me.display_name || ''; $('setBio').value = me.bio || ''; draft = { avatar: me.avatar || null, color: me.color || null }; fillAva(); avaOpen(false); say($('setMsg'), '');
+    $('setName').value = me.display_name || me.username || ''; $('setBio').value = me.bio || ''; draft = { avatar: me.avatar || null, color: me.color || null }; fillAva(); avaOpen(false); say($('setMsg'), '');
     fillPrivacy(); $('bnOn').checked = bnOn(); say($('bnMsg'), '');
   }
   function saveSettings() {
+    if (!$('setName').value.trim()) { say($('setMsg'), L('Укажите отображаемое имя — без него профиль не сохранить.', 'Enter a display name — the profile cannot be saved without it.', 'Indiquez un nom affiché — le profil ne peut pas être enregistré sans lui.'), 'bad'); $('setName').focus(); return; }   // the display name is required
     var b = $('setSave'); b.disabled = true; say($('setMsg'), L('Сохраняю…', 'Saving…', 'Enregistrement…'));
-    Api.patch('profiles?id=eq.' + me.id, { display_name: $('setName').value.trim() || null, bio: $('setBio').value.trim() || null, avatar: draft.avatar || null, color: draft.color || null }).then(function (r) {
+    Api.patch('profiles?id=eq.' + me.id, { display_name: $('setName').value.trim(), bio: $('setBio').value.trim() || null, avatar: draft.avatar || null, color: draft.color || null }).then(function (r) {
       if (r && r[0]) { me = r[0]; showWho(); }
       say($('setMsg'), L('Сохранено.', 'Saved.', 'Enregistré.'), 'good');
     }, function (e) { say($('setMsg'), L('Не получилось: ', 'That did not work: ', 'Cela n’a pas fonctionné : ') + e.message, 'bad'); }).then(function () { b.disabled = false; });
