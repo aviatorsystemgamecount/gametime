@@ -600,7 +600,14 @@
   html[data-glass] .modal.out { animation: fadeout .17s ease-in forwards; pointer-events: none; } html[data-glass] .modal.out > .mbox { animation: popout .17s ease-in forwards; }
   html[data-glass] :is(.chat, .notes).out { animation: popout .16s ease-in forwards; pointer-events: none; }
   html[data-glass] .droppanel.ghost { animation: popout .16s ease-in forwards; pointer-events: none; z-index: 40; }   /* the fading copy of a closed drop-down list */
-  @media (prefers-reduced-motion: reduce) { html[data-glass] *, html[data-glass] *::before { animation: none !important; transition: none !important; } html[data-glass] .game:hover { transform: none; } }
+  /* light on the island under the mouse: the whole frame glows softly, brighter next to the cursor, and a spot of light lies under the cursor (--mx, --my come from the script) */
+  html[data-glass] :where(.card, .game, .rec, .bdg) { position: relative; isolation: isolate; transition: border-color .25s, box-shadow .25s; }
+  html[data-glass] :where(.card, .game, .rec, .bdg):not(.zoom)::before, html[data-glass] :where(.card, .game, .rec, .bdg):not(.zoom)::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .25s; }
+  html[data-glass] :where(.card, .game, .rec, .bdg):not(.zoom)::before { z-index: -1; background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--gold) 20%, transparent), transparent 75%); }
+  html[data-glass] :where(.card, .game, .rec, .bdg):not(.zoom)::after { z-index: 2; padding: 2px; background: radial-gradient(300px circle at var(--mx, 50%) var(--my, 50%), var(--gold), transparent 75%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+  html[data-glass] .lit:not(.zoom) { border-color: color-mix(in srgb, var(--gold) 60%, transparent) !important; } html[data-glass] .lit:not(.zoom)::before, html[data-glass] .lit:not(.zoom)::after { opacity: 1; }
+  html[data-glass] .card.lit:not(.zoom) { box-shadow: 0 18px 48px var(--shadow), var(--edge), 0 0 22px color-mix(in srgb, var(--gold) 22%, transparent); }
+  @media (prefers-reduced-motion: reduce) { html[data-glass] *, html[data-glass] *::before, html[data-glass] *::after { animation: none !important; transition: none !important; } html[data-glass] .game:hover { transform: none; } }
   /* ===== the type: Windows 11's own variable Segoe (falls back to the system font elsewhere), a notch heavier than regular so that it reads
      firmly on glass; headings and figures heavier still */
   body, button, input, select, textarea { font-family: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; }
@@ -1149,6 +1156,22 @@ function softShow(el) { clearTimeout(el._out); el.classList.remove('out'); el.hi
     }, 0);
   }
   document.addEventListener('click', watch, true); document.addEventListener('keydown', watch, true);
+})();
+// light on the island under the mouse; an opened window has none
+(function () {
+  var lit = null, ev = null, raf = 0;
+  function off() { if (lit) lit.classList.remove('lit'); lit = null; }
+  function put() {
+    raf = 0; if (!lit || !ev) return; var r = lit.getBoundingClientRect(), z = r.width ? lit.offsetWidth / r.width : 1;      // the island is a little larger than its own size now
+    lit.style.setProperty('--mx', ((ev.clientX - r.left) * z - lit.clientLeft + lit.scrollLeft).toFixed(1) + 'px'); lit.style.setProperty('--my', ((ev.clientY - r.top) * z - lit.clientTop + lit.scrollTop).toFixed(1) + 'px');
+  }
+  function see(e) {
+    if (e.pointerType !== 'mouse') { off(); return; }
+    var el = e.target.closest && e.target.closest('.card, .game, .rec, .bdg'); if (el && el.closest('.zoom')) el = null;
+    ev = e; if (el !== lit) { off(); lit = el; if (el) { put(); el.classList.add('lit'); } } else if (el && !raf) raf = requestAnimationFrame(put);
+  }
+  document.addEventListener('pointerover', see); document.addEventListener('pointermove', see, { passive: true });
+  document.documentElement.addEventListener('pointerleave', off);
 })();
 // islands under the mouse: they grow a little and stay so while the cursor is on them; only a look - what a click does is unchanged.
 // The separate "scale" property is used, so the cards' own transforms are left alone; the growth is a few pixels whatever the size of the card
@@ -3234,6 +3257,11 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 87, d: '01.01.2027', t: ['Подсветка островков под курсором', 'Cards light up under the cursor', 'Les cartes s’illuminent sous le curseur'], items: [
+      ['У островка под курсором загорается рамка — ярче всего рядом с мышью, — а на самом островке за курсором следует мягкое пятно света. Цвет — из выбранной палитры.',
+       'The frame of the card under the cursor lights up — brightest next to the mouse — and a soft spot of light follows the cursor on the card. The colour comes from the palette you chose.',
+       'Le cadre de la carte sous le curseur s’illumine — surtout près de la souris — et une douce tache de lumière suit le curseur sur la carte. La couleur vient de la palette choisie.']
+    ] },
     { id: 86, d: '01.01.2027', t: ['Календарь активности начал 2027 год', 'The activity calendar starts 2027', 'Le calendrier d’activité commence 2027'], items: [
       ['Календарь в «Статистике» теперь показывает год целиком, с 1 января по 31 декабря, и считает дни и часы за него. Прошлые годы открываются кнопками над календарём.',
        'The calendar in “Statistics” now shows a whole year, from 1 January to 31 December, and counts its days and hours. Earlier years open with the buttons above the calendar.',
