@@ -339,6 +339,7 @@
   .chat-r { display: flex; gap: 8px; align-items: flex-end; } .chat-r textarea { flex: 1; resize: none; font-size: 15.5px; }
   .news-i { padding: 10px 0; border-bottom: 1px solid var(--grid); } .news-i:first-child { padding-top: 0; } .news-i:last-child { border-bottom: 0; padding-bottom: 0; }
   .news-i .k { color: var(--ink2); font-size: 14px; margin-bottom: 2px; } .news-i ul { margin: 6px 0 0; padding-left: 18px; color: var(--ink2); } .news-i li { margin: 2px 0; }
+  .offbar.updbar { border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent); border-radius: 18px; padding: 10px 12px 10px 18px; } .updbar b { color: var(--ink); } .updbar button { flex: none; }
   .offbar { display: flex; gap: 10px; align-items: center; justify-content: space-between; border: 1px solid var(--border); border-left: 3px solid var(--bad); border-radius: 8px; padding: 8px 12px; margin: 0 0 12px; color: var(--ink2); font-size: 14.5px; }
   .tour { position: fixed; inset: 0; z-index: 20; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; justify-content: center; padding: 16px 16px 28px; }
   .tourbox { width: 100%; max-width: 480px; background: var(--raise); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; box-shadow: 0 10px 40px var(--shadow); }
@@ -744,6 +745,7 @@
   <div class="sideme"><span id="sideWho"></span><button type="button" class="ghost ico" id="gear2" title="Настройки / Settings / Paramètres" aria-label="Настройки / Settings / Paramètres"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
   </div>
   <div class="offbar" id="offline" hidden><span id="offText"></span><button type="button" class="ghost" id="offRetry" data-en="Try again" data-fr="Réessayer">Повторить</button></div>
+  <div class="offbar updbar" id="updBar" hidden><span id="updText"></span><button type="button" class="ghost" id="updLater" data-en="Later" data-fr="Plus tard">Позже</button></div>
 
   <section id="v-home" hidden>
     <div class="card hero" id="homeHero"></div>
@@ -2653,6 +2655,37 @@ var App = (function () {
     if (on) $('offText').textContent = L('Нет связи с сервером — показаны данные, сохранённые ', 'No connection to the server — showing the data saved ', 'Pas de connexion au serveur — voici les données enregistrées ') + when(new Date(t)) + '.';
   }
 
+  // ----- the strip "version X is out, you have Y" above every section. In the program's own window the version is in the name of the browser;
+  // elsewhere it is the one the tracker named to the server when it was last in touch (the same list as "My sessions"). The tracker updates by itself
+  // within an hour, and the server learns its new version up to an hour later: so outside the program the strip waits until the tracker has been in
+  // touch with the old version two hours after this browser first saw the new one. A version given out to a part of the copies is not announced.
+  var updSt = null, updAt = 0;
+  function verLess(a, b) { a = a.split('.'); b = b.split('.'); for (var i = 0; i < Math.max(a.length, b.length); i++) { var d = (+a[i] || 0) - (+b[i] || 0); if (d) return d < 0; } return false; }
+  function updKeep(v) { var k = 'gametime-upd', o = null; try { o = JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) {} if (!o || o.v !== v) o = { v: v, t: Date.now() }; return o; }
+  function updSave(o) { try { localStorage.setItem('gametime-upd', JSON.stringify(o)); } catch (e) {} }
+  function updDraw() {
+    var s = me && updSt; $('updBar').hidden = !s; if (!s) return;
+    $('updText').innerHTML = L('Вышла версия программы <b>' + s.v + '</b>, у вас <b>' + s.own + '</b>. ', 'Version <b>' + s.v + '</b> of the program is out, you have <b>' + s.own + '</b>. ', 'La version <b>' + s.v + '</b> du programme est sortie, vous avez la <b>' + s.own + '</b>. ') +
+      (s.close ? L('Закройте это окно крестиком — программа обновится сама.', 'Close this window with the X — the program will update itself.', 'Fermez cette fenêtre avec la croix : le programme se mettra à jour tout seul.')
+               : L('На компьютере нажмите правой кнопкой на значок программы у часов и выберите «Проверить обновления сейчас».', 'On your computer, right-click the program’s icon near the clock and choose “Check for updates now”.', 'Sur votre ordinateur, faites un clic droit sur l’icône du programme près de l’horloge et choisissez « Vérifier les mises à jour ».'));
+  }
+  function updCheck() {
+    if (!me || document.hidden || Date.now() - updAt < 540000) { updDraw(); return; }
+    var id = me.id, mine = (/AGCOUNT\/(\d+(?:\.\d+)+)/.exec(navigator.userAgent) || [])[1]; updAt = Date.now();
+    fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+      var v = (t.split('\n')[0] || '').trim(), p = /(?:^|\n)percent=(\d{1,3})/.exec(t); if (!/^\d+(\.\d+)+$/.test(v)) return;
+      var o = updKeep(v); updSave(o);
+      function put(own, close) { if (!me || me.id !== id) return; updSt = own && verLess(own, v) && !(p && +p[1] < 100) && !o.no ? { v: v, own: own, close: close } : null; updDraw(); }
+      // closing the window updates the program since 3.28; still old a while after that was advised - it does not (updating by itself may be switched off)
+      if (mine) { if (verLess(mine, v) && !o.c) { o.c = Date.now(); updSave(o); } put(mine, !verLess(mine, '3.28') && Date.now() - o.c < 900000); return; }
+      return Api.rpc('my_sessions').then(function (r) {
+        var last = null; (r || []).forEach(function (x) { var m = /^GameTime\/(\d+(?:\.\d+)+)/.exec(x.user_agent || ''), at = new Date(x.last_at).getTime(); if (m && (!last || at > last.at)) last = { at: at, v: m[1] }; });
+        put(last && last.at > o.t + 7200000 ? last.v : null, false);
+      });
+    }).catch(function () {});
+  }
+  function updLater() { if (updSt) { var o = updKeep(updSt.v); o.no = 1; updSave(o); } updSt = null; updDraw(); }
+
   // ----- statistics (mine or a friend's) -----
   // statistics: the strip "among friends this week" (the glass look) - the first three by time since Monday and my own place,
   // from a small fresh request of this week's sessions; friends who hide their statistics are left out
@@ -3292,6 +3325,11 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 88, d: '01.01.2027', t: ['Сайт подскажет, что программа устарела', 'The site tells when the program is out of date', 'Le site signale un programme trop ancien'], items: [
+      ['Если вышла новая версия программы учёта, а у вас осталась старая, вверху страницы появится полоса: какая версия вышла, какая у вас и как обновиться. Кнопка «Позже» убирает её до следующей версии.',
+       'If a new version of the tracking program is out and yours is still the old one, a strip at the top of the page says which version is out, which one you have and how to update. “Later” hides it until the next version.',
+       'Si une nouvelle version du programme de suivi est sortie et que la vôtre est encore l’ancienne, un bandeau en haut de la page indique la version sortie, la vôtre et comment la mettre à jour. « Plus tard » le masque jusqu’à la version suivante.']
+    ] },
     { id: 87, d: '01.01.2027', t: ['Подсветка островков под курсором', 'Cards light up under the cursor', 'Les cartes s’illuminent sous le curseur'], items: [
       ['У островка под курсором загорается рамка — ярче всего рядом с мышью, — а на самом островке за курсором следует мягкое пятно света. Цвет — из выбранной палитры.',
        'The frame of the card under the cursor lights up — brightest next to the mouse — and a soft spot of light follows the cursor on the card. The colour comes from the palette you chose.',
@@ -4641,7 +4679,7 @@ var App = (function () {
       go(invite ? 'friends' : want === 'friends' || want === 'settings' || want === 'screen' || want === 'stats' ? want : 'home'); if (view !== 'friends' && view !== 'stats' && view !== 'home') loadLinks().catch(function () {});   // statistics read the links themselves, see drawAmong()
       var tgNote = false; try { tgNote = sessionStorage.getItem('gametime-tgnote') === '1'; sessionStorage.removeItem('gametime-tgnote'); } catch (e) {}
       if (tgNote) { go('settings'); setTab('telegram'); }
-      clearInterval(noteTimer); noteTimer = setInterval(pollNotes, 180000); pollNotes();
+      clearInterval(noteTimer); noteTimer = setInterval(pollNotes, 180000); pollNotes(); updSt = null; updAt = 0; updCheck();
       clearInterval(chatsTimer); chatsTimer = setInterval(function () { if (!document.hidden || bnOn()) loadChats(); }, 30000); loadChats();
       Api.rpc('is_owner').then(function (r) { if (me) $('ownerTab').hidden = r !== true; }, function () {});   /* the owner's tab: the server decides, and it answers the numbers to the owner only */
       loadPrefs().then(function () {
@@ -4687,7 +4725,7 @@ var App = (function () {
   function init() {
     applyLang(); inviteRead();
     // switching the language: the fixed texts change at once, the open section is drawn again in the new language
-    function relang(l) { setLang(l); inviteNote(); if (pubName) { drawPub(); return; } if (me) { buildNotes(); go(view); if (!$('tour').hidden) drawTour(); } else setMode(mode); }
+    function relang(l) { setLang(l); inviteNote(); if (pubName) { drawPub(); return; } if (me) { buildNotes(); updDraw(); go(view); if (!$('tour').hidden) drawTour(); } else setMode(mode); }
     Array.prototype.forEach.call(document.querySelectorAll('select.langsel'), function (s) { s.addEventListener('change', function () { relang(s.value); }); });
     Array.prototype.forEach.call(document.querySelectorAll('[data-lang]'), function (b) { b.addEventListener('click', function () { if (b.getAttribute('data-lang') !== LANG) relang(b.getAttribute('data-lang')); }); });
     Api.lost(function () { showAuth(); $('authErr').textContent = L('Сеанс закончился — войдите снова', 'Your session has ended — sign in again', 'Votre session a expiré — reconnectez-vous'); });
@@ -4703,6 +4741,7 @@ var App = (function () {
     document.addEventListener('click', function (e) { var p = e.composedPath ? e.composedPath() : []; if (!p.some(function (n) { return n.classList && n.classList.contains('drop'); })) libClose(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (win) closeWin(); else if (!$('chat').hidden) openChat(false); else libClose(); } });
     $('gear').addEventListener('click', function () { openWin('set'); }); $('gear2').addEventListener('click', function () { openWin('set'); }); $('amongGo').addEventListener('click', function () { go('friends'); }); $('libQ').addEventListener('input', function () { libFind = this.value; drawLibrary(); });
+    $('updLater').addEventListener('click', updLater); setInterval(updCheck, 600000); document.addEventListener('visibilitychange', updCheck);
     $('setClose').addEventListener('click', closeWin);
     $('addOpen').addEventListener('click', function () { openWin('add'); }); $('addClose').addEventListener('click', closeWin);
     ['v-settings', 'addWin'].forEach(function (id) { $(id).addEventListener('mousedown', function (e) { if (e.target === this) closeWin(); }); });
