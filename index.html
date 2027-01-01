@@ -1147,10 +1147,10 @@ function softShow(el) { clearTimeout(el._out); el.classList.remove('out'); el.hi
   }
   document.addEventListener('click', watch, true); document.addEventListener('keydown', watch, true);
 })();
-// islands under the mouse: a soft squeeze, then slow breathing while the cursor stays; only a look - what a click does is unchanged.
+// islands under the mouse: a soft squeeze with a spring, over and over while the cursor stays; only a look - what a click does is unchanged.
 // The separate "scale" property is used, so the cards' own transforms are left alone; the swing is a few pixels whatever the size of the card
 (function () {
-  var cur = null, an = [], calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+  var cur = null, an = [], t0 = 0, calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
   if (!Element.prototype.animate || !window.CSS || !CSS.supports('scale', '1')) return;
   function k(px, size) { return Math.max(0.94, 1 - px / Math.max(60, size)); }
   function at(el) { var v = getComputedStyle(el).scale; return v && v !== 'none' ? v : '1'; }
@@ -1158,12 +1158,12 @@ function softShow(el) { clearTimeout(el._out); el.classList.remove('out'); el.hi
     var el = cur, a = an; cur = null; an = []; if (!el) return;
     var v = at(el); a.forEach(function (x) { x.cancel(); }); if (quick !== true && el.isConnected && v !== '1') el.animate([{ scale: v }, { scale: '1' }], { duration: 260, easing: 'cubic-bezier(.2,.7,.2,1)' });
   }
-  function breathe(el, x, y, wait) { an.push(el.animate([{ scale: '1 1' }, { scale: x(3) + ' ' + y(3) }, { scale: '1 1' }], { duration: 2800, delay: wait, iterations: Infinity, easing: 'ease-in-out' })); }
   function enter(el) {
-    var anew = cur && !cur.isConnected; leave(); cur = el;             // the same card drawn anew under a still cursor is not squeezed again
+    var anew = cur && !cur.isConnected; leave(); cur = el;             // the same card drawn anew under a still cursor goes on from the same moment
     var w = el.offsetWidth, h = el.offsetHeight, x = function (p) { return k(p, w).toFixed(4); }, y = function (p) { return k(p, h).toFixed(4); };
-    if (!anew) an.push(el.animate([{ scale: '1 1' }, { scale: x(7) + ' ' + y(7), offset: 0.35 }, { scale: x(-3) + ' ' + y(-3), offset: 0.7 }, { scale: '1 1' }], { duration: 480, easing: 'ease-in-out' }));
-    breathe(el, x, y, anew ? 0 : 480);
+    var a = el.animate([{ scale: '1 1', easing: 'ease-in-out' }, { scale: x(7) + ' ' + y(7), offset: 0.4, easing: 'ease-in-out' }, { scale: x(-3) + ' ' + y(-3), offset: 0.75, easing: 'ease-in-out' }, { scale: '1 1' }], { duration: 1500, iterations: Infinity, easing: 'linear' });
+    if (anew) a.currentTime = performance.now() - t0; else t0 = performance.now();
+    an.push(a);
   }
   document.addEventListener('pointerover', function (e) {
     if (e.pointerType !== 'mouse' || !document.documentElement.hasAttribute('data-glass') || (calm && calm.matches)) return;
@@ -3223,6 +3223,11 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 84, d: '01.01.2027', t: ['Островки «дышат» всё время под курсором', 'Cards keep breathing under the cursor', 'Les cartes respirent tant que le curseur est dessus'], items: [
+      ['Островок теперь мягко сжимается и пружинит не один раз, а всё время, пока на нём курсор мыши.',
+       'A card now gently squeezes and springs back not once but the whole time the mouse is on it.',
+       'Une carte se comprime et rebondit doucement non plus une seule fois, mais tant que la souris est dessus.']
+    ] },
     { id: 83, d: '01.01.2027', t: ['Островки отзываются на курсор', 'The cards respond to the cursor', 'Les cartes réagissent au curseur'], items: [
       ['Если навести мышь на островок, он мягко сжимается и «дышит», пока курсор на нём. Это только анимация: нажатия работают как раньше. Если в системе отключены анимации, островки стоят неподвижно.',
        'Point the mouse at a card and it gently squeezes and “breathes” while the cursor is on it. It is only an animation: clicks work as before. If animations are turned off in the system, the cards stay still.',
