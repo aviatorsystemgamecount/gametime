@@ -468,8 +468,13 @@
   ::view-transition-old(isl-top), ::view-transition-new(isl-top) { height: 100%; width: 100%; object-fit: none; object-position: top left; }
   /* limits: how much of the day's and the week's limit is used */
   .goalh { display: flex; align-items: center; gap: 10px; } .goalh h2 { margin: 0; flex: 1 1 auto; }
-  .goalr { margin-top: 10px; } .goalt { display: flex; flex-wrap: wrap; gap: 2px 12px; justify-content: space-between; align-items: baseline; } .goalt span { color: var(--ink2); font-size: 14.5px; } .goalt .over { color: var(--bad); font-weight: 700; }
-  .goalb { height: 8px; border-radius: 4px; background: var(--chip); overflow: hidden; margin-top: 6px; } .goalb i { display: block; height: 100%; width: max(4px, calc(var(--p) * 100%)); background: var(--gold); border-radius: 4px; transition: width .3s; } .goalb.over i { background: var(--bad); }
+  .goals { display: flex; flex-wrap: wrap; gap: 14px 40px; margin-top: 12px; }
+  .goalr { display: flex; align-items: center; gap: 16px; flex: 1 1 270px; min-width: 0; --gc: var(--gold); } .goalr.near { --gc: #f08a3c; } .goalr.over { --gc: var(--bad); }
+  .goalo { position: relative; flex: none; width: 104px; height: 104px; } .goalo svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); }
+  .goalo circle { fill: none; stroke-width: 10; } .goalo .bg { stroke: var(--chip); } .goalo .fg { stroke: var(--gc); stroke-linecap: round; animation: goalin .7s cubic-bezier(.2,.7,.2,1); }
+  @keyframes goalin { from { stroke-dashoffset: 276.5; } }
+  .goalo b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 21px; font-variant-numeric: tabular-nums; }
+  .goalt { min-width: 0; display: flex; flex-direction: column; gap: 2px; } .goalt .k, .goalt .u { color: var(--ink2); font-size: 14.5px; } .goalt .v { font-size: 20px; font-weight: 650; } .goalr.over .v { color: var(--bad); }
   .goalm { color: var(--ink2); font-size: 14.5px; margin-top: 6px; }
   .goale .k { color: var(--ink2); font-size: 14.5px; margin: 12px 0 6px; } .goale .filters { flex-wrap: wrap; margin: 0; }
   /* summary: the picture of a period */
@@ -3032,6 +3037,11 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 75, d: '01.01.2027', t: ['Лимиты — кольцами', 'Limits as rings', 'Les limites en anneaux'], items: [
+      ['В «Статистике» лимиты на день и на неделю теперь показаны кольцами: сколько процентов использовано и сколько осталось. С 80 % кольцо становится оранжевым, а когда лимит исчерпан — красным.',
+       'In “Statistics” the limits for a day and a week are now rings: what percentage is used and how much is left. From 80% a ring turns orange, and red once the limit is reached.',
+       'Dans les « Statistiques », les limites par jour et par semaine sont désormais des anneaux : le pourcentage utilisé et ce qu’il reste. À partir de 80 %, l’anneau devient orange, puis rouge une fois la limite atteinte.']
+    ] },
     { id: 74, d: '01.01.2027', t: ['Календарь активности, линии в плитках и живой таймер', 'The year by days, lines in the tiles and a running clock', 'L’année jour par jour, courbes dans les tuiles et chrono en direct'], items: [
       ['В «Статистике» появился «Календарь активности»: последние 12 месяцев клеточками, одна клетка — один день. Чем ярче, тем больше наиграно; наведите на клетку, чтобы увидеть игры этого дня.',
        '“Statistics” has “The year by days”: the last 12 months in squares, one square a day. The brighter, the more was played; point at a square to see that day’s games.',
@@ -3610,14 +3620,17 @@ var App = (function () {
     if (!me || !n || watching) { card.hidden = true; goalEdit = false; return; }
     card.hidden = false;
     var d = goalMin('d') * 60, w = goalMin('w') * 60, any = d || w, h = '';
+    // a ring per limit: filled by what is used; orange from 80 %, red once the limit is reached
     function row(name, used, lim) {
-      var over = used >= lim;
-      return '<div class="goalr"><div class="goalt"><b>' + name + '</b><span' + (over ? ' class="over"' : '') + '>' + fmt(used) + L(' из ', ' of ', ' sur ') + fmt(lim) + ' · ' +
-        (over ? (used - lim >= 60 ? L('превышен на ', 'over by ', 'dépassée de ') + fmt(used - lim) : L('исчерпан', 'reached', 'atteinte')) : L('осталось ', 'left: ', 'reste ') + fmt(lim - used)) + '</span></div>' +
-        '<div class="goalb' + (over ? ' over' : '') + '"><i style="--p:' + Math.min(1, used / lim).toFixed(3) + '"></i></div></div>';
+      var over = used >= lim, q = used / lim, C = 276.5, pct = over ? Math.round(q * 100) : Math.min(99, Math.round(q * 100));
+      return '<div class="goalr' + (over ? ' over' : q >= 0.8 ? ' near' : '') + '"><div class="goalo"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="bg" cx="50" cy="50" r="44"/>' +
+        (used >= 30 ? '<circle class="fg" cx="50" cy="50" r="44" stroke-dasharray="' + C + '" stroke-dashoffset="' + (C * (1 - Math.min(1, q))).toFixed(1) + '"/>' : '') + '</svg><b>' + pct + '%</b></div>' +
+        '<div class="goalt"><span class="k">' + name + '</span><span class="v">' + (over ? (used - lim >= 60 ? L('превышен на ', 'over by ', 'dépassée de ') + fmt(used - lim) : L('исчерпан', 'reached', 'atteinte')) : L('осталось ', 'left: ', 'reste ') + fmt(lim - used)) + '</span>' +
+        '<span class="u">' + fmt(used) + L(' из ', ' of ', ' sur ') + fmt(lim) + '</span></div></div>';
     }
     if (d) h += row(L('Сегодня', 'Today', 'Aujourd’hui'), n.d, d);
     if (w) h += row(L('Эта неделя', 'This week', 'Cette semaine'), n.w, w);
+    if (any) h = '<div class="goals">' + h + '</div>';
     if (!any && !goalEdit) h += '<div class="goalm">' + L('Лимит не задан. Поставьте себе предел на день или на неделю — сайт покажет, сколько осталось, и предупредит, когда он исчерпан.', 'No limit is set. Give yourself a limit for a day or a week — the site shows how much is left and warns you when it is reached.', 'Aucune limite. Fixez-vous une limite par jour ou par semaine — le site indique ce qu’il reste et vous prévient quand elle est atteinte.') + '</div>';
     if (goalEdit) {
       var chips = function (k, list) { return '<div class="filters">' + list.map(function (v) { return '<button type="button" data-goal="' + k + '" data-v="' + v + '"' + (goalMin(k) === v ? ' class="on"' : '') + '>' + (v ? fmt(v * 60) : L('Нет', 'Off', 'Aucune')) + '</button>'; }).join('') + '</div>'; };
