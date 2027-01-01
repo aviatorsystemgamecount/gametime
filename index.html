@@ -1541,6 +1541,12 @@ var App = (function () {
   var ownPct = 100;                                        /* to how many installed copies the current update is given out */
   // feedback on the owner's page: one conversation per person, with a field to answer; the person reads the answer in the feedback chat
   var ownTh = [], ownThOpen = null;
+  /* one tick = delivered, two ticks = read, as in messengers */
+  function ticks(read) {
+    var t = read ? L('Прочитано', 'Read', 'Lu') : L('Доставлено', 'Delivered', 'Distribué');
+    return '<svg role="img" aria-label="' + t + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px;vertical-align:-4.5px;margin-left:4px"><title>' + t + '</title>' +
+      (read ? '<path d="M1.500 12.500l4.500 4.500L15.500 7.500"/><path d="M11 17l.500.500L22 7.500"/>' : '<path d="M5 12.500l4.500 4.500L19 7.500"/>') + '</svg>';
+  }
   function loadOwnFb() {
     return Api.rpc('owner_feedback').then(function (rows) {
       if (view !== 'owner') return;
@@ -1551,7 +1557,7 @@ var App = (function () {
         return '<details class="fold ownth"' + (t.wait || t.u === ownThOpen ? ' open' : '') + '><summary>' + (t.who ? '@' + esc(t.who) : L('без имени', 'no name', 'sans nom')) + ' <span class="muted">· ' + when(new Date(t.last)) + '</span>' +
           (t.wait ? ' <span style="color:var(--gold)">· ' + L('ждёт ответа', 'waiting for a reply', 'en attente de réponse') + '</span>' : '') + '</summary>' +
           '<div class="chat-l" style="max-height:340px">' + (t.items || []).map(function (m) {
-            return m.a ? '<div class="chat-m">' + esc(m.m) + '<small>' + chatWhen(m.at) + ' · ' + (m.read ? L('прочитано', 'read', 'lu') : L('не прочитано', 'not read yet', 'pas encore lu')) + '</small></div>'
+            return m.a ? '<div class="chat-m">' + esc(m.m) + '<small>' + chatWhen(m.at) + ticks(m.read) + '</small></div>'
               : '<div class="chat-m in">' + esc(m.m) + '<small>' + chatWhen(m.at) + (m.page ? ' · ' + esc(m.page) : '') + (m.lang ? ' · ' + esc(m.lang) : '') + '</small></div>';
           }).join('') + '</div>' +
           '<div class="chat-r"><textarea class="field" rows="2" maxlength="2000" placeholder="' + L('Ваш ответ', 'Your reply', 'Votre réponse') + '"></textarea><button class="btn" type="button" data-rep="' + i + '">' + L('Ответить', 'Reply', 'Répondre') + '</button></div><div class="msg" role="status"></div></details>';
