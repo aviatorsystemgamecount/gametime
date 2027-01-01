@@ -2379,7 +2379,7 @@ var App = (function () {
   // What is counted is chosen right here, in the program's own window: the page talks to the program (WebView2 messages "screen.get" / "screen.set",
   // tracker 3.27 and later). In a browser there is nobody to talk to - a button opens this section in the program's window instead.
   var agw = window.chrome && window.chrome.webview && window.chrome.webview.postMessage ? window.chrome.webview : null;
-  var scrSt = null, scrProgs = [], scrOpen = null, scrOld = false, scrWait = 0, scrEvery = false, scrSay = '', scrShown = false;
+  var scrSt = null, scrProgs = [], scrOpen = null, scrOld = false, scrWait = 0, scrEvery = false, scrSay = '', scrShown = false, scrTyped = '', scrDown = null;
   var SITES = [['youtube.com', 'YouTube'], ['vk.com', 'VK'], ['twitch.tv', 'Twitch'], ['web.telegram.org', 'Telegram'], ['discord.com', 'Discord'], ['wikipedia.org', 'Wikipedia']];
   if (agw) agw.addEventListener('message', function (e) {
     var d = e.data; if (!d || typeof d !== 'object') return;
@@ -2412,7 +2412,7 @@ var App = (function () {
         : L('Программа не ответила. Закройте это окно и откройте его заново.', 'The program did not answer. Close this window and open it again.', 'Le programme n’a pas répondu. Fermez cette fenêtre et rouvrez-la.')) + '</div>'; return;
     }
     if (!st) { box.innerHTML = title + '<div class="h2s" style="margin:0">' + L('Загрузка…', 'Loading…', 'Chargement…') + '</div>'; return; }
-    var open = scrOpen === null ? st.on && !(scrRows && scrRows.length) : scrOpen, fresh = open && !scrShown, typed = $('scrSite') ? $('scrSite').value : '', foc = document.activeElement && document.activeElement.id === 'scrSite';
+    var open = scrOpen === null ? st.on && !(scrRows && scrRows.length) : scrOpen, fresh = open && !scrShown, typed = scrTyped = $('scrSite') ? $('scrSite').value : scrTyped, foc = document.activeElement && document.activeElement.id === 'scrSite';
     scrShown = open; if (!open) box.className = 'card shut';
     h = '<div class="sethead">' + title + '<button type="button" class="ghost" data-s="open">' + (open ? L('Свернуть', 'Hide', 'Réduire') : L('Настроить', 'Set up', 'Régler')) + '</button></div>' +
       '<label class="check"><input type="checkbox" id="scrOn"' + (st.on ? ' checked' : '') + '><span>' + L('Считать экранное время', 'Count screen time', 'Compter le temps d’écran') + '</span></label><div class="setnow">' +
@@ -2437,7 +2437,9 @@ var App = (function () {
     if ($('scrSite')) { $('scrSite').value = typed; if (foc) $('scrSite').focus(); }
   }
   function setClick(e) {
-    // the whole island opens the choice, not only its button; the tick and the links keep their own meaning
+    // the whole island opens the choice, not only its button, and its empty space closes it again; the controls keep their own meaning
+    e.inSet = true;
+    if (scrShown && agw && !scrOld && e.target.closest && !e.target.closest('button, a, label, input, .chip')) { scrShut(); return; }
     if (this.classList.contains('shut') && e.target.closest && !e.target.closest('button, a, label, input')) { if (agw) { scrOpen = true; drawSet(); } else { var go1 = this.querySelector('a[href]'); if (go1) go1.click(); } return; }
     var t = e.target.closest ? e.target.closest('button') : null, st = scrSt, a; if (!t || !st) return;
     if (t.hasAttribute('data-p')) {
@@ -2454,7 +2456,16 @@ var App = (function () {
     else if (a === 'every') { scrEvery = !scrEvery; drawSet(); }
     else if (a === 'again') scrTalk({ ag: 'screen.get' });
   }
+  function scrShut() {                                     // not while an address is being selected with the mouse
+    if (scrDown && scrDown.id === 'scrSite' || String(window.getSelection ? window.getSelection() : '')) return;
+    scrOpen = false; drawSet();
+  }
   function setReady() {
+    document.addEventListener('pointerdown', function (e) { scrDown = e.target; }, true);
+    document.addEventListener('click', function (e) {      // a press beside the open island closes it too; the press itself does what it always does
+      if (!scrShown || e.inSet || view !== 'screen' || !agw || (e.target.closest && e.target.closest('a[href="agcount://screen"]'))) return;
+      scrShut();
+    });
     $('scrSet').addEventListener('click', setClick);
     $('scrSet').addEventListener('change', function (e) { if (e.target.id === 'scrOn' && scrSt) { scrSt.on = e.target.checked; if (scrSt.on) scrOpen = true; scrPut(); } });
     $('scrSet').addEventListener('submit', function (e) { e.preventDefault(); var v = $('scrSite').value.trim(); if (!v || !scrSt) return; $('scrSite').value = ''; if (!scrHas(scrSt.sites, v)) scrSt.sites = scrSt.sites.concat(v); scrPut(); });
