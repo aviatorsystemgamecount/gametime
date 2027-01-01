@@ -3034,7 +3034,7 @@ var App = (function () {
     var go = '<a class="btn" style="text-decoration:none;display:inline-block" target="_blank" rel="noopener" href="https://t.me/agcount_bot?startapp=notify">' + L('Включить в Telegram', 'Switch on in Telegram', 'Activer dans Telegram') + '</a><div class="h2s" style="margin:8px 0 0">' + L('Откроется бот: войдите там в AGCOUNT и нажмите «Включить уведомления».', 'The bot opens: sign in to AGCOUNT there and press “Switch notifications on”.', 'Le bot s’ouvre : connectez-vous à AGCOUNT et appuyez sur « Activer les notifications ».') + '</div>';
     if (l) h = '<div class="h2s">' + L('Сообщения приходят в Telegram: ', 'Messages go to Telegram: ', 'Les messages arrivent sur Telegram : ') + '<b>' + esc(l.name || '—') + '</b></div>' +
       (l.blocked ? '<div class="h2s" style="color:var(--bad)">' + L('Бот остановлен в Telegram, поэтому сообщения не доходят.', 'The bot is stopped in Telegram, so messages do not arrive.', 'Le bot est arrêté dans Telegram : les messages n’arrivent pas.') + '</div><div>' + (TG.on ? on : go) + '</div>' : '') +
-      tick('play', L('Друг начал играть', 'A friend started playing', 'Un ami commence à jouer')) + tick('request', L('Заявка в друзья', 'A friend request', 'Une demande d’ami')) + tick('week', L('Итоги недели, по понедельникам', 'The week’s totals, on Mondays', 'Le bilan de la semaine, le lundi')) +
+      tick('play', L('Друг начал играть', 'A friend started playing', 'Un ami commence à jouer')) + tick('request', L('Заявка в друзья', 'A friend request', 'Une demande d’ami')) + tick('call', L('Друг зовёт играть', 'A friend calls you to play', 'Un ami vous propose de jouer')) + tick('week', L('Итоги недели, по понедельникам', 'The week’s totals, on Mondays', 'Le bilan de la semaine, le lundi')) +
       '<div class="row" style="margin-top:16px"><button type="button" class="ghost" data-tgdo="off">' + L('Отвязать Telegram', 'Unlink Telegram', 'Dissocier Telegram') + '</button></div>';
     else h = TG.on ? on : go;
     box.innerHTML = h;
@@ -3052,7 +3052,7 @@ var App = (function () {
     W.requestWriteAccess(function (yes) { if (yes) link(); else say($('tgMsg'), L('Без разрешения писать вам бот не сможет присылать сообщения.', 'Without your permission the bot cannot send you messages.', 'Sans votre autorisation, le bot ne peut pas vous écrire.'), 'bad'); });
   }
   function tgClick(e) { var b = e.target.closest && e.target.closest('[data-tgdo]'); if (!b) return; if (b.getAttribute('data-tgdo') === 'on') tgOn(); else tgRun(Api.rpc('tg_unlink')); }
-  function tgPick(e) { var k = e.target.getAttribute('data-tgk'), p = { p_play: null, p_request: null, p_week: null, p_lang: LANG }; if (!k) return; p['p_' + k] = e.target.checked; tgRun(Api.rpc('tg_set', p)); }
+  function tgPick(e) { var k = e.target.getAttribute('data-tgk'), p = { p_play: null, p_request: null, p_week: null, p_call: null, p_lang: LANG }; if (!k) return; p['p_' + k] = e.target.checked; tgRun(Api.rpc('tg_set', p)); }
   function fillSteam() { say($('stMsg'), ''); loadSteam(true).then(drawSteam); }
   function steamPick(e) {                                 // in the settings: a dot picks the main account, a tick adds a game's hours
     var t = e.target, msg = $('stMsg');
@@ -3357,6 +3357,10 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 91, d: '01.01.2027', t: ['Позвать друзей в игру через Telegram', 'Call friends to play through Telegram', 'Appeler ses amis à jouer via Telegram'], items: [
+      ['Кнопка «Кто со мной?» в чате с @agcount_bot: выберите игру, и бот позовёт друзей, у которых включены уведомления. Ответы «Иду» и «Не сейчас» придут вам в чат.', 'The button “Who is in?” in the chat with @agcount_bot: pick a game, and the bot calls your friends who have notifications on. Their answers, “I’m in” or “Not now”, come to your chat.', 'Le bouton « Qui joue ? » dans le chat avec @agcount_bot : choisissez un jeu et le bot appelle vos amis dont les notifications sont activées. Leurs réponses, « J’arrive » ou « Pas maintenant », arrivent dans votre chat.'],
+      ['Кнопка «Пригласить друга» отправляет вашу ссылку-приглашение в любой чат.', 'The button “Invite a friend” sends your invitation link to any chat.', 'Le bouton « Inviter un ami » envoie votre lien d’invitation dans n’importe quel chat.'],
+      ['Новых кнопок не видно? Отправьте боту /start. Не хотите, чтобы вас звали, — снимите галочку в «Настройки → Telegram».', 'No new buttons? Send /start to the bot. Do not want to be called? Untick it in “Settings → Telegram”.', 'Pas de nouveaux boutons ? Envoyez /start au bot. Vous ne voulez pas être appelé ? Décochez la case dans « Paramètres → Telegram ».']] },
     { id: 90, d: '01.01.2027', t: ['Пустые места стали понятнее', 'Empty places are clearer', 'Les endroits vides sont plus clairs'], items: [
       ['Там, где данных ещё нет, вместо серой надписи теперь рисунок и кнопка, которая сразу помогает: добавить друга, показать всё время, очистить поиск, вернуться к сегодняшнему дню, скачать программу.',
        'Where there is no data yet, a drawing and a button that helps at once have replaced the grey line: add a friend, show all time, clear the search, go back to today, download the program.',
