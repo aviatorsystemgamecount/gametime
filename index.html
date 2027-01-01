@@ -202,6 +202,8 @@
   .game { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; min-width: 0; }
   .game .art { position: relative; aspect-ratio: 460 / 215; background: linear-gradient(135deg, var(--art1), var(--art2)); display: flex; align-items: center; justify-content: center; color: var(--ink2); font-size: 33px; font-weight: 700; letter-spacing: 1px; }
   .game .art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .game .lockm { position: absolute; left: 8px; bottom: 8px; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: rgba(0, 0, 0, .66); color: #fff; border: 1px solid rgba(255, 255, 255, .28); letter-spacing: 0; }
+  .lockw { display: inline-flex; align-items: center; gap: 5px; vertical-align: middle; }
   .game .live { position: absolute; left: 8px; top: 8px; background: var(--good); color: var(--ongood); font-size: 12.5px; font-weight: 700; border-radius: 6px; padding: 2px 7px; letter-spacing: 0; }
   .game .gi { padding: 10px 12px 12px; } .game .gi b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-bottom: 4px; }
   .game .row { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; color: var(--ink2); margin-top: 2px; } .game .row span:last-child { color: var(--ink); text-align: right; white-space: nowrap; margin-left: auto; } .game .row { row-gap: 0; }
@@ -2145,7 +2147,7 @@ var App = (function () {
     }
     box.className = 'lib';
     box.innerHTML = libShown.map(function (g, i) {
-      return '<div class="game' + (isHid(g) ? ' dim' : '') + '" data-game="' + i + '"><div class="art">' + esc(letters(g.name)) + gamePic(g) + (g.live ? '<span class="live">' + liveTag + '</span>' : '') + starBtn(g, i) + hideBtn(g, i) + '</div><div class="gi"><b title="' + esc(g.name) + '">' + esc(g.name) + '</b>' +
+      return '<div class="game' + (isHid(g) ? ' dim' : '') + '" data-game="' + i + '"><div class="art">' + esc(letters(g.name)) + gamePic(g) + (g.live ? '<span class="live">' + liveTag + '</span>' : '') + (isPriv(g.name) ? '<span class="lockm" role="img" title="' + lockText() + '" aria-label="' + lockText() + '">' + lockSvg(15) + '</span>' : '') + starBtn(g, i) + hideBtn(g, i) + '</div><div class="gi"><b title="' + esc(g.name) + '">' + esc(g.name) + '</b>' +
         '<div class="row"><span>' + label + '</span><span>' + value(g) + '</span></div>' +
         '<div class="row"><span>' + L('Последний запуск', 'Last launched', 'Dernier lancement') + '</span><span>' + last(g) + '</span></div>' +
         '<div class="row"><span>' + L('Запусков', 'Sessions', 'Sessions') + '</span><span>' + g.n + '</span></div></div></div>';
@@ -2169,7 +2171,7 @@ var App = (function () {
     var twoWeeks = addDays(today, -13) >= sod(began);
     function tile(k, v, d) { return '<div class="card tile"><div class="k">' + k + '</div><div class="v">' + v + '</div><div class="d">' + d + '</div></div>'; }
     var h = '<div class="filters"><button type="button" id="gBack">&#8592; ' + L('Библиотека', 'Library', 'Bibliothèque') + '</button></div>' +
-      '<div class="card ghead"><div class="gart">' + esc(letters(g.name)) + gamePic(g).replace(' loading="lazy"', '') + '</div><div style="min-width:0"><h2>' + esc(g.name) + (g.live ? ' <span class="muted" style="font-size:14.5px;font-weight:400">· ' + L('идёт сейчас', 'playing now', 'en cours') + '</span>' : '') + '</h2>' +
+      '<div class="card ghead"><div class="gart">' + esc(letters(g.name)) + gamePic(g).replace(' loading="lazy"', '') + '</div><div style="min-width:0"><h2>' + esc(g.name) + (g.live ? ' <span class="muted" style="font-size:14.5px;font-weight:400">· ' + L('идёт сейчас', 'playing now', 'en cours') + '</span>' : '') + (isPriv(g.name) ? ' <span class="muted lockw" style="font-size:14.5px;font-weight:400">· ' + lockSvg(14) + lockText() + '</span>' : '') + '</h2>' +
       '<div class="h2s">' + (g.app ? L('Игра из Steam', 'A Steam game', 'Jeu Steam') : L('Игра не из Steam', 'Not a Steam game', 'Jeu hors Steam')) + L(' · учёт ведётся с ', ' · tracked since ', ' · suivi depuis le ') + dm(first) + '.' + first.getFullYear() + L(' · последний запуск ', ' · last launched ', ' · dernier lancement ') + when(g.last) + '</div>' +
       '<div class="row"><button type="button" class="ghost" id="gFav">' + (fav ? '&#9733; ' + L('В избранном', 'In favourites', 'Dans les favoris') : '&#9734; ' + L('В избранное', 'Add to favourites', 'Ajouter aux favoris')) + '</button>' +
       '<button type="button" class="ghost" id="gHide">' + (hid ? L('Вернуть в библиотеку', 'Show in the library again', 'Réafficher dans la bibliothèque') : L('Скрыть из библиотеки', 'Hide from the library', 'Masquer de la bibliothèque')) + '</button></div>' +
@@ -2239,6 +2241,8 @@ var App = (function () {
     // Steam's minutes are an extra: if that column cannot be read, the pictures are still asked for without it
     function art(cols) { return Api.get('game_art?select=' + cols + '&user_id=eq.' + me.id); }
     var pics = art('game,steam_app,steam_minutes').then(null, function () { return art('game,steam_app'); }).then(function (r) { var m = {}; (r || []).forEach(function (a) { m[a.game] = a; }); return m; }, function () { return null; });
+    // which games are hidden from friends: they get a lock mark (the list itself is kept in "Settings" - "Privacy")
+    loadPriv().then(function () { if (seq === loadSeq && libData && view === 'library' && priv && (priv.private_games || []).length) drawLibrary(); }, function () {});
     Promise.all([Api.sessions([me.id]), pics, mine]).then(function (both) {
       if (seq !== loadSeq) return;
       offline(false);
@@ -2486,6 +2490,10 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 66, d: '01.01.2027', t: ['Замок на скрытых играх', 'A lock on hidden games', 'Un cadenas sur les jeux masqués'], items: [
+      ['Игры, которые вы скрыли от друзей («Настройки» → «Приватность»), в библиотеке теперь отмечены замком на картинке, а на странице игры — подписью «Скрыта от друзей». Сразу видно, что видят друзья, а что нет.',
+       'The games you have hidden from friends (“Settings” → “Privacy”) are now marked in the library with a lock on the picture, and the game’s page says “Hidden from friends”. You see at once what your friends see and what they do not.',
+       'Les jeux que vous avez masqués pour vos amis (« Paramètres » → « Confidentialité ») portent désormais un cadenas sur l’image dans la bibliothèque, et la page du jeu indique « Masqué pour les amis ». Vous voyez tout de suite ce que vos amis voient ou non.']] },
     { id: 65, d: '01.01.2027', t: ['Плитки в «Статистике»', 'Tiles in “Statistics”', 'Des tuiles dans « Statistiques »'], items: [
       ['Нижняя часть «Статистики» стала короче: «По времени суток», «По дням недели», «Сравнение с прошлым периодом», «Рекорды и серии» и «Сессии» — теперь компактные плитки с короткой сводкой.',
        'The lower part of “Statistics” is shorter: “By time of day”, “By day of the week”, “Compared with the period before”, “Records and streaks” and “Sessions” are compact tiles with a short summary now.',
@@ -2982,10 +2990,16 @@ var App = (function () {
   // ----- privacy: what friends and the public may see (a row only its owner reads) -----
   var priv = null;
   function siteBase() { return location.protocol.indexOf('http') === 0 ? location.origin + location.pathname : 'https://aviatorsystemgamecount.github.io/gametime/'; }
+  function loadPriv() {
+    var id = me.id;
+    return priv ? Promise.resolve() : Api.get('privacy?select=share_live,public_profile,private_games&user_id=eq.' + id).then(function (r) { if (me && me.id === id) priv = (r && r[0]) || { share_live: true, public_profile: false, private_games: [] }; });
+  }
+  function isPriv(name) { return !!(priv && priv.private_games && priv.private_games.indexOf(name) >= 0); }
+  function lockText() { return L('Скрыта от друзей', 'Hidden from friends', 'Masqué pour les amis'); }
+  function lockSvg(n) { return '<svg width="' + n + '" height="' + n + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg>'; }
   function fillPrivacy() {
     $('setShare').checked = me.share_with_friends !== false; say($('pvMsg'), '');
-    var id = me.id;
-    (priv ? Promise.resolve() : Api.get('privacy?select=share_live,public_profile,private_games&user_id=eq.' + id).then(function (r) { if (me && me.id === id) priv = (r && r[0]) || { share_live: true, public_profile: false, private_games: [] }; }))
+    loadPriv()
       .then(drawPrivacy, function (e) { say($('pvMsg'), L('Не удалось загрузить: ', 'Could not load: ', 'Impossible de charger : ') + e.message, 'bad'); });
   }
   function drawPrivacy() {
@@ -3482,7 +3496,7 @@ var App = (function () {
     }, function () { showAuth(); $('authErr').textContent = L('Ссылка из письма устарела или уже использована. Запросите письмо ещё раз.', 'The link from the message is out of date or already used. Ask for the message again.', 'Le lien du message est périmé ou déjà utilisé. Demandez de nouveau le message.'); });
   }
 
-  function showAuth() { closeWin(); openChat(false); clearInterval(chatsTimer); clearInterval(chatTimer); chatRows = []; chatId = null; cv = 'list'; $('fabLN').hidden = true; $('grpPanel').hidden = true; sessRows = null; clearInterval(noteTimer); openNotes(false); $('bellN').hidden = true; priv = null; lastSoc = null; grpSel = -1; grpEdit = false; noteLive = []; inviteNote(); cacheWipe(); offline(false); $('tour').hidden = true; $('ownerTab').hidden = true; me = null; watching = null; libData = null; libGame = null; prefs = { fav: [], hidden: [] }; prefsFor = null; prefsOK = false; $('main').hidden = true; $('auth').hidden = false; setMode(mode); }
+  function showAuth() { priv = null; closeWin(); openChat(false); clearInterval(chatsTimer); clearInterval(chatTimer); chatRows = []; chatId = null; cv = 'list'; $('fabLN').hidden = true; $('grpPanel').hidden = true; sessRows = null; clearInterval(noteTimer); openNotes(false); $('bellN').hidden = true; priv = null; lastSoc = null; grpSel = -1; grpEdit = false; noteLive = []; inviteNote(); cacheWipe(); offline(false); $('tour').hidden = true; $('ownerTab').hidden = true; me = null; watching = null; libData = null; libGame = null; prefs = { fav: [], hidden: [] }; prefsFor = null; prefsOK = false; $('main').hidden = true; $('auth').hidden = false; setMode(mode); }
   function start() {
     var u = Api.user(); if (!u) { showAuth(); return Promise.resolve(); }
     return Api.alive().then(function (ok) { if (!ok) { showAuth(); return; } return openProfile(u); });
