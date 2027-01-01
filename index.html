@@ -209,6 +209,15 @@
   .herog { font-size: 30px; font-weight: 700; line-height: 1.15; margin-top: 4px; overflow-wrap: anywhere; }
   .herosub { color: var(--ink2); margin-top: 6px; }
   .heronum { display: flex; gap: 28px; flex: none; } .heronum div { display: flex; flex-direction: column; } .heronum b { font-size: 27px; white-space: nowrap; } .heronum span { color: var(--ink2); font-size: 14px; }
+  /* Home on a wide screen: a column on the right - the week and the nearest badges; on a narrow one it stands between the friends and the events */
+  .homecols { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; } .homemain, .homeside { display: contents; } .homecols .card { margin: 0; } .hm1 { order: 1; } .hm2 { order: 2; } .hm3 { order: 3; }
+  @media (min-width: 1180px) { .homecols { display: grid; grid-template-columns: minmax(0, 1fr) 320px; align-items: stretch; } .homemain .hm3, .homeside .card:last-child { flex: 1 0 auto; } .homemain .fstrip { flex-wrap: wrap; overflow: visible; padding: 2px 0; } .homemain .fnow { flex: 1 1 138px; width: auto; min-width: 0; max-width: 220px; box-sizing: border-box; } .homemain, .homeside { display: flex; flex-direction: column; gap: 12px; min-width: 0; } }
+  .wkt { font-size: 27px; font-weight: 700; margin-top: 8px; } .wkd { color: var(--ink2); font-size: 14px; } .wkd b { color: var(--good); font-weight: 600; } .wkd b.less { color: var(--ink2); }
+  .wkb { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin: 14px 0 4px; } .wkb > div { display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 12.5px; color: var(--ink2); min-width: 0; }
+  .wkb .b { width: 100%; max-width: 34px; height: 74px; border-radius: 7px; background: var(--chip); display: flex; align-items: flex-end; overflow: hidden; } .wkb .b i { display: block; width: 100%; height: calc(var(--p) * 100%); min-height: 3px; border-radius: 7px; background: var(--gold); } .wkb .now { color: var(--ink); font-weight: 650; } .wkb .fut .b { opacity: .45; }
+  .wkg { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--grid); min-width: 0; } .wkg .cap { flex: none; margin: 0; } .wkg div { min-width: 0; } .wkg b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .wkg span { color: var(--ink2); font-size: 14px; }
+  .nach { display: flex; gap: 12px; align-items: center; margin-top: 14px; } .nach .i { flex: none; color: var(--gold); line-height: 0; font-size: 26px; } .nach > div { flex: 1 1 0; min-width: 0; } .nach .l { display: flex; justify-content: space-between; gap: 8px; } .nach .l span, .nach small { color: var(--ink2); font-size: 13.5px; white-space: nowrap; } .nach small { white-space: normal; display: block; }
+  .nach .p { height: 6px; border-radius: 3px; background: var(--chip); margin: 6px 0 4px; overflow: hidden; } .nach .p i { display: block; height: 100%; width: calc(var(--p) * 100%); border-radius: 3px; background: var(--gold); }
   .fstrip { display: flex; gap: 10px; overflow-x: auto; padding: 2px 2px 8px; scrollbar-width: thin; }
   .fnow { font: inherit; color: var(--ink); background: var(--raise); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; width: 172px; flex: none; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; cursor: pointer; text-align: left; }
   .fnow:hover { background: var(--hover); } .fnow.live { border-color: var(--good); }
@@ -752,8 +761,14 @@
 
   <section id="v-home" hidden>
     <div class="card hero" id="homeHero"></div>
-    <div class="card"><h2 data-en="Friends now" data-fr="Amis en ce moment">Друзья сейчас</h2><div class="h2s" id="homeNowSub"></div><div id="homeNow"></div></div>
-    <div class="card"><h2 data-en="Events" data-fr="Événements">События</h2><div class="h2s" data-en="Records, streaks, new games and your friends’ news of the last days" data-fr="Records, séries, nouveaux jeux et nouvelles de vos amis ces derniers jours">Рекорды, серии, новые игры и новости друзей за последние дни</div><div id="homeEv"></div></div>
+    <div class="homecols"><div class="homemain">
+    <div class="card hm1"><h2 data-en="Friends now" data-fr="Amis en ce moment">Друзья сейчас</h2><div class="h2s" id="homeNowSub"></div><div id="homeNow"></div></div>
+    <div class="card hm3"><h2 data-en="Events" data-fr="Événements">События</h2><div class="h2s" data-en="Records, streaks, new games and your friends’ news of the last days" data-fr="Records, séries, nouveaux jeux et nouvelles de vos amis ces derniers jours">Рекорды, серии, новые игры и новости друзей за последние дни</div><div id="homeEv"></div></div>
+    </div><div class="homeside">
+    <div class="card hm2"><div class="goalh"><h2 data-en="This week" data-fr="Cette semaine">Эта неделя</h2><button type="button" class="ghost" data-go="stats" data-en="Statistics" data-fr="Statistiques">Статистика</button></div><div id="homeWeek"></div></div>
+    <div class="card hm2"><div class="goalh"><h2 data-en="Badges within reach" data-fr="Badges à portée">Достижения рядом</h2><button type="button" class="ghost" data-ach="1" data-en="All" data-fr="Tous">Все</button></div><div id="homeAch"></div></div>
+    </div></div>
+
   </section>
 
   <section id="v-stats" hidden>
@@ -2065,11 +2080,11 @@ var App = (function () {
     });
     Object.keys(week).forEach(function (k) { if (week[k] > wk) wk = week[k]; });
     Object.keys(per).forEach(function (g) { if (per[g] > top) top = per[g]; });
-    function hrs(v, need) { return [v >= need * H, Math.min(need, Math.floor(v / H)) + ' / ' + need + L(' ч', ' h', ' h')]; }
-    function cnt(v, need, unit) { return [v >= need, Math.min(need, v) + ' / ' + need + unit]; }
+    function hrs(v, need) { return [v >= need * H, Math.min(need, Math.floor(v / H)) + ' / ' + need + L(' ч', ' h', ' h'), v / (need * H)]; }
+    function cnt(v, need, unit) { return [v >= need, Math.min(need, v) + ' / ' + need + unit, v / need]; }
     var dn = L(' дн.', ' d', ' j');
     return { first: [S.length > 0, ''], h10: hrs(total, 10), h100: hrs(total, 100), h500: hrs(total, 500), h1000: hrs(total, 1000), loyal: hrs(top, 100),
-      marathon: [longest >= 5 * H, fmt(longest) + ' / 5' + L(' ч', ' h', ' h')], week20: hrs(wk, 20),
+      marathon: [longest >= 5 * H, fmt(longest) + ' / 5' + L(' ч', ' h', ' h'), longest / (5 * H)], week20: hrs(wk, 20),
       streak7: cnt(streak, 7, dn), streak14: cnt(streak, 14, dn), streak30: cnt(streak, 30, dn), games5: cnt(games, 5, ''), games10: cnt(games, 10, ''), owl: [owl, ''], lark: [lark, ''] };
   }
   function badgeIcons(ids) {                                 // a short row of earned badges, for places where a person is shown
@@ -2281,6 +2296,35 @@ var App = (function () {
     ppl: 'M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.8a3.5 3.5 0 010 6.4M18.5 14.8c1.7.8 2.7 2.5 3 5.2', medal: 'M8 3l4 6 4-6M12 21a6 6 0 100-12 6 6 0 000 12zM12 13v4', clock: 'M12 21a8 8 0 100-16 8 8 0 000 16zM12 9v4l2.5 2', top: 'M4 20V10M10 20V4M16 20v-7M22 20H2'
   };
   function hic(k) { return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + HIC[k] + '"/></svg>'; }
+  // the right-hand column of Home: the week from Monday, and the badges that are the closest (one of each ladder: hours, streaks, games)
+  function homeSide(mine, appOf) {
+    var now = new Date(), today = sod(now), tomorrow = addDays(today, 1), mon = addDays(today, -((today.getDay() + 6) % 7)), pMon = addDays(mon, -7), sum = total(mine, mon, tomorrow), h = '', i, v = [], mx = 0, played = 0, per = {}, top = null, first = null;
+    for (i = 0; i < 7; i++) { var d = addDays(mon, i), t = d > today ? 0 : total(mine, d, addDays(d, 1)); v.push(t); if (t > mx) mx = t; if (t >= 60) played++; }
+    mine.forEach(function (x) { if (!first || x.s < first) first = x.s; var s = (Math.min(x.e, tomorrow) - Math.max(x.s, mon)) / 1000; if (s > 0) per[x.g] = (per[x.g] || 0) + s; });
+    Object.keys(per).forEach(function (g) { if (!top || per[g] > per[top]) top = g; });
+    h = '<div class="wkt">' + fmt(sum) + '</div><div class="wkd">';
+    if (first && sod(first) <= pMon) {                       // the same stretch of last week, up to this very hour; only when that week was recorded whole
+      var was = total(mine, pMon, new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7, now.getHours(), now.getMinutes(), now.getSeconds())), df = Math.abs(sum - was);
+      h += df < 60 ? L('столько же, сколько неделю назад к этому часу', 'the same as a week ago by this hour', 'autant qu’il y a une semaine à cette heure')
+        : sum > was ? L('на <b>' + fmt(df) + '</b> больше, чем неделю назад к этому часу', '<b>' + fmt(df) + '</b> more than a week ago by this hour', '<b>' + fmt(df) + '</b> de plus qu’il y a une semaine à cette heure')
+        : L('на <b class="less">' + fmt(df) + '</b> меньше, чем неделю назад к этому часу', '<b class="less">' + fmt(df) + '</b> less than a week ago by this hour', '<b class="less">' + fmt(df) + '</b> de moins qu’il y a une semaine à cette heure');
+    } else h += L('с понедельника', 'since Monday', 'depuis lundi');
+    h += '</div><div class="wkb">' + v.map(function (t, k) {
+      var day = addDays(mon, k), fut = day > today, wd = day.toLocaleDateString(LANG, { weekday: 'short' }).replace('.', '');
+      return '<div class="' + (fut ? 'fut' : +day === +today ? 'now' : '') + '" title="' + dm(day) + (fut ? '' : ' — ' + fmt(t)) + '"><span class="b">' + (t >= 60 ? '<i style="--p:' + (t / mx).toFixed(3) + '"></i>' : '') + '</span>' + wd + '</div>';
+    }).join('') + '</div>';
+    if (top) h += '<div class="wkg">' + (appOf(me.id, top) ? Pics.img(appOf(me.id, top), 'capsule', 'cap') : '') + '<div><b>' + esc(top) + '</b><span>' + fmt(per[top]) + L(' · дней с играми: ', ' · days with games: ', ' · jours avec jeux : ') + played + '</span></div></div>';
+    else h += '<div class="wkd" style="margin-top:10px">' + L('На этой неделе игр ещё не было.', 'No games this week yet.', 'Pas encore de jeu cette semaine.') + '</div>';
+    $('homeWeek').innerHTML = h;
+
+    var st = badgeState(mine), fam = { h10: 'h', h100: 'h', h500: 'h', h1000: 'h', streak7: 's', streak14: 's', streak30: 's', games5: 'g', games10: 'g' }, seen = {}, left = BADGES.filter(function (b) { return !st[b.id][0]; });
+    var near = left.filter(function (b) { return st[b.id][2] !== undefined; }).sort(function (a, b) { return st[b.id][2] - st[a.id][2]; }).filter(function (b) { var f = fam[b.id] || b.id; if (seen[f]) return false; seen[f] = 1; return true; });
+    if (!st.first[0]) near = left.slice(0, 1).concat(near); near = near.concat(left.filter(function (b) { return st[b.id][2] === undefined && b.id !== 'first'; })).slice(0, 3);
+    $('homeAch').innerHTML = !near.length ? '<div class="wkd" style="margin-top:10px">' + L('Все достижения получены!', 'Every badge is earned!', 'Tous les badges sont obtenus !') + '</div>' : near.map(function (b) {
+      var q = st[b.id];
+      return '<div class="nach"><span class="i">' + hx(b.i, 1) + '</span><div><div class="l"><b>' + esc(T3(b.n)) + '</b><span>' + q[1] + '</span></div>' + (q[2] === undefined ? '' : '<div class="p"><i style="--p:' + Math.min(1, q[2]).toFixed(3) + '"></i></div>') + '<small>' + esc(T3(b.d)) + '</small></div></div>';
+    }).join('');
+  }
   function homeDraw(S, art) {
     var now = new Date(), today = sod(now), tomorrow = addDays(today, 1), week = addDays(today, -6), DAY = 864e5;
     var fids = friendIds(), by = {}; by[me.id] = []; fids.forEach(function (i) { by[i] = []; });
@@ -2305,6 +2349,7 @@ var App = (function () {
           '<div class="heronum"><div><b>' + fmt(total(mine, today, tomorrow)) + '</b><span>' + L('сегодня', 'today', 'aujourd’hui') + '</span></div><div><b>' + fmt(total(mine, week, tomorrow)) + '</b><span>' + L('за 7 дней', 'in 7 days', 'en 7 jours') + '</span></div></div></div>';
     }
     $('homeHero').innerHTML = h;
+    homeSide(mine, appOf);
 
     // friends in a row: in a game first, then by the last game
     var fr = fids.map(function (i) { return { id: i, x: lastOf(by[i]) }; }).filter(function (r) { return who(r.id); })
@@ -2371,7 +2416,7 @@ var App = (function () {
   function loadHome() {
     var seq = ++loadSeq, saved = cacheGet('friends'), shown = false; homeSig = null;
     if (saved && saved.v && saved.v.rows) { links = saved.v.links || []; people = saved.v.people || {}; homeSig = sigOf(saved.v.rows, saved.v.art || {}) + '|' + JSON.stringify(links); homeDraw(toSessions(saved.v.rows), saved.v.art || {}); shown = true; }
-    else { $('homeHero').innerHTML = '<div class="empty">' + L('Загрузка…', 'Loading…', 'Chargement…') + '</div>'; $('homeNow').innerHTML = ''; $('homeNowSub').textContent = ''; $('homeEv').innerHTML = ''; }
+    else { $('homeHero').innerHTML = '<div class="empty">' + L('Загрузка…', 'Loading…', 'Chargement…') + '</div>'; $('homeNow').innerHTML = ''; $('homeNowSub').textContent = ''; $('homeEv').innerHTML = ''; $('homeWeek').innerHTML = ''; $('homeAch').innerHTML = ''; }
     homePull(function () { return seq === loadSeq && !!me; }).then(null, function (e) {
       if (seq !== loadSeq) return;
       if (shown && !e.status) { offline(true, saved.t); return; }
@@ -2382,6 +2427,7 @@ var App = (function () {
     var t = e.target.closest ? e.target.closest('button') : null; if (!t) return;
     if (t.hasAttribute('data-go')) { watching = null; go(t.getAttribute('data-go')); }
     else if (t.hasAttribute('data-who')) { watching = t.getAttribute('data-who'); go('stats'); }
+    else if (t.hasAttribute('data-ach')) { openWin('set'); setTab('ach'); }
   }
 
   // ----- Screen time: a section of its own. Every program the tracker saw in front (only when the person switched that on in the
@@ -3357,10 +3403,15 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
-    { id: 91, d: '01.01.2027', t: ['Позвать друзей в игру через Telegram', 'Call friends to play through Telegram', 'Appeler ses amis à jouer via Telegram'], items: [
+    { id: 92, d: '01.01.2027', t: ['Позвать друзей в игру через Telegram', 'Call friends to play through Telegram', 'Appeler ses amis à jouer via Telegram'], items: [
       ['Кнопка «Кто со мной?» в чате с @agcount_bot: выберите игру, и бот позовёт друзей, у которых включены уведомления. Ответы «Иду» и «Не сейчас» придут вам в чат.', 'The button “Who is in?” in the chat with @agcount_bot: pick a game, and the bot calls your friends who have notifications on. Their answers, “I’m in” or “Not now”, come to your chat.', 'Le bouton « Qui joue ? » dans le chat avec @agcount_bot : choisissez un jeu et le bot appelle vos amis dont les notifications sont activées. Leurs réponses, « J’arrive » ou « Pas maintenant », arrivent dans votre chat.'],
       ['Кнопка «Пригласить друга» отправляет вашу ссылку-приглашение в любой чат.', 'The button “Invite a friend” sends your invitation link to any chat.', 'Le bouton « Inviter un ami » envoie votre lien d’invitation dans n’importe quel chat.'],
       ['Новых кнопок не видно? Отправьте боту /start. Не хотите, чтобы вас звали, — снимите галочку в «Настройки → Telegram».', 'No new buttons? Send /start to the bot. Do not want to be called? Untick it in “Settings → Telegram”.', 'Pas de nouveaux boutons ? Envoyez /start au bot. Vous ne voulez pas être appelé ? Décochez la case dans « Paramètres → Telegram ».']] },
+    { id: 91, d: '01.01.2027', t: ['Неделя и достижения на «Главной»', 'The week and the badges on Home', 'La semaine et les badges sur l’Accueil'], items: [
+      ['На «Главной» появились две карточки: «Эта неделя» — сколько наиграно с понедельника, по дням и в сравнении с прошлой неделей, и «Достижения рядом» — три ближайших и сколько до них осталось. На широком экране они стоят справа.',
+       'Home has two new cards: “This week” — how much was played since Monday, by day and against last week, and “Badges within reach” — the three closest and how far they are. On a wide screen they stand on the right.',
+       'L’Accueil a deux nouvelles cartes : « Cette semaine » — le temps joué depuis lundi, par jour et par rapport à la semaine dernière, et « Badges à portée » — les trois plus proches et ce qu’il reste. Sur un écran large, elles sont à droite.']
+    ] },
     { id: 90, d: '01.01.2027', t: ['Пустые места стали понятнее', 'Empty places are clearer', 'Les endroits vides sont plus clairs'], items: [
       ['Там, где данных ещё нет, вместо серой надписи теперь рисунок и кнопка, которая сразу помогает: добавить друга, показать всё время, очистить поиск, вернуться к сегодняшнему дню, скачать программу.',
        'Where there is no data yet, a drawing and a button that helps at once have replaced the grey line: add a friend, show all time, clear the search, go back to today, download the program.',
