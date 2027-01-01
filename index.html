@@ -408,6 +408,9 @@
   .goalb { height: 8px; border-radius: 4px; background: var(--chip); overflow: hidden; margin-top: 6px; } .goalb i { display: block; height: 100%; width: max(4px, calc(var(--p) * 100%)); background: var(--gold); border-radius: 4px; transition: width .3s; } .goalb.over i { background: var(--bad); }
   .goalm { color: var(--ink2); font-size: 14.5px; margin-top: 6px; }
   .goale .k { color: var(--ink2); font-size: 14.5px; margin: 12px 0 6px; } .goale .filters { flex-wrap: wrap; margin: 0; }
+  /* summary: the picture of a period */
+  .sumw { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: flex-start; margin-top: 10px; } .sumw canvas { width: min(100%, 380px); height: auto; border-radius: 18px; border: 1px solid var(--border); display: block; }
+  .sumc { flex: 1 1 220px; min-width: 0; } .sumc .filters { flex-wrap: wrap; } .sumc .row { margin-top: 4px; }
   .among { display: none; }
   html[data-glass] .among:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; } html[data-glass] .among h2 { margin: 0; flex: 1 1 180px; }
   #amongList { display: flex; flex-wrap: wrap; gap: 6px 26px; font-size: 15.5px; color: var(--ink2); } #amongList .me { color: var(--ink); } #amongList b { color: var(--ink); }
@@ -684,6 +687,7 @@
       <div class="card" id="cmpPCard" hidden><h2 data-en="Compared with the period before" data-fr="Par rapport à la période précédente">Сравнение с прошлым периодом</h2><div class="h2s isl-f" id="cmpPSub"></div><div id="cmpP" class="isl-f"></div><div class="isl-s" id="cmpPS"></div></div>
       <div class="card" id="recCard"><h2 data-en="Records and streaks" data-fr="Records et séries">Рекорды и серии</h2><div class="h2s isl-f" data-en="Over all the recorded time · a streak is days in a row in one and the same game" data-fr="Sur toute la durée enregistrée · une série, ce sont des jours d’affilée dans un seul et même jeu">За всё записанное время · серия — это дни подряд в одной и той же игре</div><div class="recs isl-f" id="recs"></div><div class="h2s isl-f" style="margin:10px 0 0" data-en="The flame marks a long streak: red from 7 days, blue from 14, violet from 30." data-fr="La flamme signale une longue série : rouge à partir de 7 jours, bleue à partir de 14, violette à partir de 30.">Огонёк отмечает длинную серию: красный — от 7 дней, синий — от 14, фиолетовый — от 30.</div><div class="isl-s" id="recS"></div></div>
       <div class="card" id="sessCard"><h2 data-en="Sessions" data-fr="Sessions">Сессии</h2><div class="h2s isl-f" id="sessSub"></div><div id="sessions" class="isl-f"></div><div class="isl-s" id="sessS"></div></div>
+      <div class="card" id="sumCard" hidden><h2 data-en="Summary" data-fr="Bilan">Итоги</h2><div class="isl-s" id="sumS"></div><div class="isl-f"><div class="h2s" data-en="A picture of your week, month or year — save it or send it to friends" data-fr="Une image de votre semaine, de votre mois ou de votre année — à enregistrer ou à envoyer à vos amis">Картинка с итогами недели, месяца или года — сохраните её или отправьте друзьям</div><div class="sumw"><canvas id="sumCv" width="1080" height="1350"></canvas><div class="sumc"><div class="filters" id="sumPer"></div><div class="row"><button type="button" class="btn" id="sumSave" data-en="Save the picture" data-fr="Enregistrer l’image">Сохранить картинку</button><button type="button" class="ghost" id="sumShare" data-en="Share" data-fr="Partager" hidden>Поделиться</button></div><div class="msg" id="sumMsg" role="status"></div></div></div></div></div>
       </div>
       <div class="card gap" id="badgeCard" hidden><h2 data-en="Badges" data-fr="Badges">Достижения</h2><div class="h2s" id="badgeSub"></div><div class="badges" id="badges"></div></div>
       <div class="foot" data-en="“In focus” is the share of time the game window was active (not minimised)." data-fr="« Au premier plan » : part du temps pendant laquelle la fenêtre du jeu était active (non réduite).">«В фокусе» — доля времени, когда окно игры было активным (не свёрнуто).</div>
@@ -3010,7 +3014,7 @@ var App = (function () {
     var today = sod(new Date()), tom = addDays(today, 1), mon = addDays(today, -((today.getDay() + 6) % 7));
     return { d: total(goalS, today, tom), w: total(goalS, mon, tom), dk: dkey(today), wk: dkey(mon) };
   }
-  function goalSet(S) { goalS = S; if (!me) return; loadPrefs().then(drawGoal, drawGoal); }
+  function goalSet(S) { goalS = S; if (!me) return; loadPrefs().then(drawGoal, drawGoal); drawSum(); }
   function drawGoal() {
     var card = $('goalCard'), n = goalNow();
     if (!me || !n || watching) { card.hidden = true; goalEdit = false; return; }
@@ -3041,6 +3045,76 @@ var App = (function () {
     if (!prefs.goal || typeof prefs.goal !== 'object') prefs.goal = {};
     prefs.goal[k] = +b.getAttribute('data-v') || 0; savePrefs(); drawGoal();
     try { buildNotes(); } catch (err) {}
+  });
+  // ----- summary: the week, the month or the year as one picture (drawn here, in the browser; nothing is sent anywhere) -----
+  var sumDays = 7;
+  function sumData(days) {
+    var today = sod(new Date()), to = addDays(today, 1), from = addDays(today, -(days - 1)), g = {}, day = {}, n = 0, longest = 0, lg = '';
+    (goalS || []).forEach(function (x) {
+      var a = Math.max(x.s, from), b = Math.min(x.e, to); if (b <= a) return;
+      var sec = (b - a) / 1000; g[x.g] = (g[x.g] || 0) + sec; n++; day[dkey(new Date(a))] = 1;
+      if (sec > longest) { longest = sec; lg = x.g; }
+    });
+    var names = Object.keys(g).sort(function (p, q) { return g[q] - g[p]; }), sum = 0; names.forEach(function (k) { sum += g[k]; });
+    return { from: from, to: today, g: g, names: names, sum: sum, n: n, days: Object.keys(day).length, of: days, longest: longest, lg: lg };
+  }
+  function sumName(days) { return days === 7 ? L('Итоги недели', 'My week in games', 'Ma semaine de jeu') : days === 30 ? L('Итоги месяца', 'My month in games', 'Mon mois de jeu') : L('Итоги года', 'My year in games', 'Mon année de jeu'); }
+  function drawSum() {
+    var card = $('sumCard'), on = !!(me && goalS && goalS.length && !watching);
+    card.hidden = !on; islFix(); if (!on) return;
+    $('sumS').innerHTML = islPair([[L('За 7 дней', 'Last 7 days', '7 derniers jours'), fmt(sumData(7).sum)], [L('За 30 дней', 'Last 30 days', '30 derniers jours'), fmt(sumData(30).sum)], [L('За год', 'Last year', 'Sur un an'), fmt(sumData(365).sum)]]);
+    $('sumPer').innerHTML = [[7, L('Неделя', 'Week', 'Semaine')], [30, L('Месяц', 'Month', 'Mois')], [365, L('Год', 'Year', 'Année')]].map(function (p) { return '<button type="button" data-sum="' + p[0] + '"' + (sumDays === p[0] ? ' class="on"' : '') + '>' + p[1] + '</button>'; }).join('');
+    $('sumShare').hidden = !(navigator.share && navigator.canShare && window.File);
+    sumPaint();
+  }
+  function sumPaint() {
+    var cv = $('sumCv'), c = cv.getContext && cv.getContext('2d'); if (!c) return;
+    var W = 1080, H = 1350, d = sumData(sumDays), font = getComputedStyle(document.body).fontFamily || 'sans-serif', gold = '#e2b860';
+    function f(px, w) { c.font = (w || 700) + ' ' + px + 'px ' + font; }
+    function fit(t, max) { if (c.measureText(t).width <= max) return t; while (t.length > 1 && c.measureText(t + '…').width > max) t = t.slice(0, -1); return t + '…'; }
+    function rr(x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+    c.fillStyle = '#0a0a0b'; c.fillRect(0, 0, W, H);
+    var g1 = c.createRadialGradient(140, 80, 0, 140, 80, 900); g1.addColorStop(0, 'rgba(226,184,96,.42)'); g1.addColorStop(1, 'rgba(226,184,96,0)'); c.fillStyle = g1; c.fillRect(0, 0, W, H);
+    var g2 = c.createRadialGradient(W - 60, H - 120, 0, W - 60, H - 120, 760); g2.addColorStop(0, 'rgba(226,184,96,.22)'); g2.addColorStop(1, 'rgba(226,184,96,0)'); c.fillStyle = g2; c.fillRect(0, 0, W, H);
+    c.textBaseline = 'alphabetic';
+    c.textAlign = 'left'; c.fillStyle = gold; f(46, 800); c.fillText('AGCOUNT', 80, 118);
+    c.textAlign = 'right'; c.fillStyle = 'rgba(255,255,255,.72)'; f(36, 600); c.fillText(fit('@' + me.username, 460), W - 80, 116);
+    c.textAlign = 'left'; c.fillStyle = '#fff'; f(84, 800); c.fillText(fit(sumName(sumDays), W - 160), 80, 262);
+    c.fillStyle = 'rgba(255,255,255,.62)'; f(36, 600); c.fillText(dm(d.from) + '.' + d.from.getFullYear() + ' — ' + dm(d.to) + '.' + d.to.getFullYear(), 80, 322);
+    c.fillStyle = gold; f(150, 800); c.fillText(fit(fmt(d.sum), W - 160), 76, 520);
+    c.fillStyle = 'rgba(255,255,255,.72)'; f(38, 600); c.fillText(L('в играх', 'in games', 'de jeu'), 80, 580);
+    var cells = [[String(d.names.length), L('игр', 'games', 'jeux')], [String(d.n), L('сессий', 'sessions', 'sessions')], [d.days + ' / ' + d.of, L('дней с игрой', 'days played', 'jours joués')]];
+    cells.forEach(function (q, i) {
+      var x = 80 + i * 313, w = 294; c.fillStyle = 'rgba(255,255,255,.07)'; rr(x, 630, w, 150, 26); c.fill(); c.strokeStyle = 'rgba(255,255,255,.14)'; c.lineWidth = 2; c.stroke();
+      c.fillStyle = '#fff'; f(56, 800); c.fillText(q[0], x + 26, 708); c.fillStyle = 'rgba(255,255,255,.62)'; f(30, 600); c.fillText(q[1], x + 26, 754);
+    });
+    var top = d.names.slice(0, 5), y = 868;
+    if (!top.length) { c.fillStyle = 'rgba(255,255,255,.62)'; f(40, 600); c.fillText(L('За этот период игр не было', 'No games in this period', 'Aucun jeu sur cette période'), 80, y + 40); }
+    top.forEach(function (k, i) {
+      var t = fmt(d.g[k]); f(40, 700); var tw = c.measureText(t).width;
+      c.fillStyle = 'rgba(255,255,255,.72)'; c.textAlign = 'right'; c.fillText(t, W - 80, y);
+      c.textAlign = 'left'; c.fillStyle = '#fff'; c.fillText(fit((i + 1) + '. ' + k, W - 160 - tw - 30), 80, y);
+      c.fillStyle = 'rgba(255,255,255,.10)'; rr(80, y + 16, W - 160, 12, 6); c.fill();
+      var bw = Math.max(12, (W - 160) * d.g[k] / d.g[top[0]]), gb = c.createLinearGradient(80, 0, 80 + bw, 0); gb.addColorStop(0, '#f1d28a'); gb.addColorStop(1, gold); c.fillStyle = gb; rr(80, y + 16, bw, 12, 6); c.fill();
+      y += 84;
+    });
+    c.fillStyle = 'rgba(255,255,255,.5)'; f(28, 600); c.textAlign = 'left'; c.fillText('aviatorsystemgamecount.github.io/gametime', 80, H - 64);
+  }
+  function sumBlob(done) { var cv = $('sumCv'); try { cv.toBlob(function (b) { done(b); }, 'image/png'); } catch (e) { done(null); } }
+  $('sumCard').addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('button'); if (!b) return;
+    var p = +b.getAttribute('data-sum'), msg = $('sumMsg'), name = 'agcount-' + (sumDays === 7 ? 'week' : sumDays === 30 ? 'month' : 'year') + '.png';
+    if (p) { sumDays = p; say(msg, ''); drawSum(); return; }
+    if (b.id === 'sumSave') sumBlob(function (blob) {
+      if (!blob) { say(msg, L('Не получилось сохранить картинку.', 'Could not save the picture.', 'Impossible d’enregistrer l’image.'), 'bad'); return; }
+      var a = document.createElement('a'), u = URL.createObjectURL(blob); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
+      say(msg, L('Картинка сохранена в загрузки.', 'The picture is saved to your downloads.', 'L’image est enregistrée dans vos téléchargements.'), 'good');
+    });
+    if (b.id === 'sumShare') sumBlob(function (blob) {
+      var file = blob && new File([blob], name, { type: 'image/png' });
+      if (!file || !navigator.canShare({ files: [file] })) { say(msg, L('Здесь поделиться нельзя — сохраните картинку и отправьте её сами.', 'Sharing is not available here — save the picture and send it yourself.', 'Le partage n’est pas possible ici — enregistrez l’image et envoyez-la vous-même.'), 'bad'); return; }
+      navigator.share({ files: [file], title: sumName(sumDays) }).then(null, function () {});
+    });
   });
   // ----- privacy: what friends and the public may see (a row only its owner reads) -----
   var priv = null;
