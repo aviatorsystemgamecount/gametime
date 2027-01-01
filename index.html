@@ -547,7 +547,7 @@
     <div class="locksub" id="inviteNote" style="margin:8px 0 0" hidden></div>
     <div class="locksub" id="upTerms" style="margin:8px 0 0" hidden data-en="By signing up you accept the terms of use and the privacy text below." data-fr="En vous inscrivant, vous acceptez les conditions d’utilisation et le texte de confidentialité ci-dessous.">Регистрируясь, вы принимаете условия использования и текст о конфиденциальности — ссылки ниже.</div>
     <div style="text-align:center;margin-top:4px"><select class="ghost langsel" data-full="1" aria-label="Язык / Language / Langue"></select></div>
-    <div style="text-align:center;margin-top:10px;font-size:13px"><a href="legal.html#terms" style="color:var(--ink2)" data-en="Terms of use" data-fr="Conditions d’utilisation">Условия использования</a> · <a href="legal.html#privacy" style="color:var(--ink2)" data-en="Privacy" data-fr="Confidentialité">Конфиденциальность</a></div>
+    <div style="text-align:center;margin-top:10px;font-size:13px"><a href="legal.html#terms" style="color:var(--ink2)" data-en="Terms of use" data-fr="Conditions d’utilisation">Условия использования</a> · <a href="legal.html#privacy" style="color:var(--ink2)" data-en="Privacy" data-fr="Confidentialité">Конфиденциальность</a><span class="notg"> · <a href="https://t.me/agcount_bot" target="_blank" rel="noopener" style="color:var(--ink2)" data-en="Open in Telegram" data-fr="Ouvrir dans Telegram">Открыть в Telegram</a></span></div>
   </form>
 </div>
 
@@ -807,7 +807,7 @@
     <div class="chat-r"><textarea class="field" id="chatText" maxlength="2000" rows="2" placeholder="Ваше сообщение" data-en-ph="Your message" data-fr-ph="Votre message"></textarea><button class="btn" type="button" id="chatSend" aria-label="Отправить / Send / Envoyer">&#10148;</button></div>
     <div class="msg" id="chatMsg" role="status"></div>
   </div>
-  <div class="foot"><button type="button" class="link" id="footNews" data-en="What’s new" data-fr="Nouveautés">Что нового</button><span>·</span><button type="button" class="link" id="footFb" data-en="Feedback" data-fr="Votre avis">Обратная связь</button></div>
+  <div class="foot"><button type="button" class="link" id="footNews" data-en="What’s new" data-fr="Nouveautés">Что нового</button><span>·</span><button type="button" class="link" id="footFb" data-en="Feedback" data-fr="Votre avis">Обратная связь</button><span class="notg">·</span><a class="link notg" href="https://t.me/agcount_bot" target="_blank" rel="noopener" data-en="Open in Telegram" data-fr="Ouvrir dans Telegram">Открыть в Telegram</a></div>
 </div>
 <div class="tip" id="tip"></div>
 <div class="notes" id="notes" hidden><div id="notesList"></div><div class="notes-set"><label class="check" for="bnOn"><input id="bnOn" type="checkbox"><span data-en="Also show system notifications<br><span class='muted'>When a friend starts playing or a request arrives — while the site or the app window is open, even minimised.</span>" data-fr="Afficher aussi des notifications système<br><span class='muted'>Quand un ami commence à jouer ou qu’une demande arrive — tant que le site ou la fenêtre de l’application est ouverte, même réduite.</span>">Показывать ещё и системные уведомления<br><span class="muted">Когда друг начал играть или пришла заявка — пока сайт или окно приложения открыты, даже свёрнутые.</span></span></label><div class="msg" id="bnMsg" role="status"></div></div></div>
@@ -2306,6 +2306,13 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 59, d: '01.01.2027', t: ['AGCOUNT в Telegram', 'AGCOUNT in Telegram', 'AGCOUNT dans Telegram'], items: [
+      ['Сайт открывается прямо в Telegram: найдите бота @agcount_bot и нажмите кнопку AGCOUNT рядом с полем сообщения. Внутри всё то же — статистика, библиотека, друзья и чаты; войти нужно один раз.',
+       'The site opens right inside Telegram: find the bot @agcount_bot and press the AGCOUNT button next to the message field. Everything is there — statistics, library, friends and chats; you sign in once.',
+       'Le site s’ouvre directement dans Telegram : trouvez le bot @agcount_bot et appuyez sur le bouton AGCOUNT à côté du champ de message. Tout y est — statistiques, bibliothèque, amis et discussions ; on se connecte une seule fois.'],
+      ['Кнопка «Назад» в Telegram закрывает открытое окно, а «Поделиться» в приглашении отправляет ссылку в любой чат — друг откроет AGCOUNT в Telegram и сразу сможет добавить вас. Ссылка «Открыть в Telegram» есть внизу сайта.',
+       'Telegram’s “Back” button closes the open window, and “Share” in the invitation sends the link to any chat — your friend opens AGCOUNT in Telegram and can add you at once. The “Open in Telegram” link is at the bottom of the site.',
+       'Le bouton « Retour » de Telegram ferme la fenêtre ouverte, et « Partager » dans l’invitation envoie le lien dans n’importe quelle discussion — votre ami ouvre AGCOUNT dans Telegram et peut vous ajouter aussitôt. Le lien « Ouvrir dans Telegram » se trouve en bas du site.'] ] },
     { id: 58, d: '01.01.2027', t: ['«Выйти» справа, достижения — в настройках', '“Sign out” on the right, badges in the settings', '« Déconnexion » à droite, badges dans les paramètres'], items: [
       ['Кнопка «Выйти» в шапке стала красной и стоит последней справа. Значок достижений из шапки убран: достижения открываются в «Настройках» — кнопка «Достижения» в списке разделов. Счётчик новых достижений теперь на этой кнопке.',
        'The “Sign out” button in the header is now red and stands last on the right. The badges icon has left the header: badges open from “Settings” — the “Badges” button in the list of sections. The counter of new badges is now on that button.',
@@ -3417,7 +3424,7 @@ var App = (function () {
     $('inviteLink').addEventListener('focus', function () { this.select(); });
     $('inviteShare').addEventListener('click', function () {
       var text = L('Добавь меня в друзья в AGCOUNT', 'Add me as a friend on AGCOUNT', 'Ajoute-moi en ami sur AGCOUNT');
-      if (TG.app) { try { TG.app.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent($('inviteLink').value) + '&text=' + encodeURIComponent(text)); } catch (e) {} return; }   // inside Telegram: pick a chat to send the link to
+      if (TG.app) { try { TG.app.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent('https://t.me/agcount_bot?startapp=add-' + me.username) + '&text=' + encodeURIComponent(text)); } catch (e) {} return; }   // inside Telegram: pick a chat to send the link to
       try { navigator.share({ title: 'AGCOUNT', text: L('Добавь меня в друзья в AGCOUNT', 'Add me as a friend on AGCOUNT', 'Ajoute-moi en ami sur AGCOUNT'), url: $('inviteLink').value }).then(null, function () {}); } catch (e) {} });
     $('offRetry').addEventListener('click', function () { if (me) go(view); });
     window.addEventListener('online', function () { if (!me) return; if (!$('offline').hidden || chatOff) { if (!win) go(view); loadChats(); pollNotes(); if (cv === 'chat') pullMsgs(true); } });
