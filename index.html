@@ -469,7 +469,8 @@
   /* limits: how much of the day's and the week's limit is used */
   .goalh { display: flex; align-items: center; gap: 10px; } .goalh h2 { margin: 0; flex: 1 1 auto; }
   .goals { display: flex; flex-wrap: wrap; gap: 14px 40px; margin-top: 12px; }
-  .goalr { display: flex; align-items: center; gap: 16px; flex: 1 1 270px; min-width: 0; --gc: var(--gold); } .goalr.near { --gc: #f08a3c; } .goalr.over { --gc: var(--bad); }
+  .goalr { display: flex; align-items: center; gap: 16px; flex: 1 1 270px; min-width: 0; --gc: var(--gold); } .goalr.near { --gc: #f08a3c; } .goalr.over { --gc: var(--bad); } .goalr.done { --gc: var(--good); } .goalr.done .v { color: var(--good); }
+  .aimf { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px; } .aimf .drop, .aimf .dropbtn { flex: 0 0 auto !important; width: auto !important; min-width: max-content !important; } .aimf .dropbtn * { overflow: visible !important; flex: none !important; } .goalr .aimx { margin-left: auto; padding: 3px 9px; font-size: 13.5px; }
   .goalo { position: relative; flex: none; width: 104px; height: 104px; } .goalo svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); }
   .goalo circle { fill: none; stroke-width: 10; } .goalo .bg { stroke: var(--chip); } .goalo .fg { stroke: var(--gc); stroke-linecap: round; animation: goalin .7s cubic-bezier(.2,.7,.2,1); }
   @keyframes goalin { from { stroke-dashoffset: 276.5; } }
@@ -844,6 +845,7 @@
         <div class="card scrring"><div class="scrdon" id="scrRing"></div><div class="scrleg" id="scrLeg"></div></div>
         <div class="tiles scrtiles" id="scrTiles"></div>
       </div>
+      <div class="card" id="aimCard"><div class="goalh"><h2 data-en="Goals" data-fr="Objectifs">Цели</h2><button type="button" class="ghost" id="aimBtn"></button></div><div id="aimBody"></div></div>
       <div class="card"><h2 id="scrHourT"></h2><div class="h2s" id="scrHourSub"></div><div id="scrHours"></div></div>
       <div class="card" id="scrDayCard"><h2 data-en="By day" data-fr="Par jour">По дням</h2><div class="h2s" id="scrDaySub"></div><div id="scrDays"></div></div>
       <div class="card"><h2 data-en="Programs" data-fr="Programmes">Программы</h2><div class="h2s" id="scrProgSub"></div><div id="scrProgs"></div><div class="msg" id="scrMsg" role="status"></div></div>
@@ -2279,6 +2281,7 @@ var App = (function () {
   }
   function loadScreen() {
     var seq = ++scrSeq, id = me.id, saved = cacheGet('screen');
+    if (prefsFor !== id) loadPrefs().then(function () { if (seq === scrSeq && me && me.id === id && scrRows) drawScr(); });
     $('scrMsg').textContent = ''; scrAsk = '';
     if (saved && saved.v) { scrRows = scrTidy(saved.v); drawScr(); } else if (!scrRows) { $('scrOff').hidden = true; $('scrBody').hidden = true; }
     // the hours of the day came with tracker 3.24; a database that has no such column yet answers 400 - then the rows are read without them
@@ -2292,6 +2295,7 @@ var App = (function () {
     var rows = scrRows || [], today = sod(new Date()), i;
     $('scrOff').hidden = rows.length > 0; $('scrBody').hidden = !rows.length;
     if (!rows.length) return;
+    drawAims();
     var one = scrPer === 1, last = one ? addDays(today, -scrBack) : today, days = [], keys = {}, prevKeys = {};
     for (i = scrPer - 1; i >= 0; i--) days.push(addDays(last, -i));
     days.forEach(function (d) { keys[dkey(d)] = 1; });
@@ -3037,6 +3041,11 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 76, d: '01.01.2027', t: ['Цели: не меньше, чем задумано', 'Goals: at least as much as planned', 'Objectifs : au moins autant que prévu'], items: [
+      ['В «Экранном времени» можно задать цели по категориям — например, не меньше 3 часов учёбы в день или 5 часов работы в неделю. Кольцо показывает, сколько сделано и сколько ещё осталось; выполненная цель становится зелёной.',
+       'In “Screen time” you can set goals by category — for example, at least 3 hours of study a day or 5 hours of work a week. A ring shows how much is done and how much is to go; a goal that is met turns green.',
+       'Dans le « Temps d’écran », vous pouvez fixer des objectifs par catégorie — par exemple au moins 3 heures d’études par jour ou 5 heures de travail par semaine. Un anneau montre ce qui est fait et ce qu’il reste ; un objectif atteint devient vert.']
+    ] },
     { id: 75, d: '01.01.2027', t: ['Лимиты — кольцами', 'Limits as rings', 'Les limites en anneaux'], items: [
       ['В «Статистике» лимиты на день и на неделю теперь показаны кольцами: сколько процентов использовано и сколько осталось. С 80 % кольцо становится оранжевым, а когда лимит исчерпан — красным.',
        'In “Statistics” the limits for a day and a week are now rings: what percentage is used and how much is left. From 80% a ring turns orange, and red once the limit is reached.',
@@ -3615,6 +3624,54 @@ var App = (function () {
     return { d: total(goalS, today, tom), w: total(goalS, mon, tom), dk: dkey(today), wk: dkey(mon) };
   }
   function goalSet(S) { goalS = S; if (!me) return; loadPrefs().then(drawGoal, drawGoal); drawSum(); }
+  function goalRing(name, used, lim, cls, text, extra) {
+    var q = used / lim, C = 276.5, pct = q >= 1 ? Math.round(q * 100) : Math.min(99, Math.round(q * 100));
+    return '<div class="goalr ' + cls + '"><div class="goalo"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="bg" cx="50" cy="50" r="44"/>' +
+      (used >= 30 ? '<circle class="fg" cx="50" cy="50" r="44" stroke-dasharray="' + C + '" stroke-dashoffset="' + (C * (1 - Math.min(1, q))).toFixed(1) + '"/>' : '') + '</svg><b>' + pct + '%</b></div>' +
+      '<div class="goalt"><span class="k">' + name + '</span><span class="v">' + text + '</span><span class="u">' + fmt(used) + L(' из ', ' of ', ' sur ') + fmt(lim) + '</span></div>' + (extra || '') + '</div>';
+  }
+  // ----- goals: "at least so much of a category a day / a week", counted from Screen time. prefs.aims = [{ c: category, p: 'd' | 'w', m: minutes }]; only the person sees them -----
+  var aimEdit = false, AIM_M = { d: [15, 30, 60, 90, 120, 180, 240, 360], w: [60, 120, 180, 300, 420, 600, 900, 1200] }, aimNew = { c: 'study', p: 'd', m: 60 };
+  function aims() { return (Array.isArray(prefs.aims) ? prefs.aims : []).filter(function (a) { return a && scat(a.c)[0] === a.c && (a.p === 'd' || a.p === 'w') && a.m > 0; }); }
+  function drawAims() {
+    var list = aims(), today = sod(new Date()), dk = dkey(today), mk = dkey(addDays(today, -((today.getDay() + 6) % 7))), sum = { d: {}, w: {} }, h = '';
+    (scrRows || []).forEach(function (r) {
+      if (r.day < mk || r.day > dk) return; var c = scatOf(r.p, r.game);
+      sum.w[c] = (sum.w[c] || 0) + r.sec; if (r.day === dk) sum.d[c] = (sum.d[c] || 0) + r.sec;
+    });
+    if (list.length) h += '<div class="goals">' + list.map(function (a, i) {
+      var used = sum[a.p][a.c] || 0, lim = a.m * 60, done = used >= lim;
+      return goalRing(esc(scatName(scat(a.c))) + ' · ' + (a.p === 'd' ? L('сегодня', 'today', 'aujourd’hui') : L('эта неделя', 'this week', 'cette semaine')), used, lim, done ? 'done' : '',
+        done ? L('выполнено', 'done', 'atteint') : L('ещё ', 'to go: ', 'encore ') + fmt(Math.max(60, lim - used)),
+        aimEdit ? '<button type="button" class="ghost aimx" data-del="' + i + '" aria-label="' + L('Убрать цель', 'Remove the goal', 'Retirer l’objectif') + '">✕</button>' : '');
+    }).join('') + '</div>';
+    else if (!aimEdit) h += '<div class="goalm">' + L('Целей пока нет. Задайте, сколько хотите заниматься, — например, не меньше 3 часов учёбы в день.', 'No goals yet. Set how much you want to do — for example, at least 3 hours of study a day.', 'Aucun objectif. Fixez combien vous voulez faire — par exemple au moins 3 heures d’études par jour.') + '</div>';
+    if (aimEdit) {
+      var sel = function (k, opts) { return '<select class="field scrsel" data-aim="' + k + '">' + opts.map(function (o) { return '<option value="' + o[0] + '"' + (String(aimNew[k]) === String(o[0]) ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>'; };
+      h += (list.length >= 6 ? '<div class="goalm">' + L('Больше шести целей добавить нельзя.', 'No more than six goals can be added.', 'Six objectifs au maximum.') + '</div>' :
+        '<div class="aimf"><span>' + L('Не меньше', 'At least', 'Au moins') + '</span>' + sel('m', AIM_M[aimNew.p].map(function (m) { return [m, fmt(m * 60)]; })) + sel('c', SCATS.slice(0, 6).map(function (c) { return [c[0], scatName(c)]; })) +
+        sel('p', [['d', L('в день', 'a day', 'par jour')], ['w', L('в неделю', 'a week', 'par semaine')]]) + '<button type="button" class="btn" id="aimAdd">' + L('Добавить', 'Add', 'Ajouter') + '</button></div>') +
+        '<div class="goalm">' + L('Неделя считается с понедельника. Категорию программы можно поменять в списке ниже. Цели видите только вы.', 'The week starts on Monday. A program’s category can be changed in the list below. Only you see the goals.', 'La semaine commence le lundi. La catégorie d’un programme se change dans la liste ci-dessous. Vous seul voyez les objectifs.') + '</div>';
+    }
+    $('aimBody').innerHTML = h;
+    Array.prototype.forEach.call($('aimBody').querySelectorAll('select'), function (x) {
+      x.addEventListener('change', function () {
+        var k = x.getAttribute('data-aim'); aimNew[k] = k === 'm' ? +x.value : x.value;
+        if (k === 'p') { if (AIM_M[aimNew.p].indexOf(aimNew.m) < 0) aimNew.m = aimNew.p === 'd' ? 60 : 300; drawAims(); }
+      });
+      fancySel(x);
+    });
+    $('aimBtn').textContent = aimEdit ? L('Готово', 'Done', 'Terminé') : list.length ? L('Изменить', 'Change', 'Modifier') : L('Задать цель', 'Set a goal', 'Fixer un objectif');
+  }
+  $('aimCard').addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('button'); if (!b || !me) return;
+    if (b.id === 'aimBtn') { aimEdit = !aimEdit; drawAims(); return; }
+    var list = aims();
+    if (b.id === 'aimAdd') { list = list.filter(function (a) { return a.c !== aimNew.c || a.p !== aimNew.p; }); list.push({ c: aimNew.c, p: aimNew.p, m: aimNew.m }); }      // the same category and term: the new number replaces the old one
+    else if (b.hasAttribute('data-del')) list.splice(+b.getAttribute('data-del'), 1);
+    else return;
+    prefs.aims = list; savePrefs(); drawAims();
+  });
   function drawGoal() {
     var card = $('goalCard'), n = goalNow();
     if (!me || !n || watching) { card.hidden = true; goalEdit = false; return; }
@@ -3622,11 +3679,9 @@ var App = (function () {
     var d = goalMin('d') * 60, w = goalMin('w') * 60, any = d || w, h = '';
     // a ring per limit: filled by what is used; orange from 80 %, red once the limit is reached
     function row(name, used, lim) {
-      var over = used >= lim, q = used / lim, C = 276.5, pct = over ? Math.round(q * 100) : Math.min(99, Math.round(q * 100));
-      return '<div class="goalr' + (over ? ' over' : q >= 0.8 ? ' near' : '') + '"><div class="goalo"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="bg" cx="50" cy="50" r="44"/>' +
-        (used >= 30 ? '<circle class="fg" cx="50" cy="50" r="44" stroke-dasharray="' + C + '" stroke-dashoffset="' + (C * (1 - Math.min(1, q))).toFixed(1) + '"/>' : '') + '</svg><b>' + pct + '%</b></div>' +
-        '<div class="goalt"><span class="k">' + name + '</span><span class="v">' + (over ? (used - lim >= 60 ? L('превышен на ', 'over by ', 'dépassée de ') + fmt(used - lim) : L('исчерпан', 'reached', 'atteinte')) : L('осталось ', 'left: ', 'reste ') + fmt(lim - used)) + '</span>' +
-        '<span class="u">' + fmt(used) + L(' из ', ' of ', ' sur ') + fmt(lim) + '</span></div></div>';
+      var over = used >= lim;
+      return goalRing(name, used, lim, over ? 'over' : used / lim >= 0.8 ? 'near' : '',
+        over ? (used - lim >= 60 ? L('превышен на ', 'over by ', 'dépassée de ') + fmt(used - lim) : L('исчерпан', 'reached', 'atteinte')) : L('осталось ', 'left: ', 'reste ') + fmt(lim - used));
     }
     if (d) h += row(L('Сегодня', 'Today', 'Aujourd’hui'), n.d, d);
     if (w) h += row(L('Эта неделя', 'This week', 'Cette semaine'), n.w, w);
