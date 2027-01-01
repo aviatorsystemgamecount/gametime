@@ -195,6 +195,10 @@
   .empty { color: var(--ink2); padding: 28px 0; text-align: center; }
   .blank { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 18px 12px; } .blank > svg { width: 148px; height: 96px; flex: none; fill: none; stroke: var(--ink2); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: .95; }
   .blank > svg .g { stroke: var(--gold); } .blank > svg .d { stroke-dasharray: 4 5; opacity: .6; } .blank > svg .f { fill: color-mix(in srgb, var(--gold) 16%, transparent); stroke: var(--gold); } .blank > div { max-width: 46ch; line-height: 1.45; } .blank .btn { text-decoration: none; }
+  /* an example of a section while it has no data: see-through, not clickable, fading away downwards; it goes together with the card before it */
+  [hidden] + .sample { display: none; } .sample { margin-top: 16px; } .samplet { display: flex; align-items: center; gap: 12px; color: var(--ink2); font-size: 14px; margin-bottom: 12px; text-align: left; } .samplet b { color: var(--gold); border: 1px dashed var(--gold); border-radius: 8px; padding: 2px 9px; font-weight: 600; flex: none; }
+  .sampleb { opacity: .42; pointer-events: none; user-select: none; -webkit-mask-image: linear-gradient(#000 45%, transparent); mask-image: linear-gradient(#000 45%, transparent); } .sampleb .card { margin-top: 0; overflow: hidden; } .sampleb .tiles { margin-bottom: 12px; }
+  .exb { display: flex; align-items: flex-end; gap: 1.4%; height: 150px; margin-top: 14px; border-bottom: 1px solid var(--axis); } .exb > span { flex: 1 1 0; display: flex; flex-direction: column-reverse; height: 100%; } .exb i { display: block; } .exb i:last-child { border-radius: 5px 5px 0 0; }
   .blank.sm > svg { width: 104px; height: 68px; } .blank > .h2s { text-align: center; max-width: 70ch; }
   /* Home: the day's card with the game's picture behind it, friends in a row, events */
   .card.hero { position: relative; overflow: hidden; padding: 0; min-height: 170px; }
@@ -775,7 +779,7 @@
     <div class="card now" id="friendBar" hidden><div class="l"><div><b id="friendTitle"></b> <span class="muted" id="friendSub"></span></div></div><button type="button" class="ghost" id="backMine" data-en="← My statistics" data-fr="← Mes statistiques">← Моя статистика</button></div>
     <div class="sub" id="sub"></div>
     <div id="now"></div>
-    <div class="card" id="startCard" hidden></div>
+    <div class="card" id="startCard" hidden></div><div class="sample" id="exStats"></div>
     <div id="report">
       <div class="tiles" id="tiles"></div>
       <div class="card" id="goalCard" style="margin:0 0 12px" hidden><div class="goalh"><h2 data-en="Limits" data-fr="Limites">Лимиты</h2><button type="button" class="ghost" id="goalBtn"></button></div><div id="goalBody"></div></div>
@@ -881,7 +885,7 @@
       <div class="h2s" data-en="All your time at the computer: by category, by program and by hour of the day" data-fr="Tout votre temps sur l’ordinateur : par catégorie, par programme et par heure de la journée">Всё время за компьютером: по категориям, программам и часам дня</div>
       <div data-en="Nothing recorded yet. Once counting is on, the first data appears here within a couple of minutes." data-fr="Rien d’enregistré pour l’instant. Une fois le comptage activé, les premières données apparaissent ici en quelques minutes.">Записей пока нет. Когда учёт включён, первые данные появляются здесь через пару минут.</div>
       <div class="h2s" style="margin:14px 0 0" data-en="The window you are working in is counted; after 5 minutes without mouse or keyboard the count stops. Only the program’s name and the time are recorded — no window titles; sites only if you chose them yourself. Only you can see this: friends are shown games only." data-fr="La fenêtre dans laquelle vous travaillez est comptée ; après 5 minutes sans souris ni clavier, le compteur s’arrête. Seuls le nom du programme et le temps sont enregistrés — pas de titres de fenêtres ; les sites, seulement ceux que vous avez choisis. Vous seul voyez ceci : vos amis ne voient que les jeux.">Считается окно, с которым вы работаете; после 5 минут без мыши и клавиатуры счёт останавливается. Записывается только название программы и время — без заголовков окон; сайты — только те, что вы выбрали сами. Это видите только вы: друзьям показываются одни игры.</div>
-    </div>
+    </div><div class="sample" id="exScr"></div>
     <div id="scrBody" hidden>
       <div class="filters" id="scrPer"></div>
       <div class="scrtop">
@@ -2580,7 +2584,7 @@ var App = (function () {
   }
   function drawScr() {
     var rows = scrRows || [], today = sod(new Date()), i;
-    $('scrOffP').innerHTML = '<svg viewBox="0 0 148 96" aria-hidden="true">' + BLANKS.screen + '</svg>';
+    $('scrOffP').innerHTML = '<svg viewBox="0 0 148 96" aria-hidden="true">' + BLANKS.screen + '</svg>'; $('exScr').innerHTML = rows.length ? '' : sample('screen');
     $('scrOff').hidden = rows.length > 0; $('scrBody').hidden = !rows.length;
     if (!rows.length) return;
     drawAims();
@@ -2823,6 +2827,7 @@ var App = (function () {
           '<li>Lancez le fichier téléchargé et connectez-vous dans le programme avec le même nom d’utilisateur et le même mot de passe qu’ici. L’icône du programme apparaît près de l’horloge (un « A » rouge sur fond noir ; si elle n’est pas visible, cliquez sur la flèche « ^ »).</li>' +
           '<li><b>Déjà installé et connecté ? Lancez un jeu et jouez au moins une minute.</b> Les statistiques apparaissent ici au bout d’une à deux minutes — appuyez sur le bouton rond d’actualisation en bas de l’écran. Le programme trouve lui-même les jeux de Steam, Epic Games, GOG, Battle.net, Riot, Ubisoft, EA, Rockstar et Roblox ; tout autre jeu doit être ajouté une fois : clic droit sur l’icône → « Mes jeux (ajoutés à la main)… ».</li>' +
           '<li>En attendant, vous pouvez ajouter des amis dans la section « Amis » — votre nom d’utilisateur : <b>@' + esc(me.username) + '</b>.</li></ol>');
+        $('exStats').innerHTML = watching ? '' : sample('stats');
         card.insertAdjacentHTML('afterbegin', '<div class="blank" style="padding-top:4px"><svg viewBox="0 0 148 96" aria-hidden="true">' + BLANKS.chart + '</svg></div>');
         if (!watching) card.insertAdjacentHTML('beforeend', '<div class="row" style="margin-top:14px;justify-content:center"><a class="btn" href="GameTime.exe" download style="text-decoration:none">' + L('Скачать программу для Windows', 'Download the program for Windows', 'Télécharger le programme pour Windows') + '</a></div>');
         return;
@@ -2904,6 +2909,32 @@ var App = (function () {
     else if (a === 'today') { scrBack = 0; drawScr(); }
     else if (a === 'groups') { grpEdit = true; cv = 'lists'; drawPanel(); }
   });
+  // what a section looks like with data: made-up figures, drawn with the section's own cards
+  function sample(kind) {
+    var H1 = 3600, h = '', i, C = ['#338ced', '#e76624', '#8b5cf6', '#22b8a0', '#f2b632'], game = function (n) { return L('Игра ', 'Game ', 'Jeu ') + n; };
+    function tile(k, v, d) { return '<div class="card tile"><div class="k">' + k + '</div><div class="v">' + v + '</div><div class="d">' + d + '</div></div>'; }
+    function bars(list, max) { return '<div class="exb">' + list.map(function (b) { return '<span>' + b.map(function (v, k) { return v ? '<i style="height:' + (v / max * 100).toFixed(1) + '%;background:' + C[k] + '"></i>' : ''; }).join('') + '</span>'; }).join('') + '</div>'; }
+    if (kind === 'stats') {
+      h = '<div class="tiles">' + tile(L('Игры сегодня', 'Games today', 'Jeux aujourd’hui'), fmt(1.5 * H1), L('вчера ', 'yesterday ', 'hier ') + fmt(2 * H1)) + tile(L('Игры за 7 дней', 'Games in 7 days', 'Jeux sur 7 jours'), fmt(11.4 * H1), L('в среднем ', 'on average ', 'en moyenne ') + fmt(1.6 * H1)) +
+        tile(L('Игры за 30 дней', 'Games in 30 days', 'Jeux sur 30 jours'), fmt(46 * H1), L('в среднем ', 'on average ', 'en moyenne ') + fmt(1.53 * H1)) + tile(L('Игры за всё время', 'Games in all', 'Jeux au total'), fmt(128 * H1), L('сессий: ', 'sessions: ', 'sessions : ') + 74) + '</div>' +
+        '<div class="card"><h2>' + L('По дням', 'By day', 'Par jour') + '</h2>' + bars([[1, 0, 2], [2, 1], [0, 0, 1], [3, 1], [2, 0, 2], [4, 1, 1], [3, 2], [1], [0, 2, 1], [2, 1], [1, 0, 2], [3, 2, 1], [4, 1], [2]], 6.5) + '</div>';
+    } else if (kind === 'screen') {
+      var q = [[1, 2.4], [4, 1.5], [3, 1.1], [5, 0.9], [0, 0.8], [2, 0.5]], all = 7.2, at = 0, R = 2 * Math.PI * 46, svg = '<svg viewBox="0 0 120 120" width="168" height="168">', leg = '';
+      q.forEach(function (x) { var c = SCATS[x[0]], p = x[1] / all; svg += '<circle cx="60" cy="60" r="46" fill="none" stroke="' + c[4] + '" stroke-width="14" stroke-dasharray="' + (p * R - 1.5).toFixed(1) + ' ' + R.toFixed(1) + '" stroke-dashoffset="' + (-at * R).toFixed(1) + '" transform="rotate(-90 60 60)"/>'; at += p;
+        leg += '<div style="display:flex;gap:8px;align-items:center"><i style="width:10px;height:10px;border-radius:3px;background:' + c[4] + '"></i>' + esc(scatName(c)) + '<span class="muted" style="margin-left:auto">' + fmt(x[1] * H1) + '</span></div>'; });
+      C = [SCATS[1][4], SCATS[4][4], SCATS[0][4]];
+      h = '<div class="scrtop"><div class="card scrring"><div class="scrdon">' + svg + '</svg><div class="scrmid"><b>' + fmt(all * H1) + '</b><span>' + L('сегодня', 'today', 'aujourd’hui') + '</span></div></div><div class="scrleg">' + leg + '</div></div><div class="tiles scrtiles">' +
+        tile(L('Сегодня', 'Today', 'Aujourd’hui'), fmt(all * H1), L('днём раньше ', 'the day before ', 'la veille ') + fmt(6.1 * H1)) + tile(L('Больше всего', 'The most', 'Le plus'), esc(scatName(SCATS[1])), fmt(2.4 * H1)) + '</div></div>' +
+        '<div class="card"><h2>' + L('Лента дня', 'The day hour by hour', 'La journée heure par heure') + '</h2>' + bars([[], [], [], [], [], [], [], [], [20, 10], [45, 10], [50, 5], [40, 15], [10, 20], [50, 5], [45], [30, 20], [20, 25], [5, 30], [0, 20, 30], [0, 5, 50], [0, 15, 40], [0, 30, 10], [0, 20], []], 62) + '</div>';
+    } else if (kind === 'library') {
+      for (i = 0; i < 4; i++) h += '<div class="game"><div class="art" style="background:linear-gradient(135deg,' + C[i] + ',color-mix(in srgb,' + C[i] + ' 35%,#000));color:#fff">' + (i + 1) + '</div><div class="gi"><b>' + game(i + 1) + '</b><div class="row"><span>' + L('Наиграно', 'Time played', 'Temps de jeu') + '</span><span>' + fmt([64, 38.5, 21, 4.5][i] * H1) + '</span></div><div class="row"><span>' + L('Запусков', 'Launches', 'Lancements') + '</span><span>' + [52, 31, 18, 6][i] + '</span></div></div></div>';
+      h = '<div class="lib">' + h + '</div>';
+    } else {
+      h = '<table><tr><th>' + L('Игрок', 'Player', 'Joueur') + '</th><th>' + L('За 7 дней', 'Last 7 days', '7 derniers jours') + '</th><th class="r m-hide">' + L('За 30 дней', 'Last 30 days', '30 derniers jours') + '</th></tr>' + [[L('Друг 1', 'Friend 1', 'Ami 1'), 14.2, 51], [L('Вы', 'You', 'Vous'), 11.4, 46], [L('Друг 2', 'Friend 2', 'Ami 2'), 6.3, 28]].map(function (r, k) {
+        return '<tr><td><i style="display:inline-block;width:22px;height:22px;border-radius:50%;vertical-align:-6px;margin-right:8px;background:' + C[k] + '"></i>' + r[0] + '</td><td><span class="share" style="--p:' + (r[1] / 14.2).toFixed(3) + ';background:var(--hue)"></span>' + fmt(r[1] * H1) + '</td><td class="r m-hide">' + fmt(r[2] * H1) + '</td></tr>'; }).join('') + '</table>';
+    }
+    return '<div class="samplet"><b>' + L('Пример', 'Example', 'Exemple') + '</b><span>' + L('Так здесь будет, когда появятся ваши данные. Цифры выдуманные.', 'This is how it will look once you have data. The figures are made up.', 'Voici à quoi cela ressemblera avec vos données. Les chiffres sont inventés.') + '</span></div><div class="sampleb" inert aria-hidden="true">' + h + '</div>';
+  }
   function drawLibrary() {
     var G = libData || [], box = $('lib');
     $('libList').hidden = !!libGame; $('libGame').hidden = !libGame;
@@ -2924,7 +2955,7 @@ var App = (function () {
       box.innerHTML = '<div class="card blank" style="grid-column:1/-1"><svg viewBox="0 0 148 96" aria-hidden="true">' + BLANKS.pad + '</svg><h2 style="margin:0">' + L('В библиотеке пока пусто', 'The library is empty so far', 'La bibliothèque est encore vide') + '</h2><div class="h2s" style="margin-bottom:0">' +
         L('Игры из Steam с их часами появятся здесь через минуту-две после входа в программе учёта (версия 3.6 или новее) — даже до первой игры. Остальные игры появляются после первой записанной сессии; как их добавить — в разделе «Статистика».',
           'Steam games with their hours appear here a minute or two after you sign in to the tracking program (version 3.6 or newer) — even before you play. Other games appear after their first recorded session; “Statistics” shows how to add them.',
-          'Les jeux Steam et leurs heures apparaissent ici une à deux minutes après la connexion dans le programme de suivi (version 3.6 ou plus récente) — même avant de jouer. Les autres jeux apparaissent après leur première session enregistrée ; « Statistiques » explique comment les ajouter.') + '</div><button type="button" class="btn" data-do="start">' + L('Как начать', 'How to start', 'Comment commencer') + '</button></div>';
+          'Les jeux Steam et leurs heures apparaissent ici une à deux minutes après la connexion dans le programme de suivi (version 3.6 ou plus récente) — même avant de jouer. Les autres jeux apparaissent après leur première session enregistrée ; « Statistiques » explique comment les ajouter.') + '</div><button type="button" class="btn" data-do="start">' + L('Как начать', 'How to start', 'Comment commencer') + '</button></div>' + '<div class="sample" style="grid-column:1/-1;margin-top:4px">' + sample('library') + '</div>';
       return;
     }
     var from = libRange ? addDays(sod(new Date()), -(libRange - 1)) : null, anySteam = false;
@@ -3201,7 +3232,7 @@ var App = (function () {
     }).sort(function (a, b) { return b.t7 - a.t7 || b.t30 - a.t30; });
     var max = rows.reduce(function (m, r) { return Math.max(m, r.t7); }, 0);
     if (ids.length < 2 && friendIds().length) { $('cmp').innerHTML = blank('friends', L('В этой группе пока никого — отметьте друзей в списках для сравнения.', 'Nobody in this group yet — tick friends in the lists for comparison.', 'Personne dans ce groupe pour l’instant — cochez des amis dans les listes de comparaison.'), ['groups', L('Открыть списки', 'Open the lists', 'Ouvrir les listes')]); return; }
-    if (ids.length < 2) { $('cmp').innerHTML = blank('friends', L('Пока сравнивать не с кем — добавьте друга по имени пользователя.<br>Ваше имя: ', 'Nobody to compare with yet — add a friend by user name.<br>Your user name: ', 'Personne à qui se comparer pour l’instant — ajoutez un ami par son nom d’utilisateur.<br>Votre nom d’utilisateur : ') + '<b style="color:var(--ink)">@' + esc(me.username) + '</b>', ['add', L('Добавить друга', 'Add a friend', 'Ajouter un ami')]); return; }
+    if (ids.length < 2) { $('cmp').innerHTML = blank('friends', L('Пока сравнивать не с кем — добавьте друга по имени пользователя.<br>Ваше имя: ', 'Nobody to compare with yet — add a friend by user name.<br>Your user name: ', 'Personne à qui se comparer pour l’instant — ajoutez un ami par son nom d’utilisateur.<br>Votre nom d’utilisateur : ') + '<b style="color:var(--ink)">@' + esc(me.username) + '</b>', ['add', L('Добавить друга', 'Add a friend', 'Ajouter un ami')]) + '<div class="sample">' + sample('friends') + '</div>'; return; }
     var h = '<table><tr><th>' + L('Игрок', 'Player', 'Joueur') + '</th><th>' + L('За 7 дней', 'Last 7 days', '7 derniers jours') + '</th><th class="r m-hide">' + L('За 30 дней', 'Last 30 days', '30 derniers jours') + '</th><th class="r m-hide">' + L('За всё время', 'All time', 'Depuis le début') + '</th><th class="m-hide" style="padding-left:16px">' + L('Чаще всего (30 дней)', 'Most played (30 days)', 'Le plus joué (30 jours)') + '</th><th class="r"></th></tr>';
     rows.forEach(function (r) {
       var hiddenStats = r.id !== me.id && r.p && r.p.share_with_friends === false;
@@ -3403,6 +3434,11 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 94, d: '01.01.2027', t: ['Пример раздела, пока в нём пусто', 'An example while a section is empty', 'Un exemple tant qu’une section est vide'], items: [
+      ['Пока своих данных нет, «Статистика», «Экранное время», «Библиотека» и сравнение с друзьями показывают полупрозрачный пример с выдуманными цифрами. Он исчезает, как только появятся настоящие.',
+       'While there is no data of your own, “Statistics”, “Screen time”, “Library” and the comparison with friends show a see-through example with made-up figures. It goes as soon as there are real ones.',
+       'Tant que vous n’avez pas de données, « Statistiques », « Temps d’écran », « Bibliothèque » et la comparaison avec les amis montrent un exemple translucide aux chiffres inventés. Il disparaît dès que les vrais arrivent.']
+    ] },
     { id: 93, d: '01.01.2027', t: ['Программа скажет, когда лимит достигнут', 'The program tells when a limit is reached', 'Le programme signale une limite atteinte'], items: [
       ['Версия 3.30. Если в «Статистике» задан лимит на день или на неделю, во время игры у часов появится сообщение, когда он достигнут. Оно приходит один раз и ничего не закрывает; учитываются все ваши компьютеры.',
        'Version 3.30. If a limit for a day or a week is set in “Statistics”, a message appears near the clock during the game when it is reached. It comes once and closes nothing; all your computers are counted.',
