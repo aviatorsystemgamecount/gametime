@@ -254,7 +254,9 @@
   .scrtiles .tile .v { font-size: 25px; overflow: hidden; text-overflow: ellipsis; }
   .filters .scrstep { min-width: 36px; padding-left: 0; padding-right: 0; } .filters .scrstep:disabled { opacity: .35; cursor: default; }
   .filters .scrdate { min-width: 78px; text-align: center; }
-  #scrSet { margin-bottom: 12px; } #scrSet h3 { font-size: 17px; margin: 18px 0 2px; } #scrSet .sethead { display: flex; justify-content: space-between; align-items: center; gap: 12px; } #scrSet .filters { margin: 14px 0 0; flex-wrap: wrap; }
+  #scrSet { margin-bottom: 12px; } #scrSet.shut { cursor: pointer; } #scrSet.shut:hover { border-color: var(--gold); } #scrSet .check { width: fit-content; } #scrSet .setnow { color: var(--ink2); margin: 2px 0 0 26px; }
+  #scrSet .setin { animation: setin .28s cubic-bezier(.2,.8,.2,1); } @keyframes setin { from { opacity: 0; transform: translateY(-10px); } } @media (prefers-reduced-motion: reduce) { #scrSet .setin { animation: none; } }
+  #scrSet h3 { font-size: 17px; margin: 18px 0 2px; } #scrSet .sethead { display: flex; justify-content: space-between; align-items: center; gap: 12px; } #scrSet .filters { margin: 14px 0 0; flex-wrap: wrap; }
   .pkl { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; margin-top: 10px; }
   .pk { display: flex; align-items: center; gap: 10px; min-width: 0; font: inherit; color: var(--ink2); background: transparent; border: 1px solid var(--border); border-radius: 12px; padding: 9px 12px; cursor: pointer; text-align: left; }
   .pk:hover { background: var(--hover); } .pk[aria-checked=true] { color: var(--ink); border-color: var(--gold); }
@@ -2354,7 +2356,7 @@ var App = (function () {
   // What is counted is chosen right here, in the program's own window: the page talks to the program (WebView2 messages "screen.get" / "screen.set",
   // tracker 3.27 and later). In a browser there is nobody to talk to - a button opens this section in the program's window instead.
   var agw = window.chrome && window.chrome.webview && window.chrome.webview.postMessage ? window.chrome.webview : null;
-  var scrSt = null, scrProgs = [], scrOpen = null, scrOld = false, scrWait = 0, scrEvery = false, scrSay = '';
+  var scrSt = null, scrProgs = [], scrOpen = null, scrOld = false, scrWait = 0, scrEvery = false, scrSay = '', scrShown = false;
   var SITES = [['youtube.com', 'YouTube'], ['vk.com', 'VK'], ['twitch.tv', 'Twitch'], ['web.telegram.org', 'Telegram'], ['discord.com', 'Discord'], ['wikipedia.org', 'Wikipedia']];
   if (agw) agw.addEventListener('message', function (e) {
     var d = e.data; if (!d || typeof d !== 'object') return;
@@ -2376,8 +2378,9 @@ var App = (function () {
   function scrDrop(list, n) { n = n.toLowerCase(); return list.filter(function (x) { return x.toLowerCase() !== n; }); }
   function scrCounted(n) { return scrSt.mode === 'pick' ? scrHas(scrSt.pick, n) && !scrHas(scrSt.skip, n) : !scrHas(scrSt.skip, n); }
   function drawSet() {
-    var box = $('scrSet'), st = scrSt, title = '<h2>' + L('Что считать', 'What is counted', 'Ce qui est compté') + '</h2>', h; box.hidden = false;
+    var box = $('scrSet'), st = scrSt, title = '<h2>' + L('Что считать', 'What is counted', 'Ce qui est compté') + '</h2>', h; box.hidden = false; box.className = 'card';
     if (!agw) {
+      box.className = 'card shut';
       box.innerHTML = title + '<div>' + L('Программы и сайты выбираются в окне приложения AGCOUNT на компьютере, в этом же разделе.', 'Programs and sites are chosen in the AGCOUNT app window on your computer, in this same section.', 'Les programmes et les sites se choisissent dans la fenêtre de l’application AGCOUNT sur votre ordinateur, dans cette même rubrique.') + '</div>' +
         '<div class="row" style="margin-top:12px"><a class="btn" href="agcount://screen" style="text-decoration:none">' + L('Открыть в приложении', 'Open in the app', 'Ouvrir dans l’application') + '</a></div>'; return;
     }
@@ -2386,14 +2389,15 @@ var App = (function () {
         : L('Программа не ответила. Закройте это окно и откройте его заново.', 'The program did not answer. Close this window and open it again.', 'Le programme n’a pas répondu. Fermez cette fenêtre et rouvrez-la.')) + '</div>'; return;
     }
     if (!st) { box.innerHTML = title + '<div class="h2s" style="margin:0">' + L('Загрузка…', 'Loading…', 'Chargement…') + '</div>'; return; }
-    var open = st.on && (scrOpen === null ? !(scrRows && scrRows.length) : scrOpen), typed = $('scrSite') ? $('scrSite').value : '', foc = document.activeElement && document.activeElement.id === 'scrSite';
-    h = '<div class="sethead">' + title + (st.on ? '<button type="button" class="ghost" data-s="open">' + (open ? L('Свернуть', 'Hide', 'Réduire') : L('Настроить', 'Set up', 'Régler')) + '</button>' : '') + '</div>' +
-      '<label class="check"><input type="checkbox" id="scrOn"' + (st.on ? ' checked' : '') + '><span>' + L('Считать экранное время', 'Count screen time', 'Compter le temps d’écran') + '<br><span class="muted">' +
+    var open = scrOpen === null ? st.on && !(scrRows && scrRows.length) : scrOpen, fresh = open && !scrShown, typed = $('scrSite') ? $('scrSite').value : '', foc = document.activeElement && document.activeElement.id === 'scrSite';
+    scrShown = open; if (!open) box.className = 'card shut';
+    h = '<div class="sethead">' + title + '<button type="button" class="ghost" data-s="open">' + (open ? L('Свернуть', 'Hide', 'Réduire') : L('Настроить', 'Set up', 'Régler')) + '</button></div>' +
+      '<label class="check"><input type="checkbox" id="scrOn"' + (st.on ? ' checked' : '') + '><span>' + L('Считать экранное время', 'Count screen time', 'Compter le temps d’écran') + '</span></label><div class="setnow">' +
       (!st.on ? L('Сейчас считаются только игры.', 'Only games are counted now.', 'Seuls les jeux sont comptés pour l’instant.')
         : st.mode === 'pick' ? L('Считаются игры, выбранных программ: ' + st.pick.length + ', сайтов: ' + st.sites.length, 'Counted: games, chosen programs: ' + st.pick.length + ', sites: ' + st.sites.length, 'Comptés : les jeux, programmes choisis : ' + st.pick.length + ', sites : ' + st.sites.length)
-        : L('Считаются все программы, кроме снятых: ' + st.skip.length + '; отдельно сайтов: ' + st.sites.length, 'Every program is counted, except switched off: ' + st.skip.length + '; separate sites: ' + st.sites.length, 'Tous les programmes sont comptés, sauf désactivés : ' + st.skip.length + ' ; sites à part : ' + st.sites.length)) + '</span></span></label>';
+        : L('Считаются все программы, кроме снятых: ' + st.skip.length + '; отдельно сайтов: ' + st.sites.length, 'Every program is counted, except switched off: ' + st.skip.length + '; separate sites: ' + st.sites.length, 'Tous les programmes sont comptés, sauf désactivés : ' + st.skip.length + ' ; sites à part : ' + st.sites.length)) + '</div>';
     if (open) {
-      h += '<div class="filters"><button type="button" data-s="all"' + (st.mode === 'all' ? ' class="on"' : '') + '>' + L('Все программы', 'Every program', 'Tous les programmes') + '</button><button type="button" data-s="pick"' + (st.mode === 'pick' ? ' class="on"' : '') + '>' + L('Только выбранные', 'Only chosen', 'Seulement choisis') + '</button></div>' +
+      h += '<div' + (fresh ? ' class="setin"' : '') + '><div class="filters"><button type="button" data-s="all"' + (st.mode === 'all' ? ' class="on"' : '') + '>' + L('Все программы', 'Every program', 'Tous les programmes') + '</button><button type="button" data-s="pick"' + (st.mode === 'pick' ? ' class="on"' : '') + '>' + L('Только выбранные', 'Only chosen', 'Seulement choisis') + '</button></div>' +
         '<h3>' + L('Программы', 'Programs', 'Programmes') + '</h3><div class="h2s" style="margin:0">' + (st.mode === 'pick' ? L('Нажмите на программу, чтобы считать её. Игры считаются всегда.', 'Press a program to count it. Games are always counted.', 'Appuyez sur un programme pour le compter. Les jeux sont toujours comptés.')
           : L('Нажмите на программу, чтобы больше не считать её. Игры считаются всегда.', 'Press a program to stop counting it. Games are always counted.', 'Appuyez sur un programme pour ne plus le compter. Les jeux sont toujours comptés.')) + '</div><div class="pkl">' +
         scrProgs.slice(0, scrEvery ? scrProgs.length : 18).map(function (p, i) {
@@ -2404,12 +2408,14 @@ var App = (function () {
         '<h3>' + L('Сайты', 'Sites', 'Sites') + '</h3><div class="h2s" style="margin:0">' + L('Время на этих сайтах считается отдельно. Запоминаются только сайты из этого списка.', 'Time on these sites is counted separately. Only the sites on this list are remembered.', 'Le temps sur ces sites est compté à part. Seuls les sites de cette liste sont retenus.') + '</div>' +
         (st.sites.length ? '<div class="pkrow">' + st.sites.map(function (x, i) { return '<span class="chip">' + esc(x) + '<button type="button" data-x="' + i + '" aria-label="' + L('Убрать', 'Remove', 'Retirer') + '">✕</button></span>'; }).join('') + '</div>' : '') +
         '<form class="pkrow" id="scrAdd"><input class="field" id="scrSite" autocomplete="off" spellcheck="false" maxlength="200" placeholder="' + L('Адрес сайта, например youtube.com', 'Site address, for example youtube.com', 'Adresse du site, par exemple youtube.com') + '"><button class="btn">' + L('Добавить', 'Add', 'Ajouter') + '</button></form>' +
-        '<div class="pkrow">' + SITES.filter(function (x) { return !scrHas(st.sites, x[0]); }).map(function (x) { return '<button type="button" class="ghost" data-add="' + x[0] + '">+ ' + x[1] + '</button>'; }).join('') + '</div>';
+        '<div class="pkrow">' + SITES.filter(function (x) { return !scrHas(st.sites, x[0]); }).map(function (x) { return '<button type="button" class="ghost" data-add="' + x[0] + '">+ ' + x[1] + '</button>'; }).join('') + '</div></div>';
     }
     box.innerHTML = h + (scrSay ? '<div class="msg bad" role="status">' + esc(scrSay) + '</div>' : ''); scrSay = '';
     if ($('scrSite')) { $('scrSite').value = typed; if (foc) $('scrSite').focus(); }
   }
   function setClick(e) {
+    // the whole island opens the choice, not only its button; the tick and the links keep their own meaning
+    if (this.classList.contains('shut') && e.target.closest && !e.target.closest('button, a, label, input')) { if (agw) { scrOpen = true; drawSet(); } else { var go1 = this.querySelector('a[href]'); if (go1) go1.click(); } return; }
     var t = e.target.closest ? e.target.closest('button') : null, st = scrSt, a; if (!t || !st) return;
     if (t.hasAttribute('data-p')) {
       var n = scrProgs[+t.getAttribute('data-p')].n, was = scrCounted(n);
@@ -2420,7 +2426,7 @@ var App = (function () {
     if (t.hasAttribute('data-x')) { st.sites = st.sites.filter(function (x, i) { return i !== +t.getAttribute('data-x'); }); scrPut(); return; }
     if (t.hasAttribute('data-add')) { st.sites = st.sites.concat(t.getAttribute('data-add')); scrPut(); return; }
     a = t.getAttribute('data-s');
-    if (a === 'open') { scrOpen = t.textContent !== L('Свернуть', 'Hide', 'Réduire'); drawSet(); }
+    if (a === 'open') { scrOpen = !scrShown; drawSet(); }
     else if (a === 'all' || a === 'pick') { st.mode = a; scrPut(); }
     else if (a === 'every') { scrEvery = !scrEvery; drawSet(); }
     else if (a === 'again') scrTalk({ ag: 'screen.get' });
