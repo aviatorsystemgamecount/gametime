@@ -192,6 +192,26 @@
   .tip div { display: flex; justify-content: space-between; gap: 16px; }
   .tip .tot { border-top: 1px solid var(--grid); margin-top: 4px; padding-top: 4px; }
   .empty { color: var(--ink2); padding: 28px 0; text-align: center; }
+  /* Home: the day's card with the game's picture behind it, friends in a row, events */
+  .card.hero { position: relative; overflow: hidden; padding: 0; min-height: 170px; }
+  .hero .herobg { position: absolute; left: -40px; top: -40px; width: calc(100% + 80px); height: calc(100% + 80px); object-fit: cover; filter: blur(28px) saturate(1.2); opacity: .36; pointer-events: none; }
+  .heroin { position: relative; display: flex; gap: 24px; align-items: center; padding: 22px; flex-wrap: wrap; }
+  .heropic { width: 300px; max-width: 100%; aspect-ratio: 460 / 215; object-fit: cover; border-radius: 12px; flex: none; box-shadow: 0 10px 30px rgba(0,0,0,.45); background: var(--border); }
+  .heropic.none { display: flex; align-items: center; justify-content: center; color: var(--gold); box-shadow: none; } .heropic.none svg { width: 64px; height: 64px; }
+  .herotxt { flex: 1 1 240px; min-width: 0; }
+  .herok { color: var(--ink2); font-size: 13.5px; display: flex; align-items: center; gap: 8px; text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+  .livedot { width: 9px; height: 9px; border-radius: 50%; background: var(--good); animation: livep 1.8s infinite; }
+  @keyframes livep { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--good) 60%, transparent); } 100% { box-shadow: 0 0 0 10px transparent; } }
+  .herog { font-size: 30px; font-weight: 700; line-height: 1.15; margin-top: 4px; overflow-wrap: anywhere; }
+  .herosub { color: var(--ink2); margin-top: 6px; }
+  .heronum { display: flex; gap: 28px; flex: none; } .heronum div { display: flex; flex-direction: column; } .heronum b { font-size: 27px; white-space: nowrap; } .heronum span { color: var(--ink2); font-size: 14px; }
+  .fstrip { display: flex; gap: 10px; overflow-x: auto; padding: 2px 2px 8px; scrollbar-width: thin; }
+  .fnow { font: inherit; color: var(--ink); background: var(--raise); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; width: 172px; flex: none; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; cursor: pointer; text-align: left; }
+  .fnow:hover { background: var(--hover); } .fnow.live { border-color: var(--good); }
+  .fnow .fn { font-weight: 650; margin-top: 6px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fnow .fg, .fnow .ft { color: var(--ink2); font-size: 14px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .fnow.live .ft { color: var(--good); }
+  .evi { flex: none; width: 34px; height: 34px; border-radius: 10px; background: var(--raise); color: var(--gold); display: flex; align-items: center; justify-content: center; }
+  @media (max-width: 700px) { .heroin { gap: 14px; padding: 16px; } .heropic { width: 100%; } .herog { font-size: 24px; } .heronum b { font-size: 22px; } }
   /* the Screen time section: a ring of categories with its legend, four tiles, the day by hours, the programs */
   .scrtop { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 12px; margin-bottom: 12px; }
   .scrtop > .card { margin-top: 0; }
@@ -652,6 +672,7 @@
   <div class="side" id="side">
   <div class="brand">AGCOUNT</div>
   <div class="nav" id="nav">
+    <button type="button" data-v="home"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/></svg><span data-en="Home" data-fr="Accueil">Главная</span></button>
     <button type="button" data-v="stats"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span data-en="Statistics" data-fr="Statistiques">Статистика</span></button>
     <button type="button" data-v="screen"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span data-en="Screen time" data-fr="Temps d’écran">Экранное время</span></button>
     <button type="button" data-v="library"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span data-en="Library" data-fr="Bibliothèque">Библиотека</span></button>
@@ -662,6 +683,12 @@
   <div class="sideme"><span id="sideWho"></span><button type="button" class="ghost ico" id="gear2" title="Настройки / Settings / Paramètres" aria-label="Настройки / Settings / Paramètres"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
   </div>
   <div class="offbar" id="offline" hidden><span id="offText"></span><button type="button" class="ghost" id="offRetry" data-en="Try again" data-fr="Réessayer">Повторить</button></div>
+
+  <section id="v-home" hidden>
+    <div class="card hero" id="homeHero"></div>
+    <div class="card"><h2 data-en="Friends now" data-fr="Amis en ce moment">Друзья сейчас</h2><div class="h2s" id="homeNowSub"></div><div id="homeNow"></div></div>
+    <div class="card"><h2 data-en="Events" data-fr="Événements">События</h2><div class="h2s" data-en="Records, streaks, new games and your friends’ news of the last days" data-fr="Records, séries, nouveaux jeux et nouvelles de vos amis ces derniers jours">Рекорды, серии, новые игры и новости друзей за последние дни</div><div id="homeEv"></div></div>
+  </section>
 
   <section id="v-stats" hidden>
     <div class="card now" id="friendBar" hidden><div class="l"><div><b id="friendTitle"></b> <span class="muted" id="friendSub"></span></div></div><button type="button" class="ghost" id="backMine" data-en="← My statistics" data-fr="← Mes statistiques">← Моя статистика</button></div>
@@ -1956,13 +1983,13 @@ var App = (function () {
   }
   function go(v) {
     if (v === 'settings') { openWin('set'); return; }
-    var ORDER = ['stats', 'screen', 'library', 'friends', 'news', 'owner'], fresh = v !== shown, down = ORDER.indexOf(v) >= ORDER.indexOf(shown); shown = v;
+    var ORDER = ['home', 'stats', 'screen', 'library', 'friends', 'news', 'owner'], fresh = v !== shown, down = ORDER.indexOf(v) >= ORDER.indexOf(shown); shown = v;
     closeWin(); view = v; tipOff(); chatMark();
     ORDER.forEach(function (n) { $('v-' + n).hidden = n !== v; });
     Array.prototype.forEach.call($('nav').querySelectorAll('button'), function (b) { b.className = b.getAttribute('data-v') === v ? 'on' : ''; });
     var onTab = $('nav').querySelector('button.on span'); $('secT').textContent = onTab ? onTab.textContent : '';   // the top bar of the glass look names the open section
     if (fresh) enter($('v-' + v), down);
-    if (v === 'stats') loadStats(); else if (v === 'screen') loadScreen(); else if (v === 'library') loadLibrary(); else if (v === 'friends') loadFriends(); else if (v === 'news') { newsAll = false; fillNews(); } else if (v === 'owner') loadOwner();
+    if (v === 'home') loadHome(); else if (v === 'stats') loadStats(); else if (v === 'screen') loadScreen(); else if (v === 'library') loadLibrary(); else if (v === 'friends') loadFriends(); else if (v === 'news') { newsAll = false; fillNews(); } else if (v === 'owner') loadOwner();
     window.scrollTo(0, 0);
   }
   // The entrance of a section: its blocks rise from below when moving down the menu, from above when moving up; chart columns and bars grow.
@@ -2019,6 +2046,118 @@ var App = (function () {
   // Screen time (all programs, not only games) is switched off for now: only games are tracked. true brings the card back
   // (the tracker has the same switch, ScreenOn).
   var SCREEN_ON = false;
+
+  // ----- Home: the day at a glance. The game being played (or played last) with its picture and the time of today and of the week;
+  // friends in a row, the ones in a game first; events worked out of what is already known - records, streaks, first launches,
+  // the week's leader, new friends, new badges. It reads the same data as Friends (my sessions and my friends') and shares its saved copy.
+  var homeSig = null;
+  var HIC = {
+    rec: 'M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM7 6H4v1a3 3 0 003 3M17 6h3v1a3 3 0 01-3 3', fire: 'M12 3c1 3 4 5 4 9a4 4 0 01-8 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 0-8z', star: 'M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9 6.6 19.8l1.1-6.1L3.2 9.4l6.1-.8z',
+    ppl: 'M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.8a3.5 3.5 0 010 6.4M18.5 14.8c1.7.8 2.7 2.5 3 5.2', medal: 'M8 3l4 6 4-6M12 21a6 6 0 100-12 6 6 0 000 12zM12 13v4', clock: 'M12 21a8 8 0 100-16 8 8 0 000 16zM12 9v4l2.5 2', top: 'M4 20V10M10 20V4M16 20v-7M22 20H2'
+  };
+  function hic(k) { return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + HIC[k] + '"/></svg>'; }
+  function homeDraw(S, art) {
+    var now = new Date(), today = sod(now), tomorrow = addDays(today, 1), week = addDays(today, -6), DAY = 864e5;
+    var fids = friendIds(), by = {}; by[me.id] = []; fids.forEach(function (i) { by[i] = []; });
+    S.forEach(function (x) { if (by[x.u]) by[x.u].push(x); });
+    var mine = by[me.id];
+    function who(i) { return i === me.id ? me : people[i]; }
+    function appOf(u, g) { var id = parseInt(art && art[u] && art[u][g], 10); return id > 0 ? id : 0; }
+    function lastOf(list) { var r = null; list.forEach(function (x) { if (!r || (x.live && !r.live) || (x.live === r.live && x.e > r.e)) r = x; }); return r; }
+    function dur(x) { return (x.e - x.s) / 1000; }
+
+    // the day's card
+    var cur = lastOf(mine), h;
+    if (!cur) {
+      h = '<div class="heroin"><div class="heropic none">' + hx('🎮') + '</div><div class="herotxt"><div class="herok">' + L('Добро пожаловать', 'Welcome', 'Bienvenue') + '</div><div class="herog">' + esc(label(me)) + '</div>' +
+          '<div class="herosub">' + L('Здесь будет сводка дня: во что вы играете, сколько наиграно сегодня и за неделю. Пока нет ни одной записанной игровой сессии.', 'The day at a glance will be here: what you are playing, how much today and this week. There is no recorded game session yet.', 'Le résumé du jour sera ici : à quoi vous jouez, combien aujourd’hui et cette semaine. Il n’y a encore aucune session de jeu enregistrée.') + '</div>' +
+          '<div class="row" style="margin-top:14px"><button type="button" class="btn" data-go="stats">' + L('Как начать', 'How to start', 'Comment commencer') + '</button></div></div></div>';
+    } else {
+      var app = appOf(me.id, cur.g), inGame = 0; mine.forEach(function (x) { if (x.g === cur.g) inGame += dur(x); });
+      h = (app ? Pics.img(app, 'header', 'herobg') : '') + '<div class="heroin">' + (app ? Pics.img(app, 'header', 'heropic') : '<div class="heropic none">' + hx('🎮') + '</div>') +
+          '<div class="herotxt"><div class="herok">' + (cur.live ? '<i class="livedot"></i>' + L('Сейчас в игре', 'Playing now', 'En jeu') : L('Последняя игра', 'Last game', 'Dernier jeu')) + '</div><div class="herog">' + esc(cur.g) + '</div>' +
+          '<div class="herosub">' + (cur.live ? L('с ', 'since ', 'depuis ') + hm(cur.s) + ' · ' + fmt(dur(cur)) : when(cur.e) + ' · ' + fmt(dur(cur))) + L(' · всего в этой игре ', ' · in this game in all ', ' · au total dans ce jeu ') + fmt(inGame) + '</div></div>' +
+          '<div class="heronum"><div><b>' + fmt(total(mine, today, tomorrow)) + '</b><span>' + L('сегодня', 'today', 'aujourd’hui') + '</span></div><div><b>' + fmt(total(mine, week, tomorrow)) + '</b><span>' + L('за 7 дней', 'in 7 days', 'en 7 jours') + '</span></div></div></div>';
+    }
+    $('homeHero').innerHTML = h;
+
+    // friends in a row: in a game first, then by the last game
+    var fr = fids.map(function (i) { return { id: i, x: lastOf(by[i]) }; }).filter(function (r) { return who(r.id); })
+      .sort(function (a, b) { return ((b.x && b.x.live) ? 1 : 0) - ((a.x && a.x.live) ? 1 : 0) || (b.x ? b.x.e : 0) - (a.x ? a.x.e : 0); });
+    var liveN = fr.filter(function (r) { return r.x && r.x.live; }).length;
+    $('homeNowSub').textContent = !fr.length ? '' : liveN ? L('В игре сейчас: ', 'Playing now: ', 'En jeu : ') + liveN : L('Сейчас никто не играет — вот кто во что играл последним', 'Nobody is playing right now — here is what each played last', 'Personne ne joue en ce moment — voici le dernier jeu de chacun');
+    $('homeNow').innerHTML = fr.length ? '<div class="fstrip">' + fr.map(function (r) {
+      var p = who(r.id), x = r.x, on = x && x.live;
+      return '<button type="button" class="fnow' + (on ? ' live' : '') + '" data-who="' + esc(r.id) + '">' + ava(p, 46) + '<span class="fn">' + esc(label(p)) + '</span><span class="fg">' + (x ? esc(x.g) : L('пока без игр', 'no games yet', 'pas encore de jeux')) + '</span>' +
+             '<span class="ft">' + (on ? L('играет · ', 'playing · ', 'en jeu · ') + fmt(dur(x)) : x ? when(x.e) : '&nbsp;') + '</span></button>';
+    }).join('') + '</div>' : '<div class="empty">' + L('Добавьте друзей — здесь будет видно, кто во что играет.', 'Add friends — you will see here who is playing what.', 'Ajoutez des amis — vous verrez ici qui joue à quoi.') + '<div style="margin-top:12px"><button type="button" class="btn" data-go="friends">' + L('Добавить друзей', 'Add friends', 'Ajouter des amis') + '</button></div></div>';
+
+    // events
+    var ev = [];
+    function add(t, ic, html) { ev.push({ t: +t, ic: ic, html: html }); }
+    function bn(i) { return '<b>' + esc(label(who(i))) + '</b>'; }
+    // my record day and my longest session, when they are fresh
+    var days = {}, longest = null; mine.forEach(function (x) { var k = dkey(x.s); days[k] = (days[k] || 0) + dur(x); if (!longest || dur(x) > dur(longest)) longest = x; });
+    var dk = Object.keys(days), best = dk.sort(function (a, b) { return days[b] - days[a]; })[0];
+    if (dk.length >= 5 && best) { var q = best.split('-'), bd = new Date(+q[0], +q[1] - 1, +q[2]); if (today - bd <= 6 * DAY) add(Math.min(+now, +addDays(bd, 1) - 1000), 'rec', L('Ваш рекорд дня: ', 'Your record day: ', 'Votre journée record : ') + '<b>' + fmt(days[best]) + '</b>'); }
+    if (mine.length >= 10 && longest && now - longest.e <= 7 * DAY) add(longest.e, 'clock', L('Ваша самая длинная сессия: ', 'Your longest session: ', 'Votre plus longue session : ') + '<b>' + fmt(dur(longest)) + '</b> — ' + esc(longest.g));
+    // a streak in the game played last: days in a row of one and the same game
+    if (cur) {
+      var gd = {}; mine.forEach(function (x) { if (x.g === cur.g) for (var t = +sod(x.s); t <= +x.e; t += DAY) gd[dkey(new Date(t))] = 1; });
+      var n = 0, d0 = gd[dkey(today)] ? today : addDays(today, -1); while (gd[dkey(addDays(d0, -n))]) n++;
+      if (n >= 3) add(+now - 2000, 'fire', L('Серия: ', 'Streak: ', 'Série : ') + '<b>' + n + L(' дн. подряд', ' days in a row', ' jours de suite') + '</b> — ' + esc(cur.g));
+    }
+    // a game started for the first time (by me or by a friend) and friends' long sessions
+    [me.id].concat(fids).forEach(function (u) {
+      var list = by[u], first = {}; if (!list.length) return;
+      list.forEach(function (x) { if (!first[x.g] || x.s < first[x.g].s) first[x.g] = x; });
+      var old = now - list[0].s > 7 * DAY;                 // somebody who has just come has everything "for the first time"
+      if (old) Object.keys(first).forEach(function (g) { var x = first[g]; if (now - x.s <= 7 * DAY) add(x.s, 'star', u === me.id ? L('Вы впервые запустили ', 'You started for the first time: ', 'Vous avez lancé pour la première fois : ') + '<b>' + esc(g) + '</b>' : bn(u) + L(' — первый запуск: ', ' — first launch: ', ' — premier lancement : ') + '<b>' + esc(g) + '</b>'); });
+      if (u !== me.id) list.forEach(function (x) { if (!x.live && dur(x) >= 3 * 3600 && now - x.e <= 3 * DAY) add(x.e, 'clock', bn(u) + ' — <b>' + fmt(dur(x)) + '</b>' + L(' подряд: ', ' in one go: ', ' d’une traite : ') + esc(x.g)); });
+    });
+    // the week among friends
+    if (fids.length) {
+      var mon = addDays(today, -((today.getDay() + 6) % 7)), rows = [me.id].concat(fids).map(function (i) { return { id: i, t: total(by[i], mon, tomorrow) }; }).sort(function (a, b) { return b.t - a.t; });
+      var myT = total(mine, mon, tomorrow);
+      if (rows[0].t >= 60) add(+now - 1000, 'top', rows[0].id === me.id ? L('Вы лидируете на этой неделе: ', 'You lead this week: ', 'Vous menez cette semaine : ') + '<b>' + fmt(myT) + '</b>'
+        : bn(rows[0].id) + L(' лидирует на этой неделе: ', ' leads this week: ', ' mène cette semaine : ') + '<b>' + fmt(rows[0].t) + '</b>' + L(' · у вас ', ' · you have ', ' · vous avez ') + fmt(myT));
+    }
+    // new friends and new badges
+    links.forEach(function (l) { var o = l.requester === me.id ? l.addressee : l.requester, t = new Date(l.created_at); if (l.status === 'accepted' && who(o) && now - t <= 7 * DAY) add(t, 'ppl', L('Вы и ', 'You and ', 'Vous et ') + bn(o) + L(' теперь друзья', ' are friends now', ' êtes désormais amis')); });
+    noteStore().pend.forEach(function (i) { var b = BADGES.filter(function (x) { return x.id === i; })[0]; if (b) add(now, 'medal', L('Новое достижение: ', 'New badge: ', 'Nouveau badge : ') + '<b>' + esc(T3(b.n)) + '</b>'); });
+    ev.sort(function (a, b) { return b.t - a.t; });
+    $('homeEv').innerHTML = ev.length ? ev.slice(0, 10).map(function (e) {
+      return '<div class="feed-i"><span class="evi">' + hic(e.ic) + '</span><div class="w">' + e.html + '</div><div class="t">' + (now - e.t < 5000 ? L('сейчас', 'now', 'maintenant') : when(new Date(e.t))) + '</div></div>';
+    }).join('') : '<div class="empty">' + L('Пока событий нет — они появятся, когда накопится история игр', 'No events yet — they will appear as your game history grows', 'Pas encore d’événements — ils apparaîtront quand votre historique de jeu grandira') + '</div>';
+  }
+  // reads my sessions and my friends', draws the page when something changed; still() says whether the answer is still wanted
+  function homePull(still) {
+    return loadLinks().then(function () {
+      var ids = [me.id].concat(friendIds());
+      var pics = Api.get('game_art?select=user_id,game,steam_app&user_id=in.(' + ids.join(',') + ')').then(function (r) { var m = {}; (r || []).forEach(function (a) { (m[a.user_id] = m[a.user_id] || {})[a.game] = a.steam_app; }); return m; }, function () { return {}; });
+      return Promise.all([Api.sessions(ids), pics]).then(function (both) {
+        if (!still()) return;
+        offline(false); cachePut('friends', { links: links, people: people, rows: both[0], art: both[1] });
+        var sig = sigOf(both[0], both[1]) + '|' + JSON.stringify(links); if (sig === homeSig) return;
+        homeSig = sig; var all = toSessions(both[0]); lastSoc = { S: all, art: both[1] }; homeDraw(all, both[1]); buildNotes();
+      });
+    });
+  }
+  function loadHome() {
+    var seq = ++loadSeq, saved = cacheGet('friends'), shown = false; homeSig = null;
+    if (saved && saved.v && saved.v.rows) { links = saved.v.links || []; people = saved.v.people || {}; homeSig = sigOf(saved.v.rows, saved.v.art || {}) + '|' + JSON.stringify(links); homeDraw(toSessions(saved.v.rows), saved.v.art || {}); shown = true; }
+    else { $('homeHero').innerHTML = '<div class="empty">' + L('Загрузка…', 'Loading…', 'Chargement…') + '</div>'; $('homeNow').innerHTML = ''; $('homeNowSub').textContent = ''; $('homeEv').innerHTML = ''; }
+    homePull(function () { return seq === loadSeq && !!me; }).then(null, function (e) {
+      if (seq !== loadSeq) return;
+      if (shown && !e.status) { offline(true, saved.t); return; }
+      if (!shown) $('homeHero').innerHTML = '<div class="empty">' + L('Не удалось загрузить: ', 'Could not load: ', 'Impossible de charger : ') + esc(e && e.message || '') + '</div>';
+    });
+  }
+  function homeClick(e) {
+    var t = e.target.closest ? e.target.closest('button') : null; if (!t) return;
+    if (t.hasAttribute('data-go')) { watching = null; go(t.getAttribute('data-go')); }
+    else if (t.hasAttribute('data-who')) { watching = t.getAttribute('data-who'); go('stats'); }
+  }
 
   // ----- Screen time: a section of its own. Every program the tracker saw in front (only when the person switched that on in the
   // tracker), grouped into categories; the owner's eyes only. A program's category is the person's own choice (prefs.cats: name -> id),
@@ -2650,6 +2789,8 @@ var App = (function () {
         $('startCard').hidden = true; $('report').hidden = false;
         Report.show(S, art, [], false); drawBadges(S, id === me.id ? null : (people[id] || {}));
       });
+    } else if (v === 'home') {
+      job = homePull(still);
     } else if (v === 'library') {
       var art = function (cols) { return Api.get('game_art?select=' + cols + '&user_id=eq.' + me.id); };
       job = Promise.all([Api.sessions([me.id]), art('game,steam_app,steam_minutes').then(null, function () { return art('game,steam_app'); }).then(function (r) { var m = {}; (r || []).forEach(function (x) { m[x.game] = x; }); return m; }, function () { return null; })]).then(function (both) {
@@ -2737,6 +2878,17 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 69, d: '01.01.2027', t: ['Главная: сводка дня, друзья сейчас и события', 'Home: the day at a glance, friends now and events', 'Accueil : le résumé du jour, les amis en ce moment et les événements'], items: [
+      ['Сайт теперь открывается на новом разделе «Главная». Наверху — большая карточка с обложкой игры, в которую вы играете сейчас или играли последней, и временем за сегодня и за 7 дней.',
+       'The site now opens on a new section, “Home”. At the top is a large card with the picture of the game you are playing now or played last, and the time of today and of 7 days.',
+       'Le site s’ouvre désormais sur une nouvelle rubrique, « Accueil ». En haut, une grande carte avec l’image du jeu auquel vous jouez ou avez joué en dernier, et le temps d’aujourd’hui et de 7 jours.'],
+      ['«Друзья сейчас»: ряд карточек друзей — кто в игре прямо сейчас (с зелёной рамкой) и кто во что играл последним. Нажатие открывает статистику друга.',
+       '“Friends now”: a row of your friends’ cards — who is in a game right now (with a green frame) and what each played last. A press opens the friend’s statistics.',
+       '« Amis en ce moment » : une rangée de cartes de vos amis — qui est en jeu en ce moment (cadre vert) et le dernier jeu de chacun. Un appui ouvre les statistiques de l’ami.'],
+      ['«События»: ваш рекорд дня и самая длинная сессия, серии, первые запуски игр, лидер недели среди друзей, новые друзья и достижения.',
+       '“Events”: your record day and longest session, streaks, first launches of games, the week’s leader among friends, new friends and badges.',
+       '« Événements » : votre journée record et votre plus longue session, les séries, les premiers lancements de jeux, le meneur de la semaine parmi vos amis, les nouveaux amis et badges.']
+    ] },
     { id: 68, d: '01.01.2027', t: ['Экранное время: все программы, а не только игры', 'Screen time: every program, not only games', 'Temps d’écran : tous les programmes, pas seulement les jeux'], items: [
       ['Новый раздел «Экранное время»: сколько всего вы провели за компьютером, кольцо по категориям (игры, работа, учёба, общение, браузер, видео и музыка), лента дня по часам и список программ.',
        'A new section, “Screen time”: how long you were at the computer in all, a ring by category (games, work, study, chat, browser, video and music), the day by hours and the list of programs.',
@@ -3179,7 +3331,7 @@ var App = (function () {
   var tourAt = 0;
   function tourSteps() {
     return [
-      { v: 'stats', t: L('Добро пожаловать в AGCOUNT', 'Welcome to AGCOUNT', 'Bienvenue sur AGCOUNT'),
+      { v: 'home', t: L('Добро пожаловать в AGCOUNT', 'Welcome to AGCOUNT', 'Bienvenue sur AGCOUNT'),
         b: L('Сервис считает, сколько времени вы проводите в играх, и показывает это вам и вашим друзьям. Короткий обзор — шесть шагов.', 'The service counts the time you spend in games and shows it to you and your friends. A short tour — six steps.', 'Le service compte le temps que vous passez dans les jeux et le montre à vous et à vos amis. Une courte visite — six étapes.') },
       { v: 'stats', t: L('Статистика', 'Statistics', 'Statistiques'),
         b: L('Часы по дням и по играм, рекорды и сравнение периодов. Данные появляются сами, когда на компьютере работает <b>программа учёта</b> — её можно скачать в «Настройках».', 'Hours by day and by game, records and period comparison. The data arrives by itself once the <b>tracking program</b> runs on your computer — download it in “Settings”.', 'Heures par jour et par jeu, records et comparaison de périodes. Les données arrivent toutes seules dès que le <b>programme de suivi</b> tourne sur votre ordinateur — téléchargez-le dans « Paramètres ».') },
@@ -3204,7 +3356,7 @@ var App = (function () {
   function closeTour() {
     $('tour').hidden = true;
     loadPrefs().then(function () { if (me && !prefs.tour) { prefs.tour = 1; savePrefs(); } });
-    if (view !== 'stats') { watching = null; go('stats'); }
+    if (view !== 'home') { watching = null; go('home'); }
   }
 
   // ----- profile look: the avatar being edited (saved with the profile's "Save") -----
@@ -3902,7 +4054,7 @@ var App = (function () {
       var want = location.hash.slice(1);             // a link may open a section directly: …/#friends, …/#settings
       if (/(^|&)tgWebApp/.test(want)) want = '';     // Telegram's own launch data, not a section
       if (invite && invite.toLowerCase() === me.username.toLowerCase()) inviteDrop();          // one's own link
-      go(invite ? 'friends' : want === 'friends' || want === 'settings' || want === 'screen' ? want : 'stats'); if (view !== 'friends' && view !== 'stats') loadLinks().catch(function () {});   // statistics read the links themselves, see drawAmong()
+      go(invite ? 'friends' : want === 'friends' || want === 'settings' || want === 'screen' || want === 'stats' ? want : 'home'); if (view !== 'friends' && view !== 'stats' && view !== 'home') loadLinks().catch(function () {});   // statistics read the links themselves, see drawAmong()
       clearInterval(noteTimer); noteTimer = setInterval(pollNotes, 180000); pollNotes();
       clearInterval(chatsTimer); chatsTimer = setInterval(function () { if (!document.hidden || bnOn()) loadChats(); }, 30000); loadChats();
       Api.rpc('is_owner').then(function (r) { if (me) $('ownerTab').hidden = r !== true; }, function () {});   /* the owner's tab: the server decides, and it answers the numbers to the owner only */
@@ -4015,6 +4167,7 @@ var App = (function () {
     $('pvPublic').addEventListener('change', function () { if (priv) { priv.public_profile = this.checked; drawPrivacy(); if (this.checked) say($('pvMsg'), L('Страница откроется для всех после нажатия «Сохранить».', 'The page becomes public once you press “Save”.', 'La page deviendra publique après « Enregistrer ».')); } });
     fancySel($('pvAdd'));
     $('scrPer').addEventListener('click', scrClick); $('scrProgs').addEventListener('click', scrClick);
+    $('v-home').addEventListener('click', homeClick);
     $('pvAddBtn').addEventListener('click', function () { var g = $('pvAdd').value; if (priv && g && priv.private_games.indexOf(g) < 0) { priv.private_games.push(g); drawPrivacy(); } });
     $('pvGames').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-x]'); if (b && priv) { priv.private_games.splice(+b.getAttribute('data-x'), 1); drawPrivacy(); } });
     $('pvSave').addEventListener('click', savePrivacy);
