@@ -56,7 +56,8 @@
 <script data-tg>
 // The site opened inside Telegram (as a mini app). Telegram's helper script is fetched only there: an ordinary visit never
 // touches telegram.org. Telegram names itself in the address (#tgWebAppData=…&tgWebAppVersion=…); the mark is kept for the
-// life of the window, because a reload may come without it. Nothing Telegram tells about the person is read or sent anywhere.
+// life of the window, because a reload may come without it. What Telegram tells about the person is sent to the server only
+// when they switch the bot's notifications on (tgOn).
 (function () {
   var KEY = 'gametime-tg', on = /(^#|&)tgWebApp(Data|Version|Platform)=/.test(location.hash) || !!window.TelegramWebviewProxy, wait = [];
   try { if (on) sessionStorage.setItem(KEY, '1'); else on = sessionStorage.getItem(KEY) === '1'; } catch (e) {}
@@ -871,7 +872,7 @@
     </div>
   </section>
   <section id="v-settings" class="modal" hidden><div class="mbox"><div class="mhead"><h2 data-en="Settings" data-fr="Paramètres">Настройки</h2><button type="button" class="ghost" id="setClose" aria-label="Закрыть / Close / Fermer">&#10005;</button></div>
-    <div class="setwrap"><div class="settabs" id="setTabs"><button type="button" data-t="profile" class="on" data-en="Profile" data-fr="Profil">Профиль</button><button type="button" data-t="look" data-en="Look and language" data-fr="Apparence et langue">Оформление и язык</button><button type="button" data-t="privacy" data-en="Privacy" data-fr="Confidentialité">Приватность</button><button type="button" data-t="sessions" data-en="My sessions" data-fr="Mes sessions">Мои сеансы</button><button type="button" data-t="discord">Discord</button><button type="button" data-t="tracker" data-en="Tracking program" data-fr="Programme de suivi">Программа учёта</button><button type="button" data-t="steam" hidden>Steam</button><button type="button" data-t="data" data-en="My data" data-fr="Mes données">Мои данные</button><button type="button" id="achBtn"><span data-en="Badges" data-fr="Badges">Достижения</span> <i class="badge" id="achN" hidden></i></button></div><div class="setpane" id="setPane">
+    <div class="setwrap"><div class="settabs" id="setTabs"><button type="button" data-t="profile" class="on" data-en="Profile" data-fr="Profil">Профиль</button><button type="button" data-t="look" data-en="Look and language" data-fr="Apparence et langue">Оформление и язык</button><button type="button" data-t="privacy" data-en="Privacy" data-fr="Confidentialité">Приватность</button><button type="button" data-t="sessions" data-en="My sessions" data-fr="Mes sessions">Мои сеансы</button><button type="button" data-t="discord">Discord</button><button type="button" data-t="telegram">Telegram</button><button type="button" data-t="tracker" data-en="Tracking program" data-fr="Programme de suivi">Программа учёта</button><button type="button" data-t="steam" hidden>Steam</button><button type="button" data-t="data" data-en="My data" data-fr="Mes données">Мои данные</button><button type="button" id="achBtn"><span data-en="Badges" data-fr="Badges">Достижения</span> <i class="badge" id="achN" hidden></i></button></div><div class="setpane" id="setPane">
     <div class="card form on" data-t="profile">
       <h2 data-en="Profile" data-fr="Profil">Профиль</h2>
       <div class="h2s" id="setUser"></div>
@@ -890,6 +891,12 @@
       </div>
       <div class="row" style="margin-top:16px"><button class="btn" type="button" id="setSave" data-en="Save" data-fr="Enregistrer">Сохранить</button></div>
       <div class="msg" id="setMsg" role="status"></div>
+    </div>
+    <div class="card form" id="tgCard" data-t="telegram">
+      <h2>Telegram</h2>
+      <div class="h2s" data-en="The bot @agcount_bot writes to you when a friend starts playing or somebody asks to be your friend, and sends the week’s totals on Mondays. At night messages come without a sound." data-fr="Le bot @agcount_bot vous écrit quand un ami commence à jouer ou quand quelqu’un veut vous ajouter en ami, et envoie le bilan de la semaine le lundi. La nuit, les messages arrivent sans son.">Бот @agcount_bot напишет, когда друг начал играть или кто-то хочет добавить вас в друзья, а по понедельникам пришлёт итоги недели. Ночью сообщения приходят без звука.</div>
+      <div id="tgBox"></div>
+      <div class="msg" id="tgMsg" role="status"></div>
     </div>
     <div class="card form" id="discCard" data-t="discord">
       <h2>Discord</h2>
@@ -2737,6 +2744,37 @@ var App = (function () {
     }).join('') + (d.gone.length ? '<details class="setfold"><summary><span class="link">' + L('Убранные: ', 'Taken off: ', 'Retirés : ') + d.gone.length + '</span></summary><div class="h2s" style="margin:8px 0 0">' + L('Часы этих учётных записей нигде не считаются. Вернуть можно в любой момент — прибавленные игры тоже вернутся.', 'The hours of these accounts are not counted anywhere. You can put one back at any time — the games added from it come back too.', 'Les heures de ces comptes ne sont comptées nulle part. Vous pouvez en remettre un à tout moment — les jeux ajoutés reviennent aussi.') + '</div>' +
       d.gone.map(function (a) { return '<div class="stgone"><b>' + esc(steamName(a)) + '</b><button type="button" class="ghost" data-on="' + a.account + '">' + L('Вернуть', 'Put back', 'Remettre') + '</button></div>'; }).join('') + '</details>' : '');
   }
+  // ----- notifications from the Telegram bot: switched on inside Telegram, where Telegram signs who is asking; the database checks that -----
+  var tgData = null;                                      // { ready, link: { name, play, request, week, blocked } | null }
+  function fillTg() { say($('tgMsg'), ''); tgDraw(); Api.rpc('tg_state').then(function (d) { tgData = d; tgDraw(); }, function () { $('tgBox').innerHTML = '<div class="empty">' + L('Не удалось загрузить.', 'Could not load.', 'Impossible de charger.') + '</div>'; }); }
+  function tgDraw() {
+    var d = tgData, box = $('tgBox'), l = d && d.link, h = '';
+    if (!d) { box.innerHTML = '<div class="empty">' + L('Загрузка…', 'Loading…', 'Chargement…') + '</div>'; return; }
+    if (!d.ready && !l) { box.innerHTML = '<div class="empty">' + L('Уведомления скоро заработают: бот ещё настраивается.', 'Notifications will work soon: the bot is still being set up.', 'Les notifications arrivent bientôt : le bot est en cours de configuration.') + '</div>'; return; }
+    function tick(k, text) { return '<label class="check"><input type="checkbox" data-tgk="' + k + '"' + (l[k] ? ' checked' : '') + '><span>' + text + '</span></label>'; }
+    var on = '<button type="button" class="btn" data-tgdo="on">' + (l ? L('Включить снова', 'Switch on again', 'Réactiver') : L('Включить уведомления', 'Switch notifications on', 'Activer les notifications')) + '</button>';
+    var go = '<a class="btn" style="text-decoration:none;display:inline-block" target="_blank" rel="noopener" href="https://t.me/agcount_bot?startapp=notify">' + L('Включить в Telegram', 'Switch on in Telegram', 'Activer dans Telegram') + '</a><div class="h2s" style="margin:8px 0 0">' + L('Откроется бот: войдите там в AGCOUNT и нажмите «Включить уведомления».', 'The bot opens: sign in to AGCOUNT there and press “Switch notifications on”.', 'Le bot s’ouvre : connectez-vous à AGCOUNT et appuyez sur « Activer les notifications ».') + '</div>';
+    if (l) h = '<div class="h2s">' + L('Сообщения приходят в Telegram: ', 'Messages go to Telegram: ', 'Les messages arrivent sur Telegram : ') + '<b>' + esc(l.name || '—') + '</b></div>' +
+      (l.blocked ? '<div class="h2s" style="color:var(--bad)">' + L('Бот остановлен в Telegram, поэтому сообщения не доходят.', 'The bot is stopped in Telegram, so messages do not arrive.', 'Le bot est arrêté dans Telegram : les messages n’arrivent pas.') + '</div><div>' + (TG.on ? on : go) + '</div>' : '') +
+      tick('play', L('Друг начал играть', 'A friend started playing', 'Un ami commence à jouer')) + tick('request', L('Заявка в друзья', 'A friend request', 'Une demande d’ami')) + tick('week', L('Итоги недели, по понедельникам', 'The week’s totals, on Mondays', 'Le bilan de la semaine, le lundi')) +
+      '<div class="row" style="margin-top:16px"><button type="button" class="ghost" data-tgdo="off">' + L('Отвязать Telegram', 'Unlink Telegram', 'Dissocier Telegram') + '</button></div>';
+    else h = TG.on ? on : go;
+    box.innerHTML = h;
+  }
+  function tgRun(job) {
+    say($('tgMsg'), L('Сохраняю…', 'Saving…', 'Enregistrement…'));
+    return job.then(function (d) { tgData = d; tgDraw(); say($('tgMsg'), L('Сохранено', 'Saved', 'Enregistré'), 'good'); },
+      function (e) { tgDraw(); say($('tgMsg'), /tg_bad_sign/.test(e.message) ? L('Telegram не подтвердил вход. Закройте мини-приложение и откройте его снова.', 'Telegram did not confirm who you are. Close the mini app and open it again.', 'Telegram n’a pas confirmé votre identité. Fermez la mini-application et rouvrez-la.') : L('Не получилось: ', 'That did not work: ', 'Cela n’a pas fonctionné : ') + e.message, 'bad'); });
+  }
+  function tgOn() {
+    var W = TG.app, zone = ''; try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    if (!W || !W.initData) { say($('tgMsg'), L('Откройте сайт через бота @agcount_bot и попробуйте ещё раз.', 'Open the site through the bot @agcount_bot and try again.', 'Ouvrez le site via le bot @agcount_bot et réessayez.'), 'bad'); return; }
+    function link() { tgRun(Api.rpc('tg_link', { p_init: W.initData, p_lang: LANG, p_tz: zone })); }
+    if (!TG.ok('6.9')) { link(); return; }
+    W.requestWriteAccess(function (yes) { if (yes) link(); else say($('tgMsg'), L('Без разрешения писать вам бот не сможет присылать сообщения.', 'Without your permission the bot cannot send you messages.', 'Sans votre autorisation, le bot ne peut pas vous écrire.'), 'bad'); });
+  }
+  function tgClick(e) { var b = e.target.closest && e.target.closest('[data-tgdo]'); if (!b) return; if (b.getAttribute('data-tgdo') === 'on') tgOn(); else tgRun(Api.rpc('tg_unlink')); }
+  function tgPick(e) { var k = e.target.getAttribute('data-tgk'), p = { p_play: null, p_request: null, p_week: null, p_lang: LANG }; if (!k) return; p['p_' + k] = e.target.checked; tgRun(Api.rpc('tg_set', p)); }
   function fillSteam() { say($('stMsg'), ''); loadSteam(true).then(drawSteam); }
   function steamPick(e) {                                 // in the settings: a dot picks the main account, a tick adds a game's hours
     var t = e.target, msg = $('stMsg');
@@ -3424,12 +3462,13 @@ var App = (function () {
       soft(everyRow('screen_time?select=device,day,program,seconds,is_game&user_id=eq.' + me.id + '&order=day.asc,program.asc,device.asc')),
       soft(everyRow('chat_messages?select=chat_id,body,created_at&user_id=eq.' + me.id + '&order=id.asc')),
       soft(Api.get('steam_accounts?select=account,name,main,hidden,seen_at&user_id=eq.' + me.id + '&order=account.asc')),
-      soft(everyRow('steam_time?select=account,app,minutes,added,updated_at&user_id=eq.' + me.id + '&order=account.asc,app.asc'))
+      soft(everyRow('steam_time?select=account,app,minutes,added,updated_at&user_id=eq.' + me.id + '&order=account.asc,app.asc')),
+      soft(Api.rpc('tg_state'))
     ]).then(function (r) {
       var u = Api.user() || {};
       saveFile(name + '.json', JSON.stringify({
         service: 'AGCOUNT', exported_at: new Date().toISOString(), account: { id: me.id, email: u.email || null },
-        profile: (r[0] || [])[0] || null, sessions: r[1], games: r[2] || [], friendships: r[3] || [], settings: ((r[4] || [])[0] || {}).data || null, feedback: r[5] || [], feedback_replies: r[6] || [], screen_time: r[7] || [], chat_messages: r[8] || [], steam_accounts: r[9] || [], steam_time: r[10] || []
+        profile: (r[0] || [])[0] || null, sessions: r[1], games: r[2] || [], friendships: r[3] || [], settings: ((r[4] || [])[0] || {}).data || null, feedback: r[5] || [], feedback_replies: r[6] || [], screen_time: r[7] || [], chat_messages: r[8] || [], steam_accounts: r[9] || [], steam_time: r[10] || [], telegram: (r[11] || {}).link || null
       }, null, 2), 'application/json');
       return r[1].length;
     });
@@ -3468,6 +3507,10 @@ var App = (function () {
       if (t) {
         q.delete('tgWebAppStartParam'); var rest2 = q.toString(); history.replaceState(null, '', location.pathname + (rest2 ? '?' + rest2 : '') + location.hash);
         sessionStorage.setItem('gametime-invite', t[1]);
+      }
+      if (q.get('tgWebAppStartParam') === 'notify') {       // the button in the settings: t.me/<bot>?startapp=notify opens the same settings inside Telegram
+        q.delete('tgWebAppStartParam'); var rest3 = q.toString(); history.replaceState(null, '', location.pathname + (rest3 ? '?' + rest3 : '') + location.hash);
+        sessionStorage.setItem('gametime-tgnote', '1');
       }
       invite = sessionStorage.getItem('gametime-invite') || '';
     } catch (e) { invite = ''; }
@@ -4172,7 +4215,7 @@ var App = (function () {
   }
 
   function fillSettings() {
-    fillSessions(); fillSteam();
+    fillSessions(); fillSteam(); fillTg();
     fillLook(); fillNews(); delShow(false); say($('expMsg'), '');
     var mail = (Api.user() && Api.user().email) || '', mailTip = L('Показать или скрыть почту', 'Show or hide the e-mail', 'Afficher ou masquer l’e-mail');   // the e-mail: its first two signs are plain, the rest is blurred until clicked
     $('setUser').innerHTML = esc(L('Имя пользователя: @', 'User name: @', 'Nom d’utilisateur : @') + me.username) + (mail ? ' · <button type="button" class="mailhide" title="' + esc(mailTip) + '" aria-label="' + esc(mailTip) + '">' + esc(mail.slice(0, 2)) + '<span class="blur">' + esc(mail.slice(2)) + '</span></button>' : '') + esc(L(' · имя пользователя не меняется', ' · the user name cannot be changed', ' · le nom d’utilisateur ne peut pas être modifié'));
@@ -4291,7 +4334,7 @@ var App = (function () {
     }, function () { showAuth(); $('authErr').textContent = L('Ссылка из письма устарела или уже использована. Запросите письмо ещё раз.', 'The link from the message is out of date or already used. Ask for the message again.', 'Le lien du message est périmé ou déjà utilisé. Demandez de nouveau le message.'); });
   }
 
-  function showAuth() { priv = null; closeWin(); openChat(false); clearInterval(chatsTimer); clearInterval(chatTimer); chatRows = []; chatId = null; cv = 'list'; $('fabLN').hidden = true; $('grpPanel').hidden = true; sessRows = null; clearInterval(noteTimer); openNotes(false); $('bellN').hidden = true; priv = null; lastSoc = null; grpSel = -1; grpEdit = false; noteLive = []; inviteNote(); cacheWipe(); offline(false); $('tour').hidden = true; $('ownerTab').hidden = true; me = null; watching = null; steamAcc = null; steamJob = null; libData = null; libGame = null; prefs = { fav: [], hidden: [] }; prefsFor = null; prefsOK = false; $('main').hidden = true; $('auth').hidden = false; setMode(mode); }
+  function showAuth() { priv = null; closeWin(); openChat(false); clearInterval(chatsTimer); clearInterval(chatTimer); chatRows = []; chatId = null; cv = 'list'; $('fabLN').hidden = true; $('grpPanel').hidden = true; sessRows = null; clearInterval(noteTimer); openNotes(false); $('bellN').hidden = true; priv = null; lastSoc = null; grpSel = -1; grpEdit = false; noteLive = []; inviteNote(); cacheWipe(); offline(false); $('tour').hidden = true; $('ownerTab').hidden = true; me = null; watching = null; steamAcc = null; steamJob = null; tgData = null; libData = null; libGame = null; prefs = { fav: [], hidden: [] }; prefsFor = null; prefsOK = false; $('main').hidden = true; $('auth').hidden = false; setMode(mode); }
   function start() {
     var u = Api.user(); if (!u) { showAuth(); return Promise.resolve(); }
     return Api.alive().then(function (ok) { if (!ok) { showAuth(); return; } return openProfile(u); });
@@ -4315,6 +4358,8 @@ var App = (function () {
       if (/(^|&)tgWebApp/.test(want)) want = '';     // Telegram's own launch data, not a section
       if (invite && invite.toLowerCase() === me.username.toLowerCase()) inviteDrop();          // one's own link
       go(invite ? 'friends' : want === 'friends' || want === 'settings' || want === 'screen' || want === 'stats' ? want : 'home'); if (view !== 'friends' && view !== 'stats' && view !== 'home') loadLinks().catch(function () {});   // statistics read the links themselves, see drawAmong()
+      var tgNote = false; try { tgNote = sessionStorage.getItem('gametime-tgnote') === '1'; sessionStorage.removeItem('gametime-tgnote'); } catch (e) {}
+      if (tgNote) { go('settings'); setTab('telegram'); }
       clearInterval(noteTimer); noteTimer = setInterval(pollNotes, 180000); pollNotes();
       clearInterval(chatsTimer); chatsTimer = setInterval(function () { if (!document.hidden || bnOn()) loadChats(); }, 30000); loadChats();
       Api.rpc('is_owner').then(function (r) { if (me) $('ownerTab').hidden = r !== true; }, function () {});   /* the owner's tab: the server decides, and it answers the numbers to the owner only */
@@ -4323,7 +4368,7 @@ var App = (function () {
         var fresh = false; try { fresh = localStorage.getItem('gametime-newacc') === '1'; localStorage.removeItem('gametime-newacc'); } catch (e) {}
         if (fresh && !prefs.news) { prefs.news = NEWS[0].id; savePrefs(); }          // a new account has nothing to catch up on
         newsBadge(); if (view === 'news') fillNews();
-        if (!prefs.tour && !want && !invite) openTour();
+        if (!prefs.tour && !want && !invite && !tgNote) openTour();
       });
     }).catch(function (e) {
       if (!Api.user()) { showAuth(); return; }
@@ -4434,6 +4479,7 @@ var App = (function () {
     $('sessList').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-s]'); if (b) endSession(+b.getAttribute('data-s')); });
     $('sessOthers').addEventListener('click', endOthers);
     $('sessReload').addEventListener('click', function () { fillSessions(); });
+    $('tgBox').addEventListener('click', tgClick); $('tgBox').addEventListener('change', tgPick);
     $('stAcc').addEventListener('change', steamPick); $('stAcc').addEventListener('click', steamHide);
     $('pvCopy').addEventListener('click', function () { copyFrom($('pvLink'), $('pvMsg')); });
     $('pvLink').addEventListener('focus', function () { this.select(); });
