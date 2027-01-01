@@ -233,6 +233,7 @@
   .cal i:not(.no):hover { outline: 2px solid var(--ink); outline-offset: -1px; }
   .c1 { background: color-mix(in srgb, var(--gold) 28%, transparent) !important; } .c2 { background: color-mix(in srgb, var(--gold) 50%, transparent) !important; }
   .c3 { background: color-mix(in srgb, var(--gold) 74%, transparent) !important; } .c4 { background: var(--gold) !important; }
+  .cal i.fut { background: none; box-shadow: inset 0 0 0 1px var(--hover); } #calYears { flex: none; width: auto; } #calYears button { flex: none; width: auto; min-width: 0; padding: 6px 12px; }
   .calleg { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 10px; color: var(--ink2); font-size: 13.5px; } .calleg i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; background: var(--hover); }
   .evi { flex: none; width: 34px; height: 34px; border-radius: 10px; background: var(--raise); color: var(--gold); display: flex; align-items: center; justify-content: center; }
   @media (max-width: 700px) { .heroin { gap: 14px; padding: 16px; } .heropic { width: 100%; } .herog { font-size: 24px; } .heronum b { font-size: 22px; } }
@@ -762,7 +763,7 @@
       </div>
       <div class="card topg"><h2 data-en="Games in the period" data-fr="Jeux sur la période">Игры за период</h2><div id="topGames"></div></div>
       </div>
-      <div class="card gap" id="calCard"><h2 data-en="The year by days" data-fr="L’année jour par jour">Календарь активности</h2><div class="h2s" id="calSub"></div><div class="calwrap" id="calBox"></div><div class="calleg" id="calLeg"></div></div>
+      <div class="card gap" id="calCard"><div class="goalh"><h2 data-en="The year by days" data-fr="L’année jour par jour">Календарь активности</h2><div class="filters" id="calYears" style="margin:0"></div></div><div class="h2s" id="calSub"></div><div class="calwrap" id="calBox"></div><div class="calleg" id="calLeg"></div></div>
       <div class="card gap among" id="among" hidden><h2 data-en="Among friends this week" data-fr="Parmi les amis cette semaine">Среди друзей за неделю</h2><div id="amongList"></div><button type="button" class="ghost" id="amongGo" data-en="Compare in detail" data-fr="Comparer en détail">Сравнить подробно</button></div>
       <div class="card gap"><h2 data-en="Games" data-fr="Jeux">Игры</h2><div class="h2s" id="gamesSub"></div><div id="games"></div>
         <details class="guide" id="addGuide">
@@ -1542,8 +1543,15 @@ var Report = (function () {
     return '<svg class="spark" viewBox="0 0 100 30" preserveAspectRatio="none" role="img" aria-label="' + title + '"><title>' + title + '</title><path class="ar" d="M0 30L' + p + 'L100 30Z"/><path class="ln" d="M' + p + '"/></svg>';
   }
   // the last 53 weeks, one square a day: the more hours, the stronger the colour; days before the tracking began are only outlined
+  $('calYears').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('button'); if (b && calArgs) { calYear = +b.getAttribute('data-y'); drawCal(calArgs[0], calArgs[1]); } });
+  var calYear = 0, calArgs = null;                      // 0 = the year that is going on
   function drawCal(today, first) {
-    var per = {}, start = addDays(today, -((today.getDay() + 6) % 7) - 52 * 7), d0 = sod(first), tips = [], h = '', played = 0, known = 0, sum = 0, lastM = -1, i, w;
+    var nowY = today.getFullYear(), y0 = Math.min(first.getFullYear(), nowY); if (calYear < y0 || calYear >= nowY) calYear = 0;
+    calArgs = [today, first];
+    var Y = calYear || nowY, jan = new Date(Y, 0, 1), dec = new Date(Y, 11, 31), start = addDays(jan, -((jan.getDay() + 6) % 7)), W = Math.ceil((Math.round((dec - start) / 864e5) + 1) / 7);
+    var per = {}, d0 = sod(first), tips = [], h = '', played = 0, known = 0, sum = 0, i, w, yb = '';
+    for (i = y0; i <= nowY && y0 < nowY; i++) yb += '<button type="button" data-y="' + i + '"' + (i === Y ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + i + '</button>';
+    $('calYears').innerHTML = yb;
     S.forEach(function (x) {
       for (var d = sod(x.s); d < x.e; d = addDays(d, 1)) {
         var sec = (Math.min(x.e, addDays(d, 1)) - Math.max(x.s, d)) / 1000, k = dkey(d), o = per[k] || (per[k] = { t: 0, g: {} });
@@ -1551,11 +1559,12 @@ var Report = (function () {
       }
     });
     for (i = 0; i < 7; i += 2) h += '<span style="grid-row:' + (i + 2) + ';grid-column:1">' + WD[i] + '</span>';
-    for (w = 0; w < 53; w++) {
+    for (w = 0; w < W; w++) {
       var mon = addDays(start, w * 7);
-      if (mon.getMonth() !== lastM) { if (w < 51 && (w > 0 || mon.getDate() < 15)) h += '<span style="grid-row:1;grid-column:' + (w + 2) + '">' + mon.toLocaleDateString(LANG, { month: 'short' }).replace('.', '') + '</span>'; lastM = mon.getMonth(); }
       for (i = 0; i < 7; i++) {
-        var day = addDays(mon, i); if (day > today) break;
+        var day = addDays(mon, i); if (day < jan || day > dec) continue;
+        if (day.getDate() === 1) h += '<span style="grid-row:1;grid-column:' + (w + 2) + '">' + day.toLocaleDateString(LANG, { month: 'short' }).replace('.', '') + '</span>';
+        if (day > today) { h += '<i class="fut" style="grid-row:' + (i + 2) + ';grid-column:' + (w + 2) + '"></i>'; continue; }
         var o = per[dkey(day)], t = o ? o.t : 0, no = day < d0, rows = '';
         if (!no) { known++; sum += t; if (t > 0) played++; }
         if (o) { var gs = Object.keys(o.g).sort(function (a, b) { return o.g[b] - o.g[a]; });
@@ -1565,9 +1574,9 @@ var Report = (function () {
         tips.push('<b>' + dm(day) + '.' + day.getFullYear() + ', ' + WDL[i] + '</b>' + (rows || '<span class="muted">' + (no ? L('учёт ещё не вёлся', 'not tracked yet', 'pas encore suivi') : L('игр не было', 'no games', 'aucun jeu')) + '</span>'));
       }
     }
-    var box = $('calBox'); box.innerHTML = '<div class="cal" style="--w:53">' + h + '</div>'; box.scrollLeft = box.scrollWidth;
+    var box = $('calBox'); box.innerHTML = '<div class="cal" style="--w:' + W + '">' + h + '</div>'; box.scrollLeft = Y < nowY ? box.scrollWidth : box.scrollWidth * (today - jan) / (dec - jan) - box.clientWidth / 2;
     bindTips(box, tips, 'i');
-    $('calSub').textContent = L('Последние 12 месяцев · дней с играми: ' + played + ' из ' + known + ' · всего ', 'The last 12 months · days with games: ' + played + ' of ' + known + ' · total ', '12 derniers mois · jours avec jeux : ' + played + ' sur ' + known + ' · total ') + fmt(sum);
+    $('calSub').textContent = L(Y + ' год · дней с играми: ' + played + ' из ' + known + ' · всего ', Y + ' · days with games: ' + played + ' of ' + known + ' · total ', Y + ' · jours avec jeux : ' + played + ' sur ' + known + ' · total ') + fmt(sum);
     $('calLeg').innerHTML = [['', L('не играли', 'not played', 'pas joué')], ['c1', L('до 1 ч', 'under 1 h', 'moins de 1 h')], ['c2', L('1–2 ч', '1–2 h', '1–2 h')], ['c3', L('2–4 ч', '2–4 h', '2–4 h')], ['c4', L('от 4 ч', '4 h or more', '4 h et plus')]].map(function (c) { return '<span><i class="' + c[0] + '"></i>' + c[1] + '</span>'; }).join('');
   }
   function bindTips(root, tips, sel) {
@@ -3219,6 +3228,11 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 86, d: '01.01.2027', t: ['Календарь активности начал 2027 год', 'The activity calendar starts 2027', 'Le calendrier d’activité commence 2027'], items: [
+      ['Календарь в «Статистике» теперь показывает год целиком, с 1 января по 31 декабря, и считает дни и часы за него. Прошлые годы открываются кнопками над календарём.',
+       'The calendar in “Statistics” now shows a whole year, from 1 January to 31 December, and counts its days and hours. Earlier years open with the buttons above the calendar.',
+       'Le calendrier des « Statistiques » montre désormais une année entière, du 1er janvier au 31 décembre, et en compte les jours et les heures. Les années précédentes s’ouvrent avec les boutons au-dessus du calendrier.']
+    ] },
     { id: 85, d: '01.01.2027', t: ['Островки плавно увеличиваются под курсором', 'Cards grow smoothly under the cursor', 'Les cartes grandissent doucement sous le curseur'], items: [
       ['Островок больше не пружинит: он немного увеличивается и остаётся таким, пока на нём курсор мыши.',
        'A card no longer springs: it grows a little and stays so while the mouse is on it.',
