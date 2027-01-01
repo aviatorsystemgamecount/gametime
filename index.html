@@ -482,6 +482,7 @@
   html[data-glass] .lockbox { animation: pop .3s cubic-bezier(.2,.7,.2,1); } html[data-glass] .fab:not([hidden]) { animation: bump .35s cubic-bezier(.2,.7,.2,1); }
   html[data-glass] .modal.out { animation: fadeout .17s ease-in forwards; pointer-events: none; } html[data-glass] .modal.out > .mbox { animation: popout .17s ease-in forwards; }
   html[data-glass] :is(.chat, .notes).out { animation: popout .16s ease-in forwards; pointer-events: none; }
+  html[data-glass] .droppanel.ghost { animation: popout .16s ease-in forwards; pointer-events: none; z-index: 40; }   /* the fading copy of a closed drop-down list */
   @media (prefers-reduced-motion: reduce) { html[data-glass] *, html[data-glass] *::before { animation: none !important; transition: none !important; } html[data-glass] .game:hover { transform: none; } }
   /* ===== the type: Windows 11's own variable Segoe (falls back to the system font elsewhere), a notch heavier than regular so that it reads
      firmly on glass; headings and figures heavier still */
@@ -957,6 +958,32 @@ function hx(e, frame) {
   return frame ? '<svg class="hx fr" viewBox="0 0 32 32" aria-hidden="true"><path class="f" d="M16 1.500l12.600 7.250v14.500L16 30.500 3.400 23.250V8.750z"/><g transform="translate(6.400 6.400) scale(.8)">' + g + '</g></svg>'
                : '<svg class="hx" viewBox="0 0 24 24" aria-hidden="true">' + g + '</svg>';
 }
+// a panel that is closed fades away first (class "out") and is hidden a moment later; without the glass look it is hidden at once
+function softHide(el) {
+  if (el.hidden || el.classList.contains('out')) return;
+  if (!document.documentElement.hasAttribute('data-glass')) { el.hidden = true; return; }
+  el.classList.add('out'); el._out = setTimeout(function () { el.classList.remove('out'); el.hidden = true; }, 170);
+}
+function softShow(el) { clearTimeout(el._out); el.classList.remove('out'); el.hidden = false; }
+// drop-down lists leave softly too. They are drawn anew on every change, so: what was open before a click or a key and is gone after it fades away as a copy
+(function () {
+  function open() { return Array.prototype.filter.call(document.querySelectorAll('.droppanel:not(.ghost)'), function (p) { return !p.hidden && p.offsetParent !== null; }); }
+  function watch() {
+    if (!document.documentElement.hasAttribute('data-glass')) return;
+    var was = open().map(function (p) { var cs = getComputedStyle(p); return { r: p.getBoundingClientRect(), c: p.cloneNode(true), bg: cs.backgroundColor, rad: cs.borderRadius }; });
+    if (!was.length) return;
+    setTimeout(function () {
+      var now = open().map(function (p) { return p.getBoundingClientRect(); });
+      was.forEach(function (w) {
+        if (now.some(function (r) { return Math.abs(r.left - w.r.left) < 2 && Math.abs(r.top - w.r.top) < 2; })) return;   // still open (drawn anew in the same place)
+        var g = w.c; g.hidden = false; g.className = 'droppanel ghost'; g.setAttribute('aria-hidden', 'true');
+        g.style.cssText = 'position:fixed;left:' + w.r.left + 'px;top:' + w.r.top + 'px;width:' + w.r.width + 'px;height:' + w.r.height + 'px;min-width:0;max-height:none;overflow:hidden;margin:0;background-color:' + w.bg + ';border-radius:' + w.rad + ';';
+        document.body.appendChild(g); setTimeout(function () { if (g.parentNode) g.parentNode.removeChild(g); }, 180);
+      });
+    }, 0);
+  }
+  document.addEventListener('click', watch, true); document.addEventListener('keydown', watch, true);
+})();
 function pad(n) { return (n < 10 ? '0' : '') + n; }
 function sod(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
 function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
@@ -2360,6 +2387,10 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 62, d: '01.01.2027', t: ['Плавное закрытие везде', 'Soft closing everywhere', 'Une fermeture en douceur partout'], items: [
+      ['Окно уведомлений, панель чатов и групп и все выпадающие списки (период, сортировка, язык, выбор игры) теперь тоже закрываются плавно, а не пропадают мгновенно.',
+       'The notifications window, the chats and groups panel and every drop-down list (period, sorting, language, choice of a game) now close softly too, instead of vanishing at once.',
+       'La fenêtre des notifications, le panneau des discussions et des groupes et toutes les listes déroulantes (période, tri, langue, choix d’un jeu) se ferment désormais en douceur, au lieu de disparaître d’un coup.'] ] },
     { id: 61, d: '01.01.2027', t: ['Всё в движении', 'Everything moves', 'Tout est en mouvement'], items: [
       ['Каждое действие теперь отзывается движением: кнопка слегка «проседает» при нажатии, цвета и рамки меняются плавно, разделы настроек, палитры, списки и сообщения мягко появляются, а окна при закрытии плавно исчезают.',
        'Every action now answers with a movement: a button sinks a little when pressed, colours and frames change softly, settings sections, palettes, lists and messages rise into place, and windows fade away when closed.',
@@ -2944,7 +2975,7 @@ var App = (function () {
   }
   function closePanel() { grpEdit = false; cv = 'list'; chatId = null; clearInterval(chatTimer); drawPanel(); chatMark(); }
   function drawPanel() {
-    var panel = $('grpPanel'), fr = friendIds(), G = groups(); panel.hidden = !grpEdit; if (!grpEdit) return;
+    var panel = $('grpPanel'), fr = friendIds(), G = groups(); if (grpEdit) softShow(panel); else softHide(panel); if (!grpEdit) return;
     if (cv === 'chat') { drawChat(); return; }
     if (cv === 'add') {
       var c0 = chatOf(chatId);
@@ -3096,7 +3127,7 @@ var App = (function () {
       : '<div class="empty" style="padding:18px 8px">' + L('Пока ничего нового', 'Nothing new yet', 'Rien de nouveau pour l’instant') + '</div>';
   }
   function openNotes(on) {
-    var p = $('notes'); p.hidden = !on; if (!on || !me) return;
+    var p = $('notes'); if (on) softShow(p); else softHide(p); if (!on || !me) return;
     $('bnOn').checked = bnOn(); say($('bnMsg'), '');
     drawNotes();                                            // shown with their "new" marks, and counted as looked at from now on
     var st = noteStore(); noteList.forEach(function (n) { if (st.seen.indexOf(n.k) < 0) st.seen.push(n.k); n.fresh = false; }); noteKeep(st);
