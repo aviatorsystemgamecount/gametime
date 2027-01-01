@@ -173,7 +173,11 @@
   .avabox { display: flex; gap: 14px; align-items: flex-start; } .avabox .ava { margin: 0; }
   .avapick { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
   .avapick button { width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--border); background: transparent; font-size: 20px; line-height: 1; cursor: pointer; padding: 0; }
-  details.avamore { margin-bottom: 8px; } details.avamore > summary { cursor: pointer; user-select: none; padding: 4px 0; } details.avamore[open] > summary { margin-bottom: 8px; }   /* the icons and colours of the avatar are folded until asked for */
+  /* profile: the avatar stands top left, the name and "about me" to its right; a click on the avatar opens its icons and colours below */
+  .avabtn { padding: 0; border: 0; background: none; border-radius: 50%; cursor: pointer; flex: none; line-height: 0; } .avabtn .ava { transition: box-shadow .15s; }
+  .avabtn:hover .ava, .avabtn:focus-visible .ava, .avabtn[aria-expanded="true"] .ava { box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 45%, transparent); } .avabtn:focus-visible { outline: none; }
+  .avaside { flex: 1 1 0; min-width: 0; } .form .avaside > .l:first-child { margin-top: 0; }
+  #avaMore { margin-top: 14px; } #avaMore[hidden] { display: none; }
   .avapick button:hover { background: var(--hover); } .avapick button.on { border-color: var(--gold); box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold) 35%, transparent); }
   .avahex { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 14.5px; color: var(--ink2); cursor: pointer; }
   .chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); border-radius: 999px; padding: 3px 6px 3px 12px; font-size: 14.5px; }
@@ -614,19 +618,18 @@
     <div class="card form">
       <h2 data-en="Profile" data-fr="Profil">Профиль</h2>
       <div class="h2s" id="setUser"></div>
-      <label class="l" for="setName" data-en="Display name (optional)" data-fr="Nom affiché (facultatif)">Отображаемое имя (необязательно)</label>
-      <input class="field" id="setName" type="text" maxlength="40" autocomplete="nickname" style="width:100%;max-width:340px">
-      <label class="l" for="setBio" data-en="About me (optional, up to 160 characters)" data-fr="À propos de moi (facultatif, 160 caractères max.)">О себе (необязательно, до 160 знаков)</label>
-      <input class="field" id="setBio" type="text" maxlength="160" style="width:100%;max-width:560px">
-      <div class="l" data-en="Avatar" data-fr="Avatar">Аватар</div>
-      <div class="avabox"><span id="avaPrev"></span><div style="min-width:0">
-        <details class="avamore"><summary><span class="link" data-en="Choose an icon and a colour" data-fr="Choisir une icône et une couleur">Выбрать иконку и цвет</span></summary>
-        <div class="avapick" id="avaEmoji"></div>
-        <div class="avahex" id="avaColor"><button type="button" id="avaHex" aria-label="Цвет фона / Background colour / Couleur de fond"></button><span data-en="Background colour — click the circle to open the palette" data-fr="Couleur de fond — cliquez sur le rond pour ouvrir la palette">Цвет фона — нажмите на кружок, чтобы открыть палитру</span></div>
-        <div class="avapal" id="avaPal" hidden><div id="palSV"><i id="palDot"></i></div><input type="range" id="palHue" min="0" max="360" value="0" aria-label="Оттенок / Hue / Teinte"><input class="field" id="palHexT" type="text" maxlength="7" spellcheck="false" autocomplete="off" aria-label="HEX"></div>
-        </details>
-        <div class="row"><button type="button" class="ghost" id="avaUp" data-en="Upload a picture" data-fr="Importer une image">Загрузить картинку</button><button type="button" class="ghost" id="avaLetter" data-en="First letter of the name" data-fr="Première lettre du nom">Первая буква имени</button><input type="file" id="avaFile" accept="image/png,image/jpeg,image/webp" hidden></div>
+      <div class="avabox"><button type="button" class="avabtn" id="avaPrev" aria-expanded="false" aria-controls="avaMore" title="Изменить аватар / Change the avatar / Changer l’avatar" aria-label="Изменить аватар / Change the avatar / Changer l’avatar"></button><div class="avaside">
+        <label class="l" for="setName" data-en="Display name" data-fr="Nom affiché">Отображаемое имя</label>
+        <input class="field" id="setName" type="text" maxlength="40" required autocomplete="nickname" style="width:100%;max-width:340px">
+        <label class="l" for="setBio" data-en="About me (optional, up to 160 characters)" data-fr="À propos de moi (facultatif, 160 caractères max.)">О себе (необязательно, до 160 знаков)</label>
+        <input class="field" id="setBio" type="text" maxlength="160" style="width:100%;max-width:560px">
       </div></div>
+      <div id="avaMore" hidden>
+      <div class="avapick" id="avaEmoji"></div>
+      <div class="avahex" id="avaColor"><button type="button" id="avaHex" aria-label="Цвет фона / Background colour / Couleur de fond"></button><span data-en="Background colour — click the circle to open the palette" data-fr="Couleur de fond — cliquez sur le rond pour ouvrir la palette">Цвет фона — нажмите на кружок, чтобы открыть палитру</span></div>
+      <div class="avapal" id="avaPal" hidden><div id="palSV"><i id="palDot"></i></div><input type="range" id="palHue" min="0" max="360" value="0" aria-label="Оттенок / Hue / Teinte"><input class="field" id="palHexT" type="text" maxlength="7" spellcheck="false" autocomplete="off" aria-label="HEX"></div>
+      <div class="row"><button type="button" class="ghost" id="avaUp" data-en="Upload a picture" data-fr="Importer une image">Загрузить картинку</button><button type="button" class="ghost" id="avaLetter" data-en="First letter of the name" data-fr="Première lettre du nom">Первая буква имени</button><input type="file" id="avaFile" accept="image/png,image/jpeg,image/webp" hidden></div>
+      </div>
       <div class="row" style="margin-top:16px"><button class="btn" type="button" id="setSave" data-en="Save" data-fr="Enregistrer">Сохранить</button></div>
       <div class="msg" id="setMsg" role="status"></div>
     </div>
@@ -2156,13 +2159,25 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
-    { id: 50, d: '01.01.2027', t: ['Ответы на обратную связь', 'Replies to your feedback', 'Des réponses à vos avis'], items: [
+    { id: 53, d: '01.01.2027', t: ['Ответы на обратную связь', 'Replies to your feedback', 'Des réponses à vos avis'], items: [
       ['Автор сервиса теперь может ответить на ваше сообщение. Ответ появляется в чате обратной связи — круглая кнопка справа внизу.',
        'The author of the service can now reply to your message. The reply appears in the feedback chat — the round button in the bottom right corner.',
        'L’auteur du service peut désormais répondre à votre message. La réponse apparaît dans la discussion d’avis — le bouton rond en bas à droite.'],
       ['О новом ответе сообщают число на этой кнопке и колокольчик; если включены системные уведомления — придёт и оно.',
        'A new reply is announced by a number on that button and by the bell; if system notifications are on, you get one too.',
        'Une nouvelle réponse est signalée par un chiffre sur ce bouton et par la cloche ; si les notifications système sont activées, vous en recevez une aussi.']] },
+    { id: 52, d: '01.01.2027', t: ['Имя сразу после регистрации', 'A name right after signing up', 'Un nom dès l’inscription'], items: [
+      ['После регистрации имя пользователя само становится отображаемым именем. Поменять его можно в «Настройках» → «Профиль».',
+       'After signing up, the user name becomes the display name by itself. You can change it in “Settings” → “Profile”.',
+       'Après l’inscription, le nom d’utilisateur devient de lui-même le nom affiché. Vous pouvez le changer dans « Paramètres » → « Profil ».'] ] },
+    { id: 51, d: '01.01.2027', t: ['Отображаемое имя обязательно', 'The display name is required', 'Le nom affiché est obligatoire'], items: [
+      ['В «Настройках» → «Профиль» отображаемое имя теперь нужно заполнить: с пустым полем профиль не сохранится. У кого имени ещё не было, в поле подставлено имя пользователя — его можно заменить.',
+       'In “Settings” → “Profile” the display name now has to be filled in: the profile is not saved with an empty field. For those who had no name yet, the field is filled with the user name — you can replace it.',
+       'Dans « Paramètres » → « Profil », le nom affiché doit désormais être rempli : le profil n’est pas enregistré si le champ est vide. Pour ceux qui n’avaient pas encore de nom, le champ contient le nom d’utilisateur — vous pouvez le remplacer.'] ] },
+    { id: 50, d: '01.01.2027', t: ['Профиль в настройках', 'Profile in the settings', 'Le profil dans les paramètres'], items: [
+      ['В «Настройках» → «Профиль» аватар стоит слева сверху, а справа от него — имя и под ним «О себе». Чтобы сменить иконку, цвет или картинку, нажмите на сам аватар — отдельной кнопки больше нет.',
+       'In “Settings” → “Profile” the avatar stands top left, with the name to its right and “About me” under it. To change the icon, the colour or the picture, click the avatar itself — there is no separate button any more.',
+       'Dans « Paramètres » → « Profil », l’avatar est en haut à gauche, avec le nom à sa droite et « À propos de moi » en dessous. Pour changer l’icône, la couleur ou l’image, cliquez sur l’avatar lui-même — il n’y a plus de bouton séparé.'] ] },
     { id: 49, d: '31.12.2026', t: ['Текст крупнее', 'Bigger text', 'Un texte plus grand'], items: [
       ['Весь текст на сайте и в окне приложения стал примерно на десятую часть крупнее — читать легче.',
        'All text on the site and in the app window is about a tenth bigger — easier to read.',
@@ -2532,6 +2547,7 @@ var App = (function () {
     $('palHue').value = Math.round(pal.h); if (document.activeElement !== $('palHexT')) $('palHexT').value = hex;
   }
   function palSet() { draft.color = hsvHex(pal.h, pal.s, pal.v); fillAva(); }
+  function avaOpen(on) { $('avaMore').hidden = !on; $('avaPrev').setAttribute('aria-expanded', on ? 'true' : 'false'); }   // the avatar itself opens its icons and colours
   function fillAva() {
     $('avaPrev').innerHTML = ava({ avatar: draft.avatar, color: draft.color, display_name: $('setName').value.trim() || me.display_name, username: me.username }, 72);
     $('avaEmoji').innerHTML = AVA_E.map(function (e, i) { return '<button type="button" data-e="' + i + '"' + (draft.avatar === e ? ' class="on"' : '') + '>' + e + '</button>'; }).join('');
@@ -2909,12 +2925,13 @@ var App = (function () {
     fillSessions();
     fillLook(); fillNews(); delShow(false); say($('expMsg'), '');
     $('setUser').textContent = L('Имя пользователя: @', 'User name: @', 'Nom d’utilisateur : @') + me.username + ' · ' + (Api.user() ? Api.user().email : '') + L(' · имя пользователя не меняется', ' · the user name cannot be changed', ' · le nom d’utilisateur ne peut pas être modifié');
-    $('setName').value = me.display_name || ''; $('setBio').value = me.bio || ''; draft = { avatar: me.avatar || null, color: me.color || null }; fillAva(); say($('setMsg'), '');
+    $('setName').value = me.display_name || me.username || ''; $('setBio').value = me.bio || ''; draft = { avatar: me.avatar || null, color: me.color || null }; fillAva(); avaOpen(false); say($('setMsg'), '');
     fillPrivacy(); $('bnOn').checked = bnOn(); say($('bnMsg'), '');
   }
   function saveSettings() {
+    if (!$('setName').value.trim()) { say($('setMsg'), L('Укажите отображаемое имя — без него профиль не сохранить.', 'Enter a display name — the profile cannot be saved without it.', 'Indiquez un nom affiché — le profil ne peut pas être enregistré sans lui.'), 'bad'); $('setName').focus(); return; }   // the display name is required
     var b = $('setSave'); b.disabled = true; say($('setMsg'), L('Сохраняю…', 'Saving…', 'Enregistrement…'));
-    Api.patch('profiles?id=eq.' + me.id, { display_name: $('setName').value.trim() || null, bio: $('setBio').value.trim() || null, avatar: draft.avatar || null, color: draft.color || null }).then(function (r) {
+    Api.patch('profiles?id=eq.' + me.id, { display_name: $('setName').value.trim(), bio: $('setBio').value.trim() || null, avatar: draft.avatar || null, color: draft.color || null }).then(function (r) {
       if (r && r[0]) { me = r[0]; showWho(); }
       say($('setMsg'), L('Сохранено.', 'Saved.', 'Enregistré.'), 'good');
     }, function (e) { say($('setMsg'), L('Не получилось: ', 'That did not work: ', 'Cela n’a pas fonctionné : ') + e.message, 'bad'); }).then(function () { b.disabled = false; });
@@ -3040,6 +3057,8 @@ var App = (function () {
       throw e;
     }).then(function (p) {
       me = p; showWho();
+      // the display name is required: who has none yet (a fresh sign-up) gets the user name as the display name, to be changed in the settings
+      if (!me.display_name && me.username) Api.patch('profiles?id=eq.' + me.id + '&display_name=is.null', { display_name: me.username }).then(function (r) { if (r && r[0] && me && me.id === r[0].id) { me = r[0]; showWho(); } }, function () {});
       $('auth').hidden = true; $('main').hidden = false; watching = null;
       var want = location.hash.slice(1);             // a link may open a section directly: …/#friends, …/#settings
       if (invite && invite.toLowerCase() === me.username.toLowerCase()) inviteDrop();          // one's own link
@@ -3092,6 +3111,7 @@ var App = (function () {
     $('newsTog').addEventListener('click', function () { newsAll = !newsAll; fillNews(); });
     // profile look
     $('avaEmoji').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-e]'); if (b) { draft.avatar = AVA_E[+b.getAttribute('data-e')]; fillAva(); } });
+    $('avaPrev').addEventListener('click', function () { avaOpen($('avaMore').hidden); });
     $('avaColor').addEventListener('click', function () { $('avaPal').hidden = !$('avaPal').hidden; });
     (function () {
       var sv = $('palSV'), down = false;
