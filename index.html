@@ -2134,6 +2134,10 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 52, d: '01.01.2027', t: ['Имя сразу после регистрации', 'A name right after signing up', 'Un nom dès l’inscription'], items: [
+      ['После регистрации имя пользователя само становится отображаемым именем. Поменять его можно в «Настройках» → «Профиль».',
+       'After signing up, the user name becomes the display name by itself. You can change it in “Settings” → “Profile”.',
+       'Après l’inscription, le nom d’utilisateur devient de lui-même le nom affiché. Vous pouvez le changer dans « Paramètres » → « Profil ».'] ] },
     { id: 51, d: '01.01.2027', t: ['Отображаемое имя обязательно', 'The display name is required', 'Le nom affiché est obligatoire'], items: [
       ['В «Настройках» → «Профиль» отображаемое имя теперь нужно заполнить: с пустым полем профиль не сохранится. У кого имени ещё не было, в поле подставлено имя пользователя — его можно заменить.',
        'In “Settings” → “Profile” the display name now has to be filled in: the profile is not saved with an empty field. For those who had no name yet, the field is filled with the user name — you can replace it.',
@@ -3000,6 +3004,8 @@ var App = (function () {
       throw e;
     }).then(function (p) {
       me = p; showWho();
+      // the display name is required: who has none yet (a fresh sign-up) gets the user name as the display name, to be changed in the settings
+      if (!me.display_name && me.username) Api.patch('profiles?id=eq.' + me.id + '&display_name=is.null', { display_name: me.username }).then(function (r) { if (r && r[0] && me && me.id === r[0].id) { me = r[0]; showWho(); } }, function () {});
       $('auth').hidden = true; $('main').hidden = false; watching = null;
       var want = location.hash.slice(1);             // a link may open a section directly: …/#friends, …/#settings
       if (invite && invite.toLowerCase() === me.username.toLowerCase()) inviteDrop();          // one's own link
