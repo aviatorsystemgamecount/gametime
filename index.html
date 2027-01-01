@@ -1147,6 +1147,34 @@ function softShow(el) { clearTimeout(el._out); el.classList.remove('out'); el.hi
   }
   document.addEventListener('click', watch, true); document.addEventListener('keydown', watch, true);
 })();
+// islands under the mouse: a soft squeeze, then slow breathing while the cursor stays; only a look - what a click does is unchanged.
+// The separate "scale" property is used, so the cards' own transforms are left alone; the swing is a few pixels whatever the size of the card
+(function () {
+  var cur = null, an = [], calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (!Element.prototype.animate || !window.CSS || !CSS.supports('scale', '1')) return;
+  function k(px, size) { return Math.max(0.94, 1 - px / Math.max(60, size)); }
+  function at(el) { var v = getComputedStyle(el).scale; return v && v !== 'none' ? v : '1'; }
+  function leave(quick) {
+    var el = cur, a = an; cur = null; an = []; if (!el) return;
+    var v = at(el); a.forEach(function (x) { x.cancel(); }); if (quick !== true && el.isConnected && v !== '1') el.animate([{ scale: v }, { scale: '1' }], { duration: 260, easing: 'cubic-bezier(.2,.7,.2,1)' });
+  }
+  function breathe(el, x, y, wait) { an.push(el.animate([{ scale: '1 1' }, { scale: x(3) + ' ' + y(3) }, { scale: '1 1' }], { duration: 2800, delay: wait, iterations: Infinity, easing: 'ease-in-out' })); }
+  function enter(el) {
+    var anew = cur && !cur.isConnected; leave(); cur = el;             // the same card drawn anew under a still cursor is not squeezed again
+    var w = el.offsetWidth, h = el.offsetHeight, x = function (p) { return k(p, w).toFixed(4); }, y = function (p) { return k(p, h).toFixed(4); };
+    if (!anew) an.push(el.animate([{ scale: '1 1' }, { scale: x(7) + ' ' + y(7), offset: 0.35 }, { scale: x(-3) + ' ' + y(-3), offset: 0.7 }, { scale: '1 1' }], { duration: 480, easing: 'ease-in-out' }));
+    breathe(el, x, y, anew ? 0 : 480);
+  }
+  document.addEventListener('pointerover', function (e) {
+    if (e.pointerType !== 'mouse' || !document.documentElement.hasAttribute('data-glass') || (calm && calm.matches)) return;
+    var el = e.target.closest && e.target.closest('.card, .game, .rec, .bdg');
+    if (el && (el.matches('.zoom, .form') || el.closest('.zoom, .tour'))) el = null;      // an opened window and a form being filled in stay still
+    if (el === cur) return;
+    if (el) enter(el); else leave();
+  });
+  document.documentElement.addEventListener('pointerleave', leave);
+  document.addEventListener('click', function () { if (cur && cur.matches('.fduo > .card')) leave(true); }, true);      // the tile grows into a window: from its true size
+})();
 function pad(n) { return (n < 10 ? '0' : '') + n; }
 function sod(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
 function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
@@ -1197,7 +1225,7 @@ function fancySel(s) {
     if (p.hidePopover && p.hasAttribute('popover')) { try { p.hidePopover(); } catch (e) {} p.removeAttribute('popover'); }
   }
   var at = null;
-  function moved() { var r = b.getBoundingClientRect(); if (!at || Math.abs(r.top - at.top) > 3 || Math.abs(r.left - at.left) > 3) shut(); }      // the page under the list was scrolled: the list would hang away from its button
+  function moved(e) { if (e && e.target === p) return; var r = b.getBoundingClientRect(); if (!at || Math.abs(r.top - at.top) > 10 || Math.abs(r.left - at.left) > 10) shut(); }      // the page under the list was scrolled: the list would hang away from its button
   // the list lies above everything (the browser's top layer), so no card cuts it; it opens upwards when there is more room there, and is never taller than the screen
   function place() {
     p.style.cssText = '';
@@ -3195,6 +3223,11 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 83, d: '01.01.2027', t: ['Островки отзываются на курсор', 'The cards respond to the cursor', 'Les cartes réagissent au curseur'], items: [
+      ['Если навести мышь на островок, он мягко сжимается и «дышит», пока курсор на нём. Это только анимация: нажатия работают как раньше. Если в системе отключены анимации, островки стоят неподвижно.',
+       'Point the mouse at a card and it gently squeezes and “breathes” while the cursor is on it. It is only an animation: clicks work as before. If animations are turned off in the system, the cards stay still.',
+       'Passez la souris sur une carte : elle se comprime doucement et « respire » tant que le curseur est dessus. Ce n’est qu’une animation : les clics fonctionnent comme avant. Si les animations sont désactivées dans le système, les cartes restent immobiles.']
+    ] },
     { id: 82, d: '01.01.2027', t: ['Экранное время узнаёт Claude Code в терминале', 'Screen time recognises Claude Code in the terminal', 'Le temps d’écran reconnaît Claude Code dans le terminal'], items: [
       ['Claude Code, запущенный в терминале, считается своей строкой, а не как «Терминал». В карточке «Что считать» его можно отметить отдельно.', 'Claude Code running in a terminal is counted on a line of its own, not as the terminal. It can be ticked separately in “What is counted”.', 'Claude Code lancé dans un terminal est compté sur sa propre ligne, et non comme le terminal. Il peut être coché à part dans « Ce qui est compté ».'],
       ['Программа смотрит на значок в начале заголовка терминала; сам заголовок не записывается и не отправляется.', 'The program looks at the mark at the start of the terminal’s title; the title itself is neither recorded nor sent.', 'Le programme regarde le signe au début du titre du terminal ; le titre lui-même n’est ni enregistré ni envoyé.'],
