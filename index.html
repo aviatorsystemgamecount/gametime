@@ -170,11 +170,11 @@
   .grp .m label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; } .grp .m input { accent-color: var(--gold); }
   .ava { display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; flex: none; vertical-align: middle; object-fit: cover; color: #fff; font-weight: 600; line-height: 1; margin-right: 8px; overflow: hidden; }
   .form div.l { display: block; color: var(--ink2); font-size: 14px; margin: 12px 0 5px; }
-  .avabox { display: flex; gap: 14px; align-items: flex-start; } .avabox .ava { margin: 0; }
+  .avabox { display: flex; gap: 22px; align-items: center; margin-top: 6px; }   /* the avatar stands level with the middle of the name and "about me" */ .avabox .ava { margin: 0; }
   .avapick { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
   .avapick button { width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--border); background: transparent; font-size: 20px; line-height: 1; cursor: pointer; padding: 0; }
   /* profile: the avatar stands top left, the name and "about me" to its right; a click on the avatar opens its icons and colours below */
-  .avabtn { padding: 0; border: 0; background: none; border-radius: 50%; cursor: pointer; flex: none; line-height: 0; } .avabtn .ava { transition: box-shadow .15s; }
+  .avabtn { padding: 0; border: 0; background: none; border-radius: 50%; cursor: pointer; flex: none; line-height: 0; margin: 0 4px 0 10px; } .avabtn .ava { transition: box-shadow .15s; }
   .avabtn:hover .ava, .avabtn:focus-visible .ava, .avabtn[aria-expanded="true"] .ava { box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 45%, transparent); } .avabtn:focus-visible { outline: none; }
   .avaside { flex: 1 1 0; min-width: 0; } .form .avaside > .l:first-child { margin-top: 0; }
   #avaMore { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: flex-start; } #avaMore[hidden] { display: none; }
@@ -2595,7 +2595,7 @@ var App = (function () {
   function palSet() { draft.color = hsvHex(pal.h, pal.s, pal.v); fillAva(); }
   function avaOpen(on) { $('avaMore').hidden = !on; $('avaPrev').setAttribute('aria-expanded', on ? 'true' : 'false'); }   // the avatar itself opens its icons and colours
   function fillAva() {
-    $('avaPrev').innerHTML = ava({ avatar: draft.avatar, color: draft.color, display_name: $('setName').value.trim() || me.display_name, username: me.username }, 72);
+    $('avaPrev').innerHTML = ava({ avatar: draft.avatar, color: draft.color, display_name: $('setName').value.trim() || me.display_name, username: me.username }, 104);
     $('avaEmoji').innerHTML = AVA_E.map(function (e, i) { return '<button type="button" data-e="' + i + '"' + (draft.avatar === e ? ' class="on"' : '') + '>' + e + '</button>'; }).join('');
     palShow(/^#[0-9a-fA-F]{6}$/.test(draft.color || '') ? draft.color.toLowerCase() : '#5a5f68');
   }
