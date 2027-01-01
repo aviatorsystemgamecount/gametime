@@ -396,7 +396,7 @@
   .fduo > .card:not(.big):not(.zoom):focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   .isl-c { color: var(--ink2); font-size: 14px; margin: 2px 0 4px; }
   .isl-r { display: flex; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--grid); min-width: 0; } .isl-r.last { border-bottom: 0; }
-  .isl-r .n { min-width: 0; overflow-wrap: anywhere; } .isl-r .v { margin-left: auto; padding-left: 8px; white-space: nowrap; color: var(--ink2); } .isl-r .cap { flex: none; margin: 0; } .isl-r .place { flex: none; } .isl-r .on { color: var(--good); }
+  .isl-r .n { overflow-wrap: normal; } .isl-r .v { margin-left: auto; padding-left: 8px; white-space: nowrap; color: var(--ink2); } .isl-r .cap { flex: none; margin: 0; } .isl-r .place { flex: none; } .isl-r .on { color: var(--good); }
   .isl-m { color: var(--ink2); font-size: 14px; padding-top: 6px; }
   @media (max-width: 899px) { .fduo { grid-template-columns: minmax(0, 1fr); } .fduo > .card, .isl-ph { grid-column: auto !important; } }
   /* only the island that is moving has a name of its own, and it is lifted above everything for the whole movement */
@@ -411,6 +411,8 @@
   /* summary: the picture of a period */
   .sumw { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: flex-start; margin-top: 10px; } .sumw canvas { width: min(100%, 380px); height: auto; border-radius: 18px; border: 1px solid var(--border); display: block; }
   .sumc { flex: 1 1 220px; min-width: 0; } .sumc .filters { flex-wrap: wrap; } .sumc .row { margin-top: 4px; }
+  /* islands never scroll sideways and never cut their content: what does not fit is scaled down (see fitAll) */
+  @supports (zoom: 1) { #v-stats .card:not(.zoom), #v-friends .card:not(.zoom), #v-library .card:not(.zoom) { overflow: hidden; } .fduo > .card.zoom { overflow-x: hidden; } }
   .among { display: none; }
   html[data-glass] .among:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; } html[data-glass] .among h2 { margin: 0; flex: 1 1 180px; }
   #amongList { display: flex; flex-wrap: wrap; gap: 6px 26px; font-size: 15.5px; color: var(--ink2); } #amongList .me { color: var(--ink); } #amongList b { color: var(--ink); }
@@ -1177,9 +1179,9 @@ function total(S, from, to) { var s = 0; S.forEach(function (x) { var a = Math.m
 
 // ---------- the statistics report (same picture as the personal page it grew from) ----------
 // ----- islands (friends, statistics): small tiles with a short summary; a pressed tile grows into a large window over the page and nothing moves
-function islRows(list, row, mine) {              // at most three lines that fit whole (so tiles are about equally tall); my own line stays in sight
-  var n = list.length, cut = list.slice(0, 3), k = -1;
-  if (n > 3 && mine) { list.forEach(function (x, i) { if (mine(x)) k = i; }); if (k > 2) cut[2] = list[k]; }
+function islRows(list, row, mine) {              // at most five lines; a tile that gets too tall is scaled down, not cut (see fitAll); my own line stays in sight
+  var n = list.length, cut = list.slice(0, 5), k = -1;
+  if (n > 5 && mine) { list.forEach(function (x, i) { if (mine(x)) k = i; }); if (k > 4) cut[4] = list[k]; }
   return cut.map(function (x, i) { return row(x, i === cut.length - 1 ? ' last' : ''); }).join('') + (n > cut.length ? '<div class="isl-m">' + L('и ещё ' + (n - cut.length), 'and ' + (n - cut.length) + ' more', 'et ' + (n - cut.length) + ' de plus') + '</div>' : '');
 }
 function islPair(rows) {                         // lines "what — how much" of a tile
@@ -1231,6 +1233,30 @@ function islClose() {
 });
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.querySelector('.fduo > .zoom')) { e.stopPropagation(); islClose(); } }, true);
 islFix();
+// ----- nothing is cut and nothing scrolls sideways: a table wider than its island, or a tile's summary taller than a tile, is scaled down to fit -----
+var fitT = 0, FIT_H = 230;
+function fitAll() {
+  if (!window.CSS || !CSS.supports || !CSS.supports('zoom', '1')) return;
+  [].forEach.call(document.querySelectorAll('#v-stats table, #v-friends table, #v-library table'), function (t) {
+    t.style.zoom = ''; var w = t.offsetWidth, box = t.parentNode; if (!w || !box.clientWidth) return;
+    var cs = getComputedStyle(box), room = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    if (w > room + 1) t.style.zoom = (room / w).toFixed(3);
+  });
+  [].forEach.call(document.querySelectorAll('.fduo > .card > .isl-s'), function (el) {
+    el.style.zoom = ''; var c = el.parentNode; if (c.classList.contains('big') || c.classList.contains('zoom') || !el.clientWidth) return;
+    // first the width (a word that cannot be broken), then the height: the largest scale at which the whole summary fits
+    var z = 1, tall = function () { return el.getBoundingClientRect().height > FIT_H + 1; };
+    for (var i = 0; i < 3 && el.scrollWidth > el.clientWidth + 1; i++) { z = Math.max(0.2, z * el.clientWidth / el.scrollWidth); el.style.zoom = z.toFixed(3); }
+    if (!tall()) return;
+    var lo = 0.2, hi = z; for (i = 0; i < 7; i++) { var mid = (lo + hi) / 2; el.style.zoom = mid.toFixed(3); if (tall()) hi = mid; else lo = mid; }
+    el.style.zoom = lo.toFixed(3);
+  });
+}
+function fitSoon() { clearTimeout(fitT); fitT = setTimeout(fitAll, 40); }
+['v-stats', 'v-friends', 'v-library'].forEach(function (id) {
+  var el = document.getElementById(id); if (el && window.MutationObserver) new MutationObserver(fitSoon).observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class', 'open'] });
+});
+window.addEventListener('resize', fitSoon);
 var Report = (function () {
   var range = 7, S = [], bound = false, tip;
   var custom = null, customOpen = false;                             // custom = { a, b }: first and last day of a hand-picked period
