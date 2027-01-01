@@ -192,6 +192,27 @@
   .tip div { display: flex; justify-content: space-between; gap: 16px; }
   .tip .tot { border-top: 1px solid var(--grid); margin-top: 4px; padding-top: 4px; }
   .empty { color: var(--ink2); padding: 28px 0; text-align: center; }
+  /* the Screen time section: a ring of categories with its legend, four tiles, the day by hours, the programs */
+  .scrtop { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 12px; margin-bottom: 12px; }
+  .scrtop > .card { margin-top: 0; }
+  .scrring { display: flex; align-items: center; gap: 22px; }
+  .scrdon { position: relative; flex: none; width: 168px; height: 168px; }
+  .scrdon svg { display: block; }
+  .scrmid { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; }
+  .scrmid b { font-size: 17.5px; white-space: nowrap; } .scrmid span { color: var(--ink2); font-size: 13px; }
+  .scrleg { flex: 1; min-width: 0; display: grid; gap: 7px; font-size: 15px; }
+  .scrl { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto 44px; align-items: center; }
+  .scrl i { width: 10px; height: 10px; border-radius: 3px; }
+  .scrl .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 10px; }
+  .scrl .v { font-variant-numeric: tabular-nums; white-space: nowrap; } .scrl .q { color: var(--ink2); text-align: right; font-variant-numeric: tabular-nums; }
+  .tiles.scrtiles { grid-template-columns: 1fr 1fr; margin-bottom: 0; }
+  .scrtiles .tile .v { font-size: 25px; overflow: hidden; text-overflow: ellipsis; }
+  .filters .scrstep { min-width: 36px; padding-left: 0; padding-right: 0; } .filters .scrstep:disabled { opacity: .35; cursor: default; }
+  .filters .scrdate { min-width: 78px; text-align: center; }
+  select.scrsel { font-size: 14.5px; padding: 4px 8px; max-width: 190px; }
+  .scrdel { padding: 3px 9px; font-size: 13.5px; } .scrdel.ask { color: var(--bad); border-color: var(--bad); }
+  @media (max-width: 860px) { .scrtop { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 480px) { .scrring { flex-direction: column; align-items: stretch; } .scrdon { align-self: center; } .filters#scrPer { flex-wrap: wrap; } }
   .foot { color: var(--ink2); font-size: 14px; margin-top: 16px; }
   .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .field { background: var(--field); color: var(--ink); border: 1px solid var(--axis); border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 17.5px; outline: none; min-width: 0; }
@@ -632,6 +653,7 @@
   <div class="brand">AGCOUNT</div>
   <div class="nav" id="nav">
     <button type="button" data-v="stats"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span data-en="Statistics" data-fr="Statistiques">Статистика</span></button>
+    <button type="button" data-v="screen"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span data-en="Screen time" data-fr="Temps d’écran">Экранное время</span></button>
     <button type="button" data-v="library"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span data-en="Library" data-fr="Bibliothèque">Библиотека</span></button>
     <button type="button" data-v="friends"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.8a3.5 3.5 0 010 6.4M18.5 14.8c1.7.8 2.7 2.5 3 5.2"/></svg><span data-en="Friends" data-fr="Amis">Друзья</span><span class="badge" id="reqBadge" hidden></span></button>
     <button type="button" data-v="news"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M18 6l-2.5 2.5M8.5 15.5L6 18"/></svg><span data-en="What’s new" data-fr="Nouveautés">Что нового</span><span class="badge" id="newsBadge" hidden></span></button>
@@ -743,6 +765,27 @@
       <a class="btn" href="agcount://backup" style="text-decoration:none;display:inline-block" data-en="Make a copy now" data-fr="Faire une copie maintenant">Сделать копию сейчас</a>
     </div>
   </section>
+  <section id="v-screen" hidden>
+    <div class="card" id="scrOff" hidden>
+      <h2 data-en="Screen time" data-fr="Temps d’écran">Экранное время</h2>
+      <div class="h2s" data-en="All your time at the computer: by category, by program and by hour of the day" data-fr="Tout votre temps sur l’ordinateur : par catégorie, par programme et par heure de la journée">Всё время за компьютером: по категориям, программам и часам дня</div>
+      <div data-en="Right now only games are counted. To count every program, switch it on in the tracking program (version 3.24 or later): the icon near the clock → Settings → “Screen time (every program)…”." data-fr="Pour l’instant, seuls les jeux sont comptés. Pour compter tous les programmes, activez-le dans le programme de suivi (version 3.24 ou plus récente) : l’icône près de l’horloge → Paramètres → « Temps d’écran (tous les programmes)… ».">Сейчас считаются только игры. Чтобы считать все программы, включите это в программе учёта (версия 3.24 или новее): значок возле часов → «Настройки» → «Экранное время (все программы)…».</div>
+      <div class="row" style="margin-top:14px"><a class="btn" href="agcount://screen" style="text-decoration:none;display:inline-block" data-en="Open this setting in the program" data-fr="Ouvrir ce réglage dans le programme">Открыть эту настройку в программе</a></div>
+      <div class="h2s" style="margin:14px 0 0" data-en="The window you are working in is counted; after 5 minutes without mouse or keyboard the count stops. Only the program’s name and the time are recorded — no window titles or web addresses. Only you can see this: friends are shown games only." data-fr="La fenêtre dans laquelle vous travaillez est comptée ; après 5 minutes sans souris ni clavier, le compteur s’arrête. Seuls le nom du programme et le temps sont enregistrés — ni titres de fenêtres ni adresses de sites. Vous seul voyez ceci : vos amis ne voient que les jeux.">Считается окно, с которым вы работаете; после 5 минут без мыши и клавиатуры счёт останавливается. Записывается только название программы и время — без заголовков окон и адресов сайтов. Это видите только вы: друзьям показываются одни игры.</div>
+    </div>
+    <div id="scrBody" hidden>
+      <div class="filters" id="scrPer"></div>
+      <div class="scrtop">
+        <div class="card scrring"><div class="scrdon" id="scrRing"></div><div class="scrleg" id="scrLeg"></div></div>
+        <div class="tiles scrtiles" id="scrTiles"></div>
+      </div>
+      <div class="card"><h2 id="scrHourT"></h2><div class="h2s" id="scrHourSub"></div><div id="scrHours"></div></div>
+      <div class="card" id="scrDayCard"><h2 data-en="By day" data-fr="Par jour">По дням</h2><div class="h2s" id="scrDaySub"></div><div id="scrDays"></div></div>
+      <div class="card"><h2 data-en="Programs" data-fr="Programmes">Программы</h2><div class="h2s" id="scrProgSub"></div><div id="scrProgs"></div><div class="msg" id="scrMsg" role="status"></div></div>
+      <div class="h2s" id="scrNote" style="margin:12px 0 0"></div>
+    </div>
+  </section>
+
   <section id="v-news" hidden>
     <div class="card" id="newsCard">
       <h2 data-en="What’s new" data-fr="Nouveautés">Что нового</h2>
@@ -1913,13 +1956,13 @@ var App = (function () {
   }
   function go(v) {
     if (v === 'settings') { openWin('set'); return; }
-    var ORDER = ['stats', 'library', 'friends', 'news', 'owner'], fresh = v !== shown, down = ORDER.indexOf(v) >= ORDER.indexOf(shown); shown = v;
+    var ORDER = ['stats', 'screen', 'library', 'friends', 'news', 'owner'], fresh = v !== shown, down = ORDER.indexOf(v) >= ORDER.indexOf(shown); shown = v;
     closeWin(); view = v; tipOff(); chatMark();
-    ['stats', 'library', 'friends', 'news', 'owner'].forEach(function (n) { $('v-' + n).hidden = n !== v; });
+    ORDER.forEach(function (n) { $('v-' + n).hidden = n !== v; });
     Array.prototype.forEach.call($('nav').querySelectorAll('button'), function (b) { b.className = b.getAttribute('data-v') === v ? 'on' : ''; });
     var onTab = $('nav').querySelector('button.on span'); $('secT').textContent = onTab ? onTab.textContent : '';   // the top bar of the glass look names the open section
     if (fresh) enter($('v-' + v), down);
-    if (v === 'stats') loadStats(); else if (v === 'library') loadLibrary(); else if (v === 'friends') loadFriends(); else if (v === 'news') { newsAll = false; fillNews(); } else if (v === 'owner') loadOwner();
+    if (v === 'stats') loadStats(); else if (v === 'screen') loadScreen(); else if (v === 'library') loadLibrary(); else if (v === 'friends') loadFriends(); else if (v === 'news') { newsAll = false; fillNews(); } else if (v === 'owner') loadOwner();
     window.scrollTo(0, 0);
   }
   // The entrance of a section: its blocks rise from below when moving down the menu, from above when moving up; chart columns and bars grow.
@@ -1976,6 +2019,173 @@ var App = (function () {
   // Screen time (all programs, not only games) is switched off for now: only games are tracked. true brings the card back
   // (the tracker has the same switch, ScreenOn).
   var SCREEN_ON = false;
+
+  // ----- Screen time: a section of its own. Every program the tracker saw in front (only when the person switched that on in the
+  // tracker), grouped into categories; the owner's eyes only. A program's category is the person's own choice (prefs.cats: name -> id),
+  // otherwise it is guessed from the name. A day's rows of several computers are added up.
+  var SCATS = [['games', 'Игры', 'Games', 'Jeux', '#e76624'], ['work', 'Работа', 'Work', 'Travail', '#338ced'], ['study', 'Учёба', 'Study', 'Études', '#8b5cf6'],
+               ['social', 'Общение', 'Chat', 'Communication', '#22b8a0'], ['web', 'Браузер', 'Browser', 'Navigateur', '#f2b632'], ['media', 'Видео и музыка', 'Video and music', 'Vidéo et musique', '#e0407a'],
+               ['system', 'Система', 'System', 'Système', '#7d8794'], ['other', 'Прочее', 'Other', 'Autre', '#a8a29e']];
+  var SCRULES = [
+    ['games', /steam|epic games|battle\.net|gog galaxy|riot client|ubisoft connect|ea app|origin|roblox|xbox|minecraft|rockstar/i],
+    ['social', /discord|telegram|whatsapp|skype|teams|zoom|slack|viber|signal|вконтакте|\bvk\b|outlook|thunderbird|почта|\bmail\b/i],
+    ['web', /chrome|edge|firefox|opera|yandex|яндекс|brave|vivaldi|safari|browser|браузер/i],
+    ['study', /anki|duolingo|moodle|quizlet|wolfram|geogebra|matlab|учебник/i],
+    ['media', /vlc|spotify|media player|медиаплеер|кино и тв|films|movies|музыка|music|netflix|youtube|itunes|foobar|aimp|kmplayer|mpc-|twitch|фотографии|photos|kinopoisk|кинопоиск/i],
+    ['work', /visual studio|\bcode\b|word|excel|powerpoint|onenote|notepad|блокнот|terminal|терминал|powershell|командная строка|command prompt|photoshop|figma|blender|illustrator|premiere|after effects|davinci|obs studio|unity|unreal|intellij|pycharm|rider|webstorm|android studio|\bgit|notion|obsidian|acrobat|1с|libreoffice|writer|calc|paint|autocad|компас|sublime|postman|docker|claude|chatgpt/i],
+    ['system', /проводник|меню «пуск»|параметры|settings|диспетчер задач|task manager|agcount|приложение windows|установ|install|setup|панель управления|control panel|защитник|security|обновлен|update|калькулятор|calculator|ножницы|snipping|winrar|7-zip/i]
+  ];
+  function scat(id) { for (var i = 0; i < SCATS.length; i++) if (SCATS[i][0] === id) return SCATS[i]; return SCATS[SCATS.length - 1]; }
+  function scatName(c) { return L(c[1], c[2], c[3]); }
+  function scatAuto(p, game) { if (game) return 'games'; for (var i = 0; i < SCRULES.length; i++) if (SCRULES[i][1].test(p)) return SCRULES[i][0]; return 'other'; }
+  function scatOf(p, game) { var o = prefs.cats && typeof prefs.cats === 'object' ? prefs.cats[p] : ''; return o && scat(o)[0] === o ? o : scatAuto(p, game); }
+  var scrRows = null, scrPer = 1, scrBack = 0, scrSeq = 0, scrAll = false, scrAsk = '', scrList = [], scrGame = {};
+  function scrTidy(rows) {
+    var m = {}, out = [];
+    (rows || []).forEach(function (r) {
+      var k = r.day + '\t' + r.program, x = m[k]; if (!x) { x = m[k] = { day: r.day, p: r.program, sec: 0, game: false, h: null }; out.push(x); }
+      x.sec += r.seconds || 0; if (r.is_game) x.game = true;
+      if (Array.isArray(r.hours) && r.hours.length === 24) { if (!x.h) x.h = r.hours.slice(); else for (var i = 0; i < 24; i++) x.h[i] += r.hours[i]; }
+    });
+    return out;
+  }
+  function loadScreen() {
+    var seq = ++scrSeq, id = me.id, saved = cacheGet('screen');
+    $('scrMsg').textContent = ''; scrAsk = '';
+    if (saved && saved.v) { scrRows = scrTidy(saved.v); drawScr(); } else if (!scrRows) { $('scrOff').hidden = true; $('scrBody').hidden = true; }
+    // the hours of the day came with tracker 3.24; a database that has no such column yet answers 400 - then the rows are read without them
+    var base = 'screen_time?select=day,program,seconds,is_game', tail = '&user_id=eq.' + id + '&day=gte.' + dkey(addDays(new Date(), -62)) + '&order=day.asc,program.asc,device.asc';
+    everyRow(base + ',hours' + tail).then(null, function (e) { if (e && e.status === 400) return everyRow(base + tail); throw e; }).then(function (rows) {
+      if (seq !== scrSeq || !me || me.id !== id) return;
+      offline(false); cachePut('screen', rows); scrRows = scrTidy(rows); drawScr();
+    }, function (e) { if (seq !== scrSeq) return; if (e && e.status === 0) offline(true); if (!scrRows) { scrRows = []; drawScr(); } });
+  }
+  function drawScr() {
+    var rows = scrRows || [], today = sod(new Date()), i;
+    $('scrOff').hidden = rows.length > 0; $('scrBody').hidden = !rows.length;
+    if (!rows.length) return;
+    var one = scrPer === 1, last = one ? addDays(today, -scrBack) : today, days = [], keys = {}, prevKeys = {};
+    for (i = scrPer - 1; i >= 0; i--) days.push(addDays(last, -i));
+    days.forEach(function (d) { keys[dkey(d)] = 1; });
+    for (i = 1; i <= scrPer; i++) prevKeys[dkey(addDays(days[0], -i))] = 1;
+    var dayName = scrBack === 0 ? L('Сегодня', 'Today', 'Aujourd’hui') : scrBack === 1 ? L('Вчера', 'Yesterday', 'Hier') : dm(last);
+    var perName = one ? dayName : scrPer === 7 ? L('За 7 дней', 'In 7 days', 'En 7 jours') : L('За 30 дней', 'In 30 days', 'En 30 jours');
+    var ph = '<span>' + L('Период', 'Period', 'Période') + '</span>';
+    [[1, L('День', 'Day', 'Jour')], [7, L('7 дней', '7 days', '7 jours')], [30, L('30 дней', '30 days', '30 jours')]].forEach(function (p) { ph += '<button type="button" data-per="' + p[0] + '"' + (scrPer === p[0] ? ' class="on"' : '') + '>' + p[1] + '</button>'; });
+    if (one) ph += '<button type="button" class="scrstep" data-step="1"' + (scrBack >= 60 ? ' disabled' : '') + ' aria-label="' + L('Предыдущий день', 'The day before', 'Jour précédent') + '">‹</button><b class="scrdate">' + dayName + '</b>' +
+                   '<button type="button" class="scrstep" data-step="-1"' + (scrBack === 0 ? ' disabled' : '') + ' aria-label="' + L('Следующий день', 'The next day', 'Jour suivant') + '">›</button>';
+    $('scrPer').innerHTML = ph;
+
+    var cat = {}, prog = {}, byDay = {}, hours = [], sum = 0, prev = 0, hasH = false;
+    for (i = 0; i < 24; i++) hours.push({});
+    days.forEach(function (d) { byDay[dkey(d)] = {}; });
+    rows.forEach(function (r) {
+      if (prevKeys[r.day]) prev += r.sec;
+      if (!keys[r.day]) return;
+      var c = scatOf(r.p, r.game); sum += r.sec;
+      cat[c] = (cat[c] || 0) + r.sec; byDay[r.day][c] = (byDay[r.day][c] || 0) + r.sec;
+      var p = prog[r.p] || (prog[r.p] = { t: 0, c: c, game: r.game }); p.t += r.sec; if (r.game) p.game = true;
+      if (r.h) { hasH = true; for (var k = 0; k < 24; k++) if (r.h[k]) hours[k][c] = (hours[k][c] || 0) + r.h[k]; }
+    });
+    var order = SCATS.filter(function (c) { return cat[c[0]] > 0; }).sort(function (a, b) { return cat[b[0]] - cat[a[0]]; });
+    function pct(v) { var q = sum ? v / sum * 100 : 0; return (q > 0 && q < 1 ? '<1' : Math.round(q)) + '%'; }
+    function tipRows(m) {
+      var t = 0, h = ''; SCATS.forEach(function (c) { var v = m[c[0]] || 0; if (v > 0) { t += v; h += '<div><span><i style="background:' + c[4] + '"></i>' + esc(scatName(c)) + '</span><span>' + fmt(v) + '</span></div>'; } });
+      return t ? h + '<div class="tot"><span>' + L('Всего', 'Total', 'Total') + '</span><span>' + fmt(t) + '</span></div>' : '<span class="muted">' + L('нет данных', 'no data', 'pas de données') + '</span>';
+    }
+    function segs(m) { return SCATS.map(function (c) { return { color: c[4], v: m[c[0]] || 0 }; }); }
+    var none = '<div class="empty">' + (one ? L('За этот день данных нет', 'No data for this day', 'Pas de données pour ce jour') : L('За этот период данных нет', 'No data for this period', 'Pas de données pour cette période')) + '</div>';
+
+    // the ring
+    var R = 46, C = 2 * Math.PI * R, off = 0, svg = '<svg viewBox="0 0 120 120" width="168" height="168" aria-hidden="true"><circle cx="60" cy="60" r="' + R + '" fill="none" stroke="var(--raise)" stroke-width="14"/>';
+    order.forEach(function (c) {
+      var len = cat[c[0]] / sum * C, vis = Math.max(0.01, len - (order.length > 1 ? 1.4 : 0));
+      svg += '<circle cx="60" cy="60" r="' + R + '" fill="none" stroke="' + c[4] + '" stroke-width="14" stroke-dasharray="' + vis.toFixed(2) + ' ' + (C - vis).toFixed(2) + '" stroke-dashoffset="' + (-off).toFixed(2) + '" transform="rotate(-90 60 60)"/>';
+      off += len;
+    });
+    $('scrRing').innerHTML = svg + '</svg><div class="scrmid"><b>' + fmt(sum) + '</b><span>' + esc(perName.toLowerCase()) + '</span></div>';
+    $('scrLeg').innerHTML = order.length ? order.map(function (c) { return '<div class="scrl"><i style="background:' + c[4] + '"></i><span class="n">' + esc(scatName(c)) + '</span><span class="v">' + fmt(cat[c[0]]) + '</span><span class="q">' + pct(cat[c[0]]) + '</span></div>'; }).join('')
+                                         : '<span class="muted">' + (one ? L('За этот день данных нет', 'No data for this day', 'Pas de données pour ce jour') : L('За этот период данных нет', 'No data for this period', 'Pas de données pour cette période')) + '</span>';
+
+    // the tiles
+    var list = Object.keys(prog).sort(function (a, b) { return prog[b].t - prog[a].t; });
+    function tile(k, v, d) { return '<div class="card tile"><div class="k">' + k + '</div><div class="v">' + v + '</div><div class="d">' + d + '</div></div>'; }
+    var gamesN = list.filter(function (n) { return prog[n].c === 'games'; }).length;
+    $('scrTiles').innerHTML =
+      tile(esc(perName), fmt(sum), one ? (prev ? L('днём раньше ', 'the day before ', 'la veille ') + fmt(prev) : '&nbsp;') : L('в среднем ' + fmt(sum / scrPer) + ' в день', fmt(sum / scrPer) + ' a day on average', fmt(sum / scrPer) + ' par jour en moyenne')) +
+      tile(L('Больше всего', 'Most of all', 'Le plus'), order.length ? esc(scatName(order[0])) : '—', order.length ? fmt(cat[order[0][0]]) + ' · ' + pct(cat[order[0][0]]) : '&nbsp;') +
+      tile(L('Главная программа', 'Top program', 'Programme principal'), list.length ? esc(list[0]) : '—', list.length ? fmt(prog[list[0]].t) + ' · ' + pct(prog[list[0]].t) : '&nbsp;') +
+      tile(L('Игры', 'Games', 'Jeux'), fmt(cat.games || 0), pct(cat.games || 0) + L(' всего времени', ' of all the time', ' du temps total'));
+
+    // the hours of the day
+    $('scrHourT').textContent = one ? L('Лента дня', 'The day by hours', 'La journée heure par heure') : L('По времени суток', 'By time of day', 'Par heure de la journée');
+    $('scrHourSub').textContent = one ? L('Чем было занято каждый час', 'What each hour was spent on', 'À quoi chaque heure a été consacrée') : L('Сколько всего за период пришлось на каждый час', 'How much of the period fell on each hour', 'Ce que chaque heure a reçu sur la période');
+    if (!sum) $('scrHours').innerHTML = none;
+    else if (!hasH) $('scrHours').innerHTML = '<div class="empty">' + L('Разбивка по часам появится для дней, записанных программой учёта версии 3.24 и новее', 'The hours will appear for days recorded by the tracking program version 3.24 or later', 'Les heures apparaîtront pour les jours enregistrés par le programme de suivi version 3.24 ou plus récente') + '</div>';
+    else Report.chart($('scrHours'), hours.map(function (m, hIdx) { return { label: pad(hIdx), show: hIdx % 3 === 0, segs: segs(m), tip: '<b>' + pad(hIdx) + ':00 — ' + pad((hIdx + 1) % 24) + ':00</b>' + tipRows(m) }; }));
+
+    // the days
+    $('scrDayCard').hidden = one;
+    if (!one) {
+      $('scrDaySub').textContent = dm(days[0]) + ' — ' + dm(last) + L(' · всего ', ' · total ', ' · total ') + fmt(sum);
+      if (!sum) $('scrDays').innerHTML = none;
+      else {
+        var dw = $('scrDays').clientWidth || 600, every = Math.ceil(days.length / Math.max(3, Math.min(12, Math.floor((dw - 46) / 44))));
+        Report.chart($('scrDays'), days.map(function (d, di) { var m = byDay[dkey(d)]; return { label: dm(d), show: (days.length - 1 - di) % every === 0, segs: segs(m), tip: '<b>' + dm(d) + ', ' + WDL[(d.getDay() + 6) % 7] + '</b>' + tipRows(m) }; }));
+      }
+    }
+
+    // the programs
+    scrList = list; scrGame = {}; list.forEach(function (n) { scrGame[n] = prog[n].game; });
+    $('scrProgSub').textContent = perName + L(' · программ: ', ' · programs: ', ' · programmes : ') + list.length + L(' · категорию можно поменять', ' · the category can be changed', ' · la catégorie peut être modifiée');
+    var h = '';
+    if (!list.length) h = none;
+    else {
+      var n = scrAll ? list.length : Math.min(12, list.length);
+      h = '<table><tr><th>' + L('Программа', 'Program', 'Programme') + '</th><th>' + L('Категория', 'Category', 'Catégorie') + '</th><th>' + L('Время', 'Time', 'Temps') + '</th><th class="m-hide">' + L('Доля', 'Share', 'Part') + '</th><th></th></tr>';
+      list.slice(0, n).forEach(function (name, idx) {
+        var p = prog[name], c = scat(p.c), q = sum ? p.t / sum : 0, ask = scrAsk === name;
+        h += '<tr><td class="gcell"><i class="sw" style="background:' + c[4] + '"></i>' + esc(name) + '</td>' +
+             '<td><select class="field scrsel" data-i="' + idx + '" aria-label="' + L('Категория', 'Category', 'Catégorie') + '">' + SCATS.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === p.c ? ' selected' : '') + '>' + esc(scatName(o)) + '</option>'; }).join('') + '</select></td>' +
+             '<td>' + fmt(p.t) + '</td><td class="m-hide"><span class="share" style="--p:' + q.toFixed(3) + ';background:' + c[4] + '"></span>' + pct(p.t) + '</td>' +
+             '<td class="r"><button type="button" class="ghost scrdel' + (ask ? ' ask' : '') + '" data-i="' + idx + '" title="' + L('Удалить все записанные данные этой программы', 'Delete everything recorded for this program', 'Supprimer tout ce qui est enregistré pour ce programme') + '">' + (ask ? L('Удалить?', 'Delete?', 'Supprimer ?') : '✕') + '</button></td></tr>';
+      });
+      h += '</table>';
+      if (list.length > 12) h += '<div style="margin-top:10px"><button type="button" class="ghost" id="scrMore">' + (scrAll ? L('Свернуть', 'Show fewer', 'Réduire') : L('Показать все: ', 'Show all: ', 'Tout afficher : ') + list.length) + '</button></div>';
+    }
+    $('scrProgs').innerHTML = h;
+    Array.prototype.forEach.call($('scrProgs').querySelectorAll('select'), function (s) {
+      s.addEventListener('change', function () {
+        var name = scrList[+s.getAttribute('data-i')]; if (name === undefined) return;
+        if (!prefs.cats || typeof prefs.cats !== 'object' || Array.isArray(prefs.cats)) prefs.cats = {};
+        if (s.value === scatAuto(name, scrGame[name])) delete prefs.cats[name]; else prefs.cats[name] = s.value;
+        savePrefs(); drawScr();
+      });
+      fancySel(s);
+    });
+    $('scrNote').innerHTML = L('Считается только активное время: после 5 минут без мыши и клавиатуры счёт останавливается (в играх и при видео на весь экран — нет). Записывается только название программы — без заголовков окон и адресов сайтов. Это видите только вы.',
+                               'Only active time counts: after 5 minutes without mouse or keyboard the count stops (not in games or full-screen video). Only the program’s name is recorded — no window titles or web addresses. Only you can see this.',
+                               'Seul le temps actif compte : après 5 minutes sans souris ni clavier, le compteur s’arrête (sauf dans les jeux et les vidéos en plein écran). Seul le nom du programme est enregistré — ni titres de fenêtres ni adresses de sites. Vous seul voyez ceci.') +
+      ' <a class="link" href="agcount://screen">' + L('Выключить или выбрать программы, которые не считать', 'Switch it off or choose programs not to count', 'Désactiver ou choisir les programmes à ne pas compter') + '</a>';
+  }
+  function scrClick(e) {
+    var t = e.target.closest ? e.target.closest('button') : null; if (!t) return;
+    if (t.hasAttribute('data-per')) { scrPer = +t.getAttribute('data-per'); scrBack = 0; scrAll = false; scrAsk = ''; drawScr(); return; }
+    if (t.hasAttribute('data-step')) { scrBack = Math.max(0, Math.min(60, scrBack + (+t.getAttribute('data-step')))); scrAll = false; scrAsk = ''; drawScr(); return; }
+    if (t.id === 'scrMore') { scrAll = !scrAll; drawScr(); return; }
+    if (t.classList.contains('scrdel')) {
+      var name = scrList[+t.getAttribute('data-i')], msg = $('scrMsg'); if (name === undefined) return;
+      if (scrAsk !== name) { scrAsk = name; drawScr(); return; }               // the first press asks, the second deletes
+      scrAsk = ''; t.disabled = true;
+      Api.del('screen_time?user_id=eq.' + me.id + '&program=eq.' + encodeURIComponent(name)).then(function () {
+        scrRows = (scrRows || []).filter(function (r) { return r.p !== name; });
+        var c = cacheGet('screen'); if (c && c.v) cachePut('screen', c.v.filter(function (r) { return r.program !== name; }));
+        drawScr(); msg.className = 'msg good';
+        msg.innerHTML = esc(L('Данные «' + name + '» удалены. Чтобы программа больше не считалась, добавьте её в список «Не считать» в программе учёта: ', 'The data of “' + name + '” is deleted. To stop counting this program, add it to the “Never count” list in the tracking program: ', 'Les données de « ' + name + ' » sont supprimées. Pour ne plus compter ce programme, ajoutez-le à la liste « Ne jamais compter » du programme de suivi : ')) +
+          '<a class="link" href="agcount://screen">' + L('открыть список', 'open the list', 'ouvrir la liste') + '</a>';
+      }, function (er) { drawScr(); msg.className = 'msg bad'; msg.textContent = L('Не удалось удалить: ', 'Could not delete: ', 'Suppression impossible : ') + (er && er.message || ''); });
+    }
+  }
 
   // ----- what this browser keeps of the last answers: the page opens with it at once, and shows it when there is no connection -----
   function cacheKey(k) { return 'gametime-c-' + me.id + '-' + k; }
@@ -2527,6 +2737,17 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 68, d: '01.01.2027', t: ['Экранное время: все программы, а не только игры', 'Screen time: every program, not only games', 'Temps d’écran : tous les programmes, pas seulement les jeux'], items: [
+      ['Новый раздел «Экранное время»: сколько всего вы провели за компьютером, кольцо по категориям (игры, работа, учёба, общение, браузер, видео и музыка), лента дня по часам и список программ.',
+       'A new section, “Screen time”: how long you were at the computer in all, a ring by category (games, work, study, chat, browser, video and music), the day by hours and the list of programs.',
+       'Nouvelle rubrique « Temps d’écran » : combien de temps vous avez passé sur l’ordinateur, un anneau par catégorie (jeux, travail, études, communication, navigateur, vidéo et musique), la journée heure par heure et la liste des programmes.'],
+      ['По умолчанию это выключено — считаются только игры. Включается в программе учёта версии 3.24: значок возле часов → «Настройки» → «Экранное время (все программы)…». Там же список программ, которые не считать никогда.',
+       'It is off by default — only games are counted. Switch it on in the tracking program version 3.24: the icon near the clock → Settings → “Screen time (every program)…”. The list of programs never to count is there too.',
+       'C’est désactivé par défaut — seuls les jeux sont comptés. Activez-le dans le programme de suivi version 3.24 : l’icône près de l’horloge → Paramètres → « Temps d’écran (tous les programmes)… ». La liste des programmes à ne jamais compter s’y trouve aussi.'],
+      ['Категорию каждой программы можно поменять прямо в списке, а её данные — удалить. Записывается только название программы и время; это видите только вы, друзьям по-прежнему показываются одни игры.',
+       'The category of each program can be changed right in the list, and its data can be deleted. Only the program’s name and the time are recorded; only you see it, friends are still shown games only.',
+       'La catégorie de chaque programme peut être modifiée directement dans la liste, et ses données supprimées. Seuls le nom du programme et le temps sont enregistrés ; vous seul les voyez, vos amis ne voient toujours que les jeux.']
+    ] },
     { id: 67, d: '01.01.2027', t: ['Лимиты на день и на неделю', 'Limits for a day and a week', 'Des limites par jour et par semaine'], items: [
       ['В «Статистике» появился островок «Лимиты»: нажмите «Задать лимит» и выберите, сколько самое большее хотите играть в день и в неделю. Полоски показывают, сколько уже наиграно и сколько осталось.',
        '“Statistics” has a “Limits” island: press “Set a limit” and choose how much at most you want to play a day and a week. The bars show how much is played and how much is left.',
@@ -3681,7 +3902,7 @@ var App = (function () {
       var want = location.hash.slice(1);             // a link may open a section directly: …/#friends, …/#settings
       if (/(^|&)tgWebApp/.test(want)) want = '';     // Telegram's own launch data, not a section
       if (invite && invite.toLowerCase() === me.username.toLowerCase()) inviteDrop();          // one's own link
-      go(invite ? 'friends' : want === 'friends' || want === 'settings' ? want : 'stats'); if (view !== 'friends' && view !== 'stats') loadLinks().catch(function () {});   // statistics read the links themselves, see drawAmong()
+      go(invite ? 'friends' : want === 'friends' || want === 'settings' || want === 'screen' ? want : 'stats'); if (view !== 'friends' && view !== 'stats') loadLinks().catch(function () {});   // statistics read the links themselves, see drawAmong()
       clearInterval(noteTimer); noteTimer = setInterval(pollNotes, 180000); pollNotes();
       clearInterval(chatsTimer); chatsTimer = setInterval(function () { if (!document.hidden || bnOn()) loadChats(); }, 30000); loadChats();
       Api.rpc('is_owner').then(function (r) { if (me) $('ownerTab').hidden = r !== true; }, function () {});   /* the owner's tab: the server decides, and it answers the numbers to the owner only */
@@ -3793,6 +4014,7 @@ var App = (function () {
     $('pvLive').addEventListener('change', function () { if (priv) priv.share_live = this.checked; });
     $('pvPublic').addEventListener('change', function () { if (priv) { priv.public_profile = this.checked; drawPrivacy(); if (this.checked) say($('pvMsg'), L('Страница откроется для всех после нажатия «Сохранить».', 'The page becomes public once you press “Save”.', 'La page deviendra publique après « Enregistrer ».')); } });
     fancySel($('pvAdd'));
+    $('scrPer').addEventListener('click', scrClick); $('scrProgs').addEventListener('click', scrClick);
     $('pvAddBtn').addEventListener('click', function () { var g = $('pvAdd').value; if (priv && g && priv.private_games.indexOf(g) < 0) { priv.private_games.push(g); drawPrivacy(); } });
     $('pvGames').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-x]'); if (b && priv) { priv.private_games.splice(+b.getAttribute('data-x'), 1); drawPrivacy(); } });
     $('pvSave').addEventListener('click', savePrivacy);
