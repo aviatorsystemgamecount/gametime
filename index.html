@@ -449,6 +449,17 @@
   .setpane > .card { display: none; margin-top: 0; } .setpane > .card.on:not([hidden]) { display: block; } .setpane > .card.on + .card.on { margin-top: 12px; }
   details.setfold { margin-top: 10px; } details.setfold > summary { cursor: pointer; user-select: none; padding: 2px 0; }
   .avacol { flex: 1 1 300px; min-width: 0; }
+  /* the site's own signs (hx): thin straight lines with sharp corners and one accent detail, instead of the system's emoji */
+  svg.hx { width: 1em; height: 1em; display: inline-block; vertical-align: -.14em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: square; stroke-linejoin: miter; overflow: visible; }
+  svg.hx .a { stroke: var(--gold); } svg.hx.fr { width: 1.3em; height: 1.3em; vertical-align: middle; color: var(--ink); } svg.hx.fr .f { stroke: var(--gold); stroke-width: 1.3; fill: color-mix(in srgb, var(--gold) 12%, transparent); }
+  .ava svg.hx { width: 1.16em; height: 1.16em; vertical-align: middle; } .ava svg.hx .a { stroke: currentColor; opacity: .7; } .avapick button svg.hx { width: 22px; height: 22px; vertical-align: middle; }
+  svg.ic { stroke-linecap: square; stroke-linejoin: miter; stroke-width: 1.8; }
+  /* the reload button floats beside the feedback one and never leaves the screen */
+  .fab.re { right: calc(max(18px, env(safe-area-inset-right)) + 64px); display: flex; align-items: center; justify-content: center; padding: 0; background: var(--raise); color: var(--gold); border: 1px solid color-mix(in srgb, var(--gold) 60%, transparent); box-shadow: 0 6px 24px var(--shadow), 0 0 0 4px color-mix(in srgb, var(--gold) 10%, transparent), inset 0 0 14px color-mix(in srgb, var(--gold) 16%, transparent); transition: box-shadow .2s; }
+  .fab.re:hover { box-shadow: 0 6px 24px var(--shadow), 0 0 0 5px color-mix(in srgb, var(--gold) 22%, transparent), inset 0 0 18px color-mix(in srgb, var(--gold) 28%, transparent); }
+  .fab.re svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: square; stroke-linejoin: miter; transition: transform .5s cubic-bezier(.2,.7,.2,1); } .fab.re:hover svg { transform: rotate(180deg); }
+  .fab.re.go svg { animation: respin .7s linear infinite; } @keyframes respin { to { transform: rotate(360deg); } }
+  html[data-glass] .fab.re { -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
   /* the e-mail in the profile is partly blurred until it is clicked */
   .mailhide { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; } .mailhide .blur { filter: blur(5px); transition: filter .15s; user-select: none; } .mailhide.open .blur { filter: none; user-select: text; }
   @media (max-width: 700px) {
@@ -498,7 +509,7 @@
 
 <!-- ============ the service ============ -->
 <div class="wrap" id="main" hidden>
-  <div class="head"><h1>AGCOUNT</h1><div class="sect" id="secT" role="heading" aria-level="1"></div><div class="who"><span id="whoName"></span><button type="button" class="ghost" id="bell" aria-label="Уведомления / Notifications"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16v-5a6 6 0 0112 0v5l2 2H4l2-2zM10 21h4"/></svg><i class="badge" id="bellN" hidden></i></button><button type="button" class="ghost" id="reload" aria-label="Обновить страницу / Reload / Actualiser"><b>&#8635;</b><span data-en=" Reload" data-fr=" Actualiser"> Обновить</span></button><select class="ghost langsel" aria-label="Язык / Language / Langue"></select><button type="button" class="ghost" id="logout" data-en="Sign out" data-fr="Déconnexion">Выйти</button><button type="button" class="ghost ico" id="achBtn" title="Достижения / Badges" aria-label="Достижения / Badges"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 01-10 0V4zM7 6H3v1a4 4 0 004 4M17 6h4v1a4 4 0 01-4 4M12 14v4M8 21h8"/></svg><i class="badge" id="achN" hidden></i></button><button type="button" class="ghost ico" id="gear" title="Настройки / Settings / Paramètres" aria-label="Настройки / Settings / Paramètres"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div></div>
+  <div class="head"><h1>AGCOUNT</h1><div class="sect" id="secT" role="heading" aria-level="1"></div><div class="who"><span id="whoName"></span><button type="button" class="ghost" id="bell" aria-label="Уведомления / Notifications"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M6 17v-6l3-5h6l3 5v6l2 2H4zM10 21h4"/></svg><i class="badge" id="bellN" hidden></i></button><select class="ghost langsel" aria-label="Язык / Language / Langue"></select><button type="button" class="ghost" id="logout" data-en="Sign out" data-fr="Déconnexion">Выйти</button><button type="button" class="ghost ico" id="achBtn" title="Достижения / Badges" aria-label="Достижения / Badges"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v6l-3 3h-4l-3-3zM7 6H4v2l3 2M17 6h3v2l-3 2M12 13v4M8 20h8"/></svg><i class="badge" id="achN" hidden></i></button><button type="button" class="ghost ico" id="gear" title="Настройки / Settings / Paramètres" aria-label="Настройки / Settings / Paramètres"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h8M16 18h4M14 4h4v4h-4zM6 10h4v4H6zM12 16h4v4h-4z"/></svg></button></div></div>
   <div class="rule"></div>
   <div class="side" id="side">
   <div class="brand">AGCOUNT</div>
@@ -735,6 +746,7 @@
   <section id="achWin" class="modal" hidden><div class="mbox"><div class="mhead"><h2 data-en="Badges" data-fr="Badges">Достижения</h2><button type="button" class="ghost" id="achClose" aria-label="Закрыть / Close / Fermer">&#10005;</button></div><div class="h2s" id="achSub" style="margin-bottom:12px"></div><div class="badges" id="achList"></div></div></section>
   <button type="button" class="fab left" id="fabL" hidden title="Чаты и группы / Chats and groups / Discussions et groupes" aria-label="Чаты и группы / Chats and groups / Discussions et groupes"><svg class="ic big" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.200-5.500 6.500-5.500s5.900 1.900 6.500 5.500M16 4.800a3.500 3.500 0 010 6.400M18.500 14.800c1.700.8 2.700 2.500 3 5.200"/></svg><i class="badge" id="fabLN" hidden></i></button>
   <div class="chat left" id="grpPanel" hidden></div>
+  <button type="button" class="fab re" id="reload" title="Обновить страницу / Reload / Actualiser" aria-label="Обновить страницу / Reload / Actualiser"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 4v5h-5M4 20v-5h5M19.4 9A8 8 0 006.3 6.4L4 9M4.6 15a8 8 0 0013.1 2.6L20 15"/></svg></button>
   <button type="button" class="fab" id="fab" title="Обратная связь / Feedback / Votre avis" aria-label="Обратная связь / Feedback / Votre avis"><svg class="ic big" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H10l-5 4v-4H4V5z"/></svg><i class="badge" id="fabN" hidden></i></button>
   <div class="chat" id="chat" hidden>
     <div class="mhead"><h2 data-en="Feedback" data-fr="Votre avis">Обратная связь</h2><button type="button" class="ghost" id="chatClose" aria-label="Закрыть / Close / Fermer">&#10005;</button></div>
@@ -820,6 +832,48 @@ var Pics = (function () {
 
 function $(id) { return document.getElementById(id); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+// the site's own signs: every emoji that is kept in the data (avatars, badges, devices) is drawn as a line sign; [lines, accent lines] on a 24 x 24 field
+var HXP = {
+  '🎮': ['M6 8h12l3 3v5l-2 2h-3l-2-2h-4l-2 2H5l-2-2v-5zM7 12.5h3M8.5 11v3', 'M15 11.5h1M17.5 13.5h1'],
+  '🕹': ['M5 20h14v-3H5zM12 17v-7M12 3l3 1.7v3.6L12 10 9 8.300V4.7z', 'M15.5 14h2.5'],
+  '👾': ['M8 3v3M16 3v3M6 6h12v3h3v6h-2v-3h-1v5h-3v-2H9v2H6v-5H5v3H3V9h3z', 'M9 10.500h1M14 10.500h1'],
+  '🎯': ['M9 5h6l4 4v6l-4 4H9l-4-4V9zM12 2v4M12 18v4M2 12h4M18 12h4', 'M11.500 12h1'],
+  '🏆': ['M7 4h10v6l-3 3h-4l-3-3zM7 6H4v2l3 2M17 6h3v2l-3 2M12 13v4M8 20h8', 'M10 8h4'],
+  '⚔': ['M4 4l11 11M20 4L9 15M4 4h3M4 4v3M20 4h-3M20 4v3M15 15l4 4M9 15l-4 4', 'M12.500 17.500l5-5M6.500 12.500l5 5'],
+  '🛡': ['M12 3l7 3v6l-3 6-4 3-4-3-3-6V6z', 'M9 10.500l3 3 3-3'],
+  '🚀': ['M12 2l4 5v8l-2 2h-4l-2-2V7zM8 12l-3 3v3l3-1M16 12l3 3v3l-3-1', 'M11.500 9h1M12 19.500V22'],
+  '🐉': ['M7 8L4 3l5 2M17 8l3-5-5 2M9 5h6l3 4v4l-3 6-3 2-3-2-3-6V9zM11 17.500h.01M13 17.500h.01', 'M8.500 11l2 1M15.500 11l-2 1'],
+  '🦊': ['M4 4l5 3h6l5-3v8l-8 9-8-9zM9 7l3 5 3-5M11 17.500h2', 'M8.500 11.500h1M14.500 11.500h1'],
+  '🐺': ['M5 3l3 5h8l3-5 1 9-4 6-2 3h-4l-2-3-4-6zM12 8v3M11 18h2', 'M8.500 12l2 1M15.500 12l-2 1'],
+  '🐱': ['M5 4l4 4h6l4-4v9l-3 5-4 2-4-2-3-5zM11 15.500l1 1 1-1M2 13l3 1M22 13l-3 1', 'M9 11.500V13M15 11.500V13'],
+  '🤖': ['M8 8h8l2 2v6l-2 2H8l-2-2v-6zM12 8V4M10 4h4M10 15.500h4M4 12v3M20 12v3', 'M9 12h1.500M13.500 12H15'],
+  '👻': ['M6 20V10l3-5h6l3 5v10l-2-2-2 2-2-2-2 2-2-2z', 'M9.500 10.500V12M14.500 10.500V12'],
+  '🔥': ['M12 2l4 6-1 2 3 3v4l-3 4H9l-3-4v-4l2-4 1 3 1-4z', 'M12 14l2 3-1 2h-2l-1-2z'],
+  '⭐': ['M12 2.500l2.800 6 6.600.800-4.900 4.500 1.300 6.500L12 17l-5.800 3.300 1.300-6.500L2.600 9.300l6.600-.800z', 'M12 10.500v2'],
+  '🎬': ['M9 7l8 5-8 5z', 'M4 9V4h5M20 15v5h-5'],
+  '⏱': ['M9.500 7h5l3.500 3.500v5L14.500 19h-5L6 15.500v-5zM10 3h4M12 3v4M17.500 7.500L19 6', 'M12 13.500V10'],
+  '⌛': ['M6 3h12M6 21h12M7 3v4l5 5 5-5V3M7 21v-4l5-5 5 5v4', 'M10 18.500h4'],
+  '🕰': ['M8 3h8l5 5v8l-5 5H8l-5-5V8z', 'M12 7v5l3.500 2'],
+  '👑': ['M3 8l4 4 5-7 5 7 4-4-2 10H5z', 'M9 15h6'],
+  '💎': ['M7 4h10l4 5-9 11L3 9zM3 9h18', 'M9 4L7 9l5 11 5-11-2-5'],
+  '🏃': ['M4 6l6 6-6 6M11 6l6 6-6 6', 'M20.500 5v14'],
+  '📅': ['M4 6h16v11l-3 3H4zM8 3v5M16 3v5M4 10h16', 'M8 14h8M8 17h4'],
+  '💧': ['M12 3l6 9v4l-3 4H9l-3-4v-4z', 'M9.500 15.500l2 2'],
+  '🔮': ['M12 3l8 4.500v9L12 21l-8-4.500v-9z', 'M12 8l3.500 2v4L12 16l-3.500-2v-4z'],
+  '🗂': ['M12 3l9 5-9 5-9-5zM3 12l9 5 9-5', 'M3 16l9 5 9-5'],
+  '🦉': ['M20 14.500A8.500 8.500 0 119.500 4 6.500 6.500 0 0020 14.500z', 'M17 3v4M15 5h4'],
+  '🌅': ['M2 18h20M6 18v-2l3-4h6l3 4v2M7 21.500h10', 'M12 4v3M4.500 8l2 2M19.500 8l-2 2'],
+  '🖥': ['M3 4h18v12H3zM8 20h8M12 16v4', 'M7 8l2 2-2 2M11 12h3'],
+  '🌐': ['M9 3h6l6 6v6l-6 6H9l-6-6V9zM3 12h18', 'M12 3l-3 9 3 9 3-9z'],
+  '📱': ['M8 2h8l1 1v18l-1 1H8l-1-1V3z', 'M11 18.500h2'],
+  '❔': ['M9 3h6l6 6v6l-6 6H9l-6-6V9zM9.500 10l1-2h3l1 2-1 2-1.500 1v1', 'M11.500 16.500h1']
+};
+function hx(e, frame) {
+  var p = HXP[String(e == null ? '' : e).replace(/\uFE0F/g, '')]; if (!p) return esc(e);
+  var g = '<path d="' + p[0] + '"/>' + (p[1] ? '<path class="a" d="' + p[1] + '"/>' : '');
+  return frame ? '<svg class="hx fr" viewBox="0 0 32 32" aria-hidden="true"><path class="f" d="M16 1.500l12.600 7.250v14.500L16 30.500 3.400 23.250V8.750z"/><g transform="translate(6.400 6.400) scale(.8)">' + g + '</g></svg>'
+               : '<svg class="hx" viewBox="0 0 24 24" aria-hidden="true">' + g + '</svg>';
+}
 function pad(n) { return (n < 10 ? '0' : '') + n; }
 function sod(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
 function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
@@ -1450,7 +1504,7 @@ var App = (function () {
     if (a && a.indexOf('data:image/') === 0) return '<img class="ava" style="' + st + '" src="' + esc(a) + '" alt="">';
     var bg = p && /^#[0-9a-fA-F]{6}$/.test(p.color || '') ? p.color : '#5a5f68', n = parseInt(bg.slice(1), 16);
     var lightBg = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) > 165;              // any colour may be chosen: a light one gets a dark letter
-    return '<span class="ava" style="' + st + 'background:' + bg + (lightBg ? ';color:#14171c' : '') + '">' + esc(a || (p ? label(p).charAt(0).toUpperCase() : '?')) + '</span>';
+    return '<span class="ava" style="' + st + 'background:' + bg + (lightBg ? ';color:#14171c' : '') + '">' + (a ? hx(a) : esc(p ? label(p).charAt(0).toUpperCase() : '?')) + '</span>';
   }
   function showWho() { $('whoName').innerHTML = ava(me, 22) + esc(label(me)); $('sideWho').innerHTML = ava(me, 36) + '<span>' + esc(label(me)) + '</span>'; }
 
@@ -1507,7 +1561,7 @@ var App = (function () {
   }
   function badgeIcons(ids) {                                 // a short row of earned badges, for places where a person is shown
     var got = BADGES.filter(function (b) { return (ids || []).indexOf(b.id) >= 0; });
-    return got.length ? '<div class="bdgs">' + got.map(function (b) { return '<span title="' + esc(T3(b.n) + ' — ' + T3(b.d)) + '">' + b.i + '</span>'; }).join('') + '</div>' : '';
+    return got.length ? '<div class="bdgs">' + got.map(function (b) { return '<span title="' + esc(T3(b.n) + ' — ' + T3(b.d)) + '">' + hx(b.i, 1) + '</span>'; }).join('') + '</div>' : '';
   }
   // the badges card under the statistics: mine with progress, a friend's as their profile lists them
   function drawBadges(S, who) {
@@ -1517,7 +1571,7 @@ var App = (function () {
     sub.textContent = own ? L('Получено ' + ids.length + ' из ' + BADGES.length + ' · считаются по записанным сессиям', 'Earned ' + ids.length + ' of ' + BADGES.length + ' · counted from the recorded sessions', ids.length + ' obtenus sur ' + BADGES.length + ' · comptés d’après les sessions enregistrées') : L('Получено: ', 'Earned: ', 'Obtenus : ') + ids.length;
     box.innerHTML = list.map(function (b) {
       var got = ids.indexOf(b.id) >= 0, prog = own && !got && st[b.id][1] ? ' · ' + st[b.id][1] : '';
-      return '<div class="bdg' + (got ? '' : ' no') + '"><span class="i">' + b.i + '</span><div style="min-width:0"><b>' + esc(T3(b.n)) + '</b><span>' + esc(T3(b.d)) + prog + '</span></div></div>';
+      return '<div class="bdg' + (got ? '' : ' no') + '"><span class="i">' + hx(b.i, 1) + '</span><div style="min-width:0"><b>' + esc(T3(b.n)) + '</b><span>' + esc(T3(b.d)) + prog + '</span></div></div>';
     }).join('');
     if (own && me) {                                         // the profile keeps the earned list, so friends and the public page can show it
       var old = (me.badges || []).slice().sort().join(','), now = ids.slice().sort().join(',');
@@ -1755,17 +1809,17 @@ var App = (function () {
         else card.innerHTML = L('<h2>Здесь появится ваша статистика</h2><div class="h2s">Пока у вас нет ни одной записанной игровой сессии. Время считает программа учёта на компьютере, пока запущена игра, — сам сайт его не считает.</div>' +
           '<ol class="steps"><li>Установите программу учёта — она считает время в играх на вашем компьютере и отправляет его сюда: <a class="link" href="GameTime.exe" download>скачать для Windows</a>. При первом запуске Windows покажет синее окно с предупреждением — как его пройти, показано в разделе «Настройки».</li>' +
           '<li>Запустите скачанный файл и войдите в программе с тем же именем пользователя и паролем, что и здесь. Возле часов появится значок программы (красная «A» на чёрном; если его не видно — нажмите стрелку «^»).</li>' +
-          '<li><b>Уже установили и вошли? Запустите игру и поиграйте хотя бы минуту.</b> Статистика появится здесь через одну-две минуты — нажмите «Обновить» вверху. Игры из Steam, Epic Games, GOG, Battle.net, Riot, Ubisoft, EA, Rockstar и Roblox программа находит сама; любую другую нужно один раз добавить: правый щелчок по значку → «Мои игры (не из Steam)…».</li>' +
+          '<li><b>Уже установили и вошли? Запустите игру и поиграйте хотя бы минуту.</b> Статистика появится здесь через одну-две минуты — нажмите круглую кнопку обновления внизу экрана. Игры из Steam, Epic Games, GOG, Battle.net, Riot, Ubisoft, EA, Rockstar и Roblox программа находит сама; любую другую нужно один раз добавить: правый щелчок по значку → «Мои игры (не из Steam)…».</li>' +
           '<li>А пока можно добавить друзей в разделе «Друзья» — ваше имя пользователя: <b>@' + esc(me.username) + '</b>.</li></ol>',
           '<h2>Your statistics will appear here</h2><div class="h2s">You have no recorded game sessions yet. Time is counted by the tracking program on your computer while a game is running — the site itself does not count it.</div>' +
           '<ol class="steps"><li>Install the tracking program — it counts the time you spend in games on your computer and sends it here: <a class="link" href="GameTime.exe" download>download for Windows</a>. On the first run Windows shows a blue warning window — the “Settings” section shows how to get past it.</li>' +
           '<li>Run the downloaded file and sign in to the program with the same user name and password as here. The program’s icon appears near the clock (a red “A” on black; if it is not visible, click the “^” arrow).</li>' +
-          '<li><b>Already installed and signed in? Start a game and play for at least a minute.</b> The statistics appear here in a minute or two — press “Reload” at the top. The program finds the games of Steam, Epic Games, GOG, Battle.net, Riot, Ubisoft, EA, Rockstar and Roblox by itself; any other game has to be added once: right-click the icon → “My games (added by hand)…”.</li>' +
+          '<li><b>Already installed and signed in? Start a game and play for at least a minute.</b> The statistics appear here in a minute or two — press the round reload button at the bottom of the screen. The program finds the games of Steam, Epic Games, GOG, Battle.net, Riot, Ubisoft, EA, Rockstar and Roblox by itself; any other game has to be added once: right-click the icon → “My games (added by hand)…”.</li>' +
           '<li>Meanwhile you can add friends in the “Friends” section — your user name is <b>@' + esc(me.username) + '</b>.</li></ol>',
           '<h2>Vos statistiques apparaîtront ici</h2><div class="h2s">Vous n’avez encore aucune session de jeu enregistrée. Le temps est compté par le programme de suivi sur votre ordinateur pendant qu’un jeu tourne — le site lui-même ne le compte pas.</div>' +
           '<ol class="steps"><li>Installez le programme de suivi — il compte le temps que vous passez dans les jeux sur votre ordinateur et l’envoie ici : <a class="link" href="GameTime.exe" download>télécharger pour Windows</a>. Au premier lancement, Windows affiche une fenêtre d’avertissement bleue — la section « Paramètres » montre comment la passer.</li>' +
           '<li>Lancez le fichier téléchargé et connectez-vous dans le programme avec le même nom d’utilisateur et le même mot de passe qu’ici. L’icône du programme apparaît près de l’horloge (un « A » rouge sur fond noir ; si elle n’est pas visible, cliquez sur la flèche « ^ »).</li>' +
-          '<li><b>Déjà installé et connecté ? Lancez un jeu et jouez au moins une minute.</b> Les statistiques apparaissent ici au bout d’une à deux minutes — appuyez sur « Actualiser » en haut. Le programme trouve lui-même les jeux de Steam, Epic Games, GOG, Battle.net, Riot, Ubisoft, EA, Rockstar et Roblox ; tout autre jeu doit être ajouté une fois : clic droit sur l’icône → « Mes jeux (ajoutés à la main)… ».</li>' +
+          '<li><b>Déjà installé et connecté ? Lancez un jeu et jouez au moins une minute.</b> Les statistiques apparaissent ici au bout d’une à deux minutes — appuyez sur le bouton rond d’actualisation en bas de l’écran. Le programme trouve lui-même les jeux de Steam, Epic Games, GOG, Battle.net, Riot, Ubisoft, EA, Rockstar et Roblox ; tout autre jeu doit être ajouté une fois : clic droit sur l’icône → « Mes jeux (ajoutés à la main)… ».</li>' +
           '<li>En attendant, vous pouvez ajouter des amis dans la section « Amis » — votre nom d’utilisateur : <b>@' + esc(me.username) + '</b>.</li></ol>');
         return;
       }
@@ -2200,6 +2254,13 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 57, d: '01.01.2027', t: ['Новые значки и плавающая кнопка обновления', 'New signs and a floating reload button', 'Nouveaux pictogrammes et bouton d’actualisation flottant'], items: [
+      ['Кнопка «Обновить» переехала из шапки: теперь это круглая кнопка внизу экрана, рядом с обратной связью. Она всегда на виду, как бы далеко вы ни пролистали страницу.',
+       'The “Reload” button has left the header: it is now a round button at the bottom of the screen, next to feedback. It always stays in sight, however far you scroll the page.',
+       'Le bouton « Actualiser » a quitté l’en-tête : c’est désormais un bouton rond en bas de l’écran, à côté de l’avis. Il reste toujours visible, aussi loin que vous fassiez défiler la page.'],
+      ['Все значки нарисованы заново в едином стиле — тонкие прямые линии, острые углы и золотая деталь: иконки аватаров, достижения (в шестиугольной рамке), устройства в «Моих сеансах», колокольчик, кубок и настройки в шапке. Вместо обычных смайликов системы.',
+       'Every sign has been redrawn in one style — thin straight lines, sharp corners and a golden detail: avatar icons, badges (in a hexagonal frame), devices in “My sessions”, the bell, the cup and the settings in the header. Instead of the system’s ordinary emoji.',
+       'Tous les pictogrammes ont été redessinés dans un même style — lignes fines et droites, angles vifs et un détail doré : icônes d’avatar, badges (dans un cadre hexagonal), appareils dans « Mes sessions », la cloche, la coupe et les paramètres dans l’en-tête. À la place des émojis ordinaires du système.'] ] },
     { id: 56, d: '01.01.2027', t: ['Программа 3.23: обновление не ждёт конца долгой игры', 'Program 3.23: an update no longer waits for a long game to end', 'Programme 3.23 : la mise à jour n’attend plus la fin d’une longue partie'], items: [
       ['Раньше программа учёта обновлялась только после выхода из игры — кто играл часами и сразу выключал компьютер, оставался на старой версии. Теперь, если обновление ждёт уже два часа, а игра всё идёт, оно ставится незаметно: без сообщений поверх игры, а игровая сессия продолжается без разрыва.',
        'The tracking program used to update only after you left the game — those who played for hours and then switched the computer off stayed on an old version. Now, if an update has been waiting for two hours and the game is still on, it is installed quietly: no messages over the game, and the game session goes on without a break.',
@@ -2606,7 +2667,7 @@ var App = (function () {
   function avaOpen(on) { $('avaMore').hidden = !on; $('avaPrev').setAttribute('aria-expanded', on ? 'true' : 'false'); }   // the avatar itself opens its icons and colours
   function fillAva() {
     $('avaPrev').innerHTML = ava({ avatar: draft.avatar, color: draft.color, display_name: $('setName').value.trim() || me.display_name, username: me.username }, 104);
-    $('avaEmoji').innerHTML = AVA_E.map(function (e, i) { return '<button type="button" data-e="' + i + '"' + (draft.avatar === e ? ' class="on"' : '') + '>' + e + '</button>'; }).join('');
+    $('avaEmoji').innerHTML = AVA_E.map(function (e, i) { return '<button type="button" data-e="' + i + '"' + (draft.avatar === e ? ' class="on"' : '') + '>' + hx(e) + '</button>'; }).join('');
     palShow(/^#[0-9a-fA-F]{6}$/.test(draft.color || '') ? draft.color.toLowerCase() : '#5a5f68');
   }
   // a chosen picture is cropped to a square and shrunk to 96 px, so it fits in the profile itself
@@ -2877,7 +2938,7 @@ var App = (function () {
     if (!st.base) { acc.forEach(function (i) { st.seen.push('acc:' + i); }); st.base = 1; }
     acc.forEach(function (i) { if (st.seen.indexOf('acc:' + i) < 0) list.push({ k: 'acc:' + i, push: true, title: L('Заявка принята', 'Request accepted', 'Demande acceptée'), text: label(who(i)), html: ava(who(i), 22) + '<span><b>' + esc(label(who(i))) + '</b> ' + L('принял(а) вашу заявку в друзья', 'accepted your friend request', 'a accepté votre demande d’ami') + '</span>' }); });
     st.pend = st.pend.filter(function (i) { return st.seen.indexOf('badge:' + i) < 0; });
-    st.pend.forEach(function (i) { var b = BADGES.filter(function (x) { return x.id === i; })[0]; if (b) list.push({ k: 'badge:' + i, go: 'stats', html: '<span class="i">' + b.i + '</span><span>' + L('Новое достижение: ', 'New badge: ', 'Nouveau badge : ') + '<b>' + esc(T3(b.n)) + '</b></span>' }); });
+    st.pend.forEach(function (i) { var b = BADGES.filter(function (x) { return x.id === i; })[0]; if (b) list.push({ k: 'badge:' + i, go: 'stats', html: '<span class="i">' + hx(b.i, 1) + '</span><span>' + L('Новое достижение: ', 'New badge: ', 'Nouveau badge : ') + '<b>' + esc(T3(b.n)) + '</b></span>' }); });
     chatRows.forEach(function (c) {                       /* chats with messages I have not read */
       if (!(+c.unread) || !c.last) return;
       var o = c.is_group ? chatMan(c, c.last.user_id) : chatWho(c)[0];
@@ -2948,7 +3009,7 @@ var App = (function () {
     var box = $('sessList'); if (!sessRows) return;
     box.innerHTML = sessRows.map(function (r, i) {
       var k = sessName(r.user_agent);
-      return '<div class="sess"><span class="i">' + k.i + '</span><div class="t"><b>' + esc(k.n) + '</b><div>' + esc(k.d) + (r.ip ? ' · IP ' + esc(r.ip) + (geoName(geo[r.ip]) ? ' · ' + esc(geoName(geo[r.ip])) : '') : '') + '</div><div>' +
+      return '<div class="sess"><span class="i">' + hx(k.i) + '</span><div class="t"><b>' + esc(k.n) + '</b><div>' + esc(k.d) + (r.ip ? ' · IP ' + esc(r.ip) + (geoName(geo[r.ip]) ? ' · ' + esc(geoName(geo[r.ip])) : '') : '') + '</div><div>' +
         L('вход ', 'signed in ', 'connexion ') + when(new Date(r.created_at)) + L(' · активность ', ' · last active ', ' · dernière activité ') + when(new Date(r.last_at)) + '</div></div>' +
         (r.is_current ? '<span class="cur">' + L('это устройство', 'this device', 'cet appareil') + '</span>' : '<button type="button" class="ghost" data-s="' + i + '">' + L('Завершить', 'End', 'Terminer') + '</button>') + '</div>';
     }).join('') || '<div class="empty">' + L('Сеансов нет', 'No sessions', 'Aucune session') + '</div>';
@@ -3147,7 +3208,7 @@ var App = (function () {
     $('authForm').addEventListener('submit', function (e) { e.preventDefault(); submitAuth(); });
     $('logout').addEventListener('click', function () { Api.signOut(); showAuth(); });
     Array.prototype.forEach.call($('nav').querySelectorAll('button'), function (b) { b.addEventListener('click', function () { if (b.getAttribute('data-v') === 'stats') watching = null; if (b.getAttribute('data-v') === 'library') libGame = null; go(b.getAttribute('data-v')); }); });
-    $('reload').addEventListener('click', function () { location.reload(); });
+    $('reload').addEventListener('click', function () { this.classList.add('go'); setTimeout(function () { location.reload(); }, 350); });
     $('lib').addEventListener('click', libClick);
     // an open drop-down closes on a click anywhere else and on Esc
     document.addEventListener('click', function (e) { var p = e.composedPath ? e.composedPath() : []; if (!p.some(function (n) { return n.classList && n.classList.contains('drop'); })) libClose(); });
