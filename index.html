@@ -383,12 +383,12 @@
   html[data-glass] .libq { border-radius: 13px; min-height: 38px; box-sizing: border-box; }
   html[data-glass] .game { padding: 8px; } html[data-glass] .game .art { border-radius: 12px; overflow: hidden; } html[data-glass] .game .gi { padding: 10px 6px 4px; }
   @media (max-width: 899px) { #libList .drops { flex-wrap: wrap; } .libq { flex: 1 1 100%; } }
-  /* friends: the comparison is large, the other islands are small tiles with a short summary that fits whole; a pressed tile grows into a large window over the page, nothing moves */
+  /* islands (friends, statistics): the comparison is large, the other islands are small tiles with a short summary that fits whole; a pressed tile grows into a large window over the page, nothing moves */
   .fduo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; align-items: start; }
   .fduo > .card { margin-top: 0; position: relative; } .fduo > .card.big { grid-column: 1 / -1; }
   .fduo > .card.big .isl-s, .fduo > .card.zoom .isl-s, .fduo > .card:not(.big):not(.zoom) .isl-f { display: none; }
   .fduo > .card.zoom { position: fixed; z-index: 81; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(920px, calc(100vw - 24px)); max-height: calc(100vh - 48px); max-height: calc(100dvh - 48px); overflow: auto; box-sizing: border-box; box-shadow: 0 24px 80px rgba(0, 0, 0, .6); }
-  #islBack { position: fixed; inset: 0; z-index: 80; background: rgba(0, 0, 0, .6); } #islBack[hidden] { display: none; }
+  .isl-back { position: fixed; inset: 0; z-index: 80; background: rgba(0, 0, 0, .6); } .isl-back[hidden] { display: none; }
   .isl-ph { border-radius: 18px; border: 1px dashed var(--border); opacity: .5; }
   .fduo > .card:not(.big):not(.zoom) { cursor: pointer; overflow: hidden; transition: border-color .16s, transform .16s; } .fduo > .card:not(.big):not(.zoom):hover { border-color: var(--axis); } html[data-glass] .fduo > .card:not(.big):not(.zoom):hover { transform: translateY(-2px); }
   .fduo > .card:not(.big):not(.zoom):focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
@@ -652,13 +652,6 @@
       <div class="card topg"><h2 data-en="Games in the period" data-fr="Jeux sur la période">Игры за период</h2><div id="topGames"></div></div>
       </div>
       <div class="card gap among" id="among" hidden><h2 data-en="Among friends this week" data-fr="Parmi les amis cette semaine">Среди друзей за неделю</h2><div id="amongList"></div><button type="button" class="ghost" id="amongGo" data-en="Compare in detail" data-fr="Comparer en détail">Сравнить подробно</button></div>
-      <details class="fold">
-        <summary><b data-en="By time of day and day of the week" data-fr="Par heure de la journée et par jour de la semaine">По времени суток и по дням недели</b> <span class="muted" data-en="· click to expand" data-fr="· cliquez pour développer">· нажмите, чтобы развернуть</span></summary>
-        <div class="grid2">
-          <div class="card"><h2 data-en="By time of day" data-fr="Par heure de la journée">По времени суток</h2><div class="h2s" data-en="Total time played in each hour of the day over the period" data-fr="Temps de jeu total pour chaque heure de la journée sur la période">Сколько всего наиграно в каждый час за период</div><div id="hours"></div></div>
-          <div class="card"><h2 data-en="By day of the week" data-fr="Par jour de la semaine">По дням недели</h2><div class="h2s" data-en="Average time on one such day in the period" data-fr="Temps moyen pour un tel jour sur la période">Среднее время за один такой день в периоде</div><div id="week"></div></div>
-        </div>
-      </details>
       <div class="card gap"><h2 data-en="Games" data-fr="Jeux">Игры</h2><div class="h2s" id="gamesSub"></div><div id="games"></div>
         <details class="guide" id="addGuide">
           <summary><span class="link" data-en="Your game is missing? How to add a game that is not from Steam" data-fr="Votre jeu n’y est pas ? Comment ajouter un jeu hors Steam">Нет вашей игры? Как добавить игру не из Steam</span></summary>
@@ -675,13 +668,14 @@
           <div class="h2s" style="margin:4px 0 0" data-en="No such item in the menu? Then the program is older than version 2.4 — download the current one in “Settings”." data-fr="Pas d’élément de ce nom dans le menu ? Le programme est alors antérieur à la version 2.4 — téléchargez la version actuelle dans « Paramètres ».">Нет такого пункта в меню? Значит, программа старше версии 2.4 — скачайте актуальную в разделе «Настройки».</div>
         </details>
 </div>
-      <div class="card gap" id="cmpPCard" hidden><h2 data-en="Compared with the period before" data-fr="Par rapport à la période précédente">Сравнение с прошлым периодом</h2><div class="h2s" id="cmpPSub"></div><div id="cmpP"></div></div>
-      <div class="card gap" id="recCard"><h2 data-en="Records and streaks" data-fr="Records et séries">Рекорды и серии</h2><div class="h2s" data-en="Over all the recorded time · a streak is days in a row in one and the same game" data-fr="Sur toute la durée enregistrée · une série, ce sont des jours d’affilée dans un seul et même jeu">За всё записанное время · серия — это дни подряд в одной и той же игре</div><div class="recs" id="recs"></div><div class="h2s" style="margin:10px 0 0" data-en="The flame marks a long streak: red from 7 days, blue from 14, violet from 30." data-fr="La flamme signale une longue série : rouge à partir de 7 jours, bleue à partir de 14, violette à partir de 30.">Огонёк отмечает длинную серию: красный — от 7 дней, синий — от 14, фиолетовый — от 30.</div></div>
+      <div class="fduo" id="sIsl"><div class="isl-back" hidden></div>
+      <div class="card" id="hourCard"><h2 data-en="By time of day" data-fr="Par heure de la journée">По времени суток</h2><div class="h2s isl-f" data-en="Total time played in each hour of the day over the period" data-fr="Temps de jeu total pour chaque heure de la journée sur la période">Сколько всего наиграно в каждый час за период</div><div id="hours" class="isl-f"></div><div class="isl-s" id="hourS"></div></div>
+      <div class="card" id="wdayCard"><h2 data-en="By day of the week" data-fr="Par jour de la semaine">По дням недели</h2><div class="h2s isl-f" data-en="Average time on one such day in the period" data-fr="Temps moyen pour un tel jour sur la période">Среднее время за один такой день в периоде</div><div id="week" class="isl-f"></div><div class="isl-s" id="wdayS"></div></div>
+      <div class="card" id="cmpPCard" hidden><h2 data-en="Compared with the period before" data-fr="Par rapport à la période précédente">Сравнение с прошлым периодом</h2><div class="h2s isl-f" id="cmpPSub"></div><div id="cmpP" class="isl-f"></div><div class="isl-s" id="cmpPS"></div></div>
+      <div class="card" id="recCard"><h2 data-en="Records and streaks" data-fr="Records et séries">Рекорды и серии</h2><div class="h2s isl-f" data-en="Over all the recorded time · a streak is days in a row in one and the same game" data-fr="Sur toute la durée enregistrée · une série, ce sont des jours d’affilée dans un seul et même jeu">За всё записанное время · серия — это дни подряд в одной и той же игре</div><div class="recs isl-f" id="recs"></div><div class="h2s isl-f" style="margin:10px 0 0" data-en="The flame marks a long streak: red from 7 days, blue from 14, violet from 30." data-fr="La flamme signale une longue série : rouge à partir de 7 jours, bleue à partir de 14, violette à partir de 30.">Огонёк отмечает длинную серию: красный — от 7 дней, синий — от 14, фиолетовый — от 30.</div><div class="isl-s" id="recS"></div></div>
+      <div class="card" id="sessCard"><h2 data-en="Sessions" data-fr="Sessions">Сессии</h2><div class="h2s isl-f" id="sessSub"></div><div id="sessions" class="isl-f"></div><div class="isl-s" id="sessS"></div></div>
+      </div>
       <div class="card gap" id="badgeCard" hidden><h2 data-en="Badges" data-fr="Badges">Достижения</h2><div class="h2s" id="badgeSub"></div><div class="badges" id="badges"></div></div>
-      <details class="fold">
-        <summary><b data-en="Sessions" data-fr="Sessions">Сессии</b> <span class="muted" data-en="· click to expand" data-fr="· cliquez pour développer">· нажмите, чтобы развернуть</span></summary>
-        <div class="card gap"><div class="h2s" id="sessSub"></div><div id="sessions"></div></div>
-      </details>
       <div class="foot" data-en="“In focus” is the share of time the game window was active (not minimised)." data-fr="« Au premier plan » : part du temps pendant laquelle la fenêtre du jeu était active (non réduite).">«В фокусе» — доля времени, когда окно игры было активным (не свёрнуто).</div>
     </div>
   </section>
@@ -710,7 +704,7 @@
     <div class="card gap" id="inCard" hidden><h2 data-en="Requests to you" data-fr="Demandes reçues">Заявки вам</h2><div class="people" id="inList"></div></div>
     <div class="card gap" id="outCard" hidden><h2 data-en="Your requests" data-fr="Vos demandes">Ваши заявки</h2><div class="h2s" data-en="Waiting for an answer" data-fr="En attente de réponse">Ждут ответа</div><div class="people" id="outList"></div></div>
     <div class="filters wrapf" id="grpRow" hidden></div>
-    <div class="fduo" id="fIsl"><div id="islBack" hidden></div>
+    <div class="fduo" id="fIsl"><div class="isl-back" hidden></div>
     <div class="card big" id="cmpCard"><h2 data-en="Comparison" data-fr="Comparaison">Сравнение</h2><div class="h2s isl-f" id="cmpSub" data-en="You and your friends · click a name to open that friend’s statistics" data-fr="Vous et vos amis · cliquez sur un nom pour ouvrir les statistiques de cet ami">Вы и ваши друзья · нажмите на имя, чтобы открыть статистику друга</div><div id="cmp" class="isl-f"></div><div class="isl-s" id="cmpS"></div></div>
     <div class="card" id="weekCard" hidden><h2 data-en="Leaderboard of the week" data-fr="Classement de la semaine">Таблица недели</h2><div class="h2s isl-f" id="weekSub"></div><div id="weekTbl" class="isl-f"></div><div class="isl-s" id="weekS"></div></div>
     <div class="card" id="feedCard" hidden><h2 data-en="Feed" data-fr="Fil d’activité">Лента</h2><div class="h2s isl-f" data-en="Who is playing now and what your friends played lately" data-fr="Qui joue en ce moment et à quoi vos amis ont joué récemment">Кто играет сейчас и во что друзья играли недавно</div><div class="people isl-f" id="feed"></div><div class="isl-s" id="feedS"></div></div>
@@ -1168,6 +1162,55 @@ function toSessions(rows) {
 function total(S, from, to) { var s = 0; S.forEach(function (x) { var a = Math.max(x.s, from), b = Math.min(x.e, to); if (b > a) s += (b - a) / 1000; }); return s; }
 
 // ---------- the statistics report (same picture as the personal page it grew from) ----------
+// ----- islands (friends, statistics): small tiles with a short summary; a pressed tile grows into a large window over the page and nothing moves
+function islRows(list, row, mine) {              // at most five lines that fit whole; my own line stays in sight
+  var n = list.length, cut = list.slice(0, 5), k = -1;
+  if (n > 5 && mine) { list.forEach(function (x, i) { if (mine(x)) k = i; }); if (k > 4) cut[4] = list[k]; }
+  return cut.map(function (x, i) { return row(x, i === cut.length - 1 ? ' last' : ''); }).join('') + (n > cut.length ? '<div class="isl-m">' + L('и ещё ' + (n - cut.length), 'and ' + (n - cut.length) + ' more', 'et ' + (n - cut.length) + ' de plus') + '</div>' : '');
+}
+function islPair(rows) {                         // lines "what — how much" of a tile
+  return rows.map(function (r, i) { return '<div class="isl-r' + (i === rows.length - 1 ? ' last' : '') + '"><span class="n">' + r[0] + '</span><span class="v">' + r[1] + '</span></div>'; }).join('');
+}
+function islFix() {
+  [].forEach.call(document.querySelectorAll('.fduo > .card'), function (c) {
+    if (c.classList.contains('big') || c.classList.contains('zoom')) { c.removeAttribute('role'); c.removeAttribute('tabindex'); c.removeAttribute('aria-label'); }
+    else { c.setAttribute('role', 'button'); c.tabIndex = 0; c.setAttribute('aria-label', c.querySelector('h2').textContent + L(' — увеличить', ' — enlarge', ' — agrandir')); }
+  });
+}
+var islAt = 0;
+function islMove(c, go) {                        // the moving island is above everything from the first frame to the last
+  var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!document.startViewTransition || calm) { go(); return; }
+  c.style.viewTransitionName = 'isl-top';
+  var t = document.startViewTransition(go), done = function () { c.style.viewTransitionName = ''; };
+  if (t && t.finished) t.finished.then(done, done); else done();
+}
+function islOpen(c) {                            // the tile grows into a large window; an empty frame keeps its place, so nothing moves
+  if (!c || c.classList.contains('big') || c.classList.contains('zoom') || document.querySelector('.fduo > .zoom')) return;
+  islAt = Date.now();
+  islMove(c, function () {
+    var ph = document.createElement('div'); ph.className = 'isl-ph'; ph.style.height = c.offsetHeight + 'px'; c.parentNode.insertBefore(ph, c.nextSibling);
+    c.classList.add('zoom'); c.parentNode.querySelector('.isl-back').hidden = false; islFix(); c.scrollTop = 0;
+    c.tabIndex = -1; try { c.focus({ preventScroll: true }); } catch (e) {}
+  });
+}
+function islClose() {
+  var c = document.querySelector('.fduo > .zoom'); if (!c) return;
+  islMove(c, function () {
+    var ph = c.parentNode.querySelector('.isl-ph'); if (ph) ph.parentNode.removeChild(ph);
+    c.classList.remove('zoom'); c.parentNode.querySelector('.isl-back').hidden = true; islFix(); try { c.focus({ preventScroll: true }); } catch (e) {}
+  });
+}
+// there are no icons: a press on a tile enlarges it; a press on the enlarged island or beside it (or Esc) puts it back
+[].forEach.call(document.querySelectorAll('.fduo'), function (box) {
+  box.addEventListener('click', function (e) {
+    if (box.querySelector('.zoom')) { if (Date.now() - islAt > 350 && !(e.target.closest && e.target.closest('a, button, input, summary, .plot'))) islClose(); return; }
+    var c = e.target.closest && e.target.closest('.fduo > .card'); if (c && c.parentNode === box) islOpen(c);
+  });
+  box.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.parentNode === box && e.target.getAttribute('role') === 'button') { e.preventDefault(); islOpen(e.target); } });
+});
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.querySelector('.fduo > .zoom')) { e.stopPropagation(); islClose(); } }, true);
+islFix();
 var Report = (function () {
   var range = 7, S = [], bound = false, tip;
   var custom = null, customOpen = false;                             // custom = { a, b }: first and last day of a hand-picked period
@@ -1330,6 +1373,11 @@ var Report = (function () {
       return { label: WD[i], show: true, segs: [{ color: 'var(--hue)', v: avg }], tip: '<b>' + WDL[i] + '</b><div><span>' + L('В среднем', 'Average', 'En moyenne') + '</span><span>' + fmt(avg) + '</span></div><div><span>' + L('Всего за период', 'Total in the period', 'Total sur la période') + '</span><span>' + fmt(v) + '</span></div>' };
     }));
 
+    var hMax = Math.max.apply(null, hours), hi = hours.indexOf(hMax), wAvg = wd.map(function (v, i) { return wdN[i] ? v / wdN[i] : 0; }), wMax = Math.max.apply(null, wAvg), wi = wAvg.indexOf(wMax);
+    var noGames = '<div class="empty">' + L('За этот период игр не было', 'No games in this period', 'Aucun jeu sur cette période') + '</div>';
+    $('hourS').innerHTML = hMax > 0 ? islPair([[L('Чаще всего', 'Most often', 'Le plus souvent'), pad(hi) + ':00 — ' + pad((hi + 1) % 24) + ':00'], [L('В этот час за период', 'In that hour over the period', 'À cette heure sur la période'), fmt(hMax)]]) : noGames;
+    $('wdayS').innerHTML = wMax > 0 ? islPair([[L('Больше всего', 'The most', 'Le plus'), WDL[wi]], [L('В среднем за такой день', 'On such a day on average', 'En moyenne ce jour-là'), fmt(wMax)]]) : noGames;
+
     var gh = '';
     if (!present.length) gh = '<div class="empty">' + L('За этот период игр не было', 'No games in this period', 'Aucun jeu sur cette période') + '</div>';
     else {
@@ -1366,6 +1414,9 @@ var Report = (function () {
       sh += '</table>';
     }
     $('sessions').innerHTML = sh;
+    $('sessS').innerHTML = list.length ? '<div class="isl-c">' + L('За период: ', 'In the period: ', 'Sur la période : ') + list.length + '</div>' + islRows(list, function (x, last) {
+      return '<div class="isl-r' + last + '"><span class="n">' + sw(x.g) + esc(x.g) + '<br><span class="muted">' + dm(x.s) + ', ' + hm(x.s) + '</span></span><span class="v">' + fmt((x.e - x.s) / 1000) + '</span></div>';
+    }) : noGames;
   }
 
   // ----- screen time: active time at the computer per program (the owner's eyes only)
@@ -1481,7 +1532,7 @@ var Report = (function () {
           'The comparison becomes available after ' + 2 * n + ' days of tracking: it needs two full periods of ' + n + ' days.<br>Tracking started on ' + fullD(began) + ' — the comparison opens on ' + fullD(opens) + ' (in ' + left + (left === 1 ? ' day' : ' days') + ').',
           'La comparaison sera disponible après ' + 2 * n + ' jours de suivi : il faut deux périodes complètes de ' + n + ' jours.<br>Le suivi a commencé le ' + fullD(began) + ' — la comparaison s’ouvrira le ' + fullD(opens) + ' (dans ' + left + ' j).');
       }
-      $('cmpP').innerHTML = '<div class="empty">' + msg + '</div>'; return;
+      $('cmpP').innerHTML = '<div class="empty">' + msg + '</div>'; $('cmpPS').innerHTML = '<div class="isl-c">' + msg + '</div>'; return;
     }
     S.forEach(function (x) {
       var a = Math.max(x.s, from), b = Math.min(x.e, end); if (b > a) { cur[x.g] = (cur[x.g] || 0) + (b - a) / 1000; tc += (b - a) / 1000; }
@@ -1495,11 +1546,12 @@ var Report = (function () {
       return '<span class="' + (d > 0 ? 'up' : 'down') + '">' + (d > 0 ? '▲ +' : '▼ −') + fmt(Math.abs(d)) + pct + '</span>';
     }
     var names = order.filter(function (g) { return cur[g] || prev[g]; }).sort(function (a, b) { return (cur[b] || 0) - (cur[a] || 0) || (prev[b] || 0) - (prev[a] || 0); });
-    if (!names.length) { $('cmpP').innerHTML = '<div class="empty">' + L('Ни в этом периоде, ни в прошлом игр не было', 'No games in this period or the one before', 'Aucun jeu sur cette période ni sur la précédente') + '</div>'; return; }
+    if (!names.length) { $('cmpPS').innerHTML = '<div class="isl-c">' + L('Ни в этом периоде, ни в прошлом игр не было', 'No games in this period or the one before', 'Aucun jeu sur cette période ni sur la précédente') + '</div>'; $('cmpP').innerHTML = '<div class="empty">' + L('Ни в этом периоде, ни в прошлом игр не было', 'No games in this period or the one before', 'Aucun jeu sur cette période ni sur la précédente') + '</div>'; return; }
     var h = '<table><tr><th>' + L('Игра', 'Game', 'Jeu') + '</th><th>' + L('Этот период', 'This period', 'Cette période') + '</th><th>' + L('Прошлый', 'The one before', 'La précédente') + '</th><th>' + L('Разница', 'Difference', 'Écart') + '</th></tr>' +
       '<tr class="me"><td><b>' + L('Всего', 'Total', 'Total') + '</b></td><td><b>' + fmt(tc) + '</b></td><td>' + fmt(tp) + '</td><td>' + delta(tc, tp) + '</td></tr>';
     names.forEach(function (g) { h += '<tr><td class="gcell">' + cap(g) + sw(g) + esc(g) + '</td><td>' + (cur[g] ? fmt(cur[g]) : '<span class="muted">—</span>') + '</td><td>' + (prev[g] ? fmt(prev[g]) : '<span class="muted">—</span>') + '</td><td>' + delta(cur[g] || 0, prev[g] || 0) + '</td></tr>'; });
     $('cmpP').innerHTML = h + '</table>';
+    $('cmpPS').innerHTML = islPair([[L('Этот период', 'This period', 'Cette période'), fmt(tc)], [L('Прошлый', 'The one before', 'La précédente'), fmt(tp)], [L('Разница', 'Difference', 'Écart'), delta(tc, tp)]]);
   }
 
   // ----- records and streaks over everything recorded
@@ -1551,6 +1603,7 @@ var Report = (function () {
       rec(L('Серия сейчас', 'Current streak', 'Série en cours'), nDays(cur ? cur.n : 0) + flame(cur ? cur.n : 0), cur ? game(cur.g) + '<br>' + L('каждый день с ', 'every day since ', 'chaque jour depuis le ') + full(cur.start) : L('ни одна игра не идёт несколько дней подряд', 'no game is on a run of days right now', 'aucun jeu n’est joué plusieurs jours de suite en ce moment')) +
       rec(L('Рекордная серия', 'Record streak', 'Série record'), nDays(best ? best.n : 0) + flame(best ? best.n : 0), best ? game(best.g) + '<br>' + full(addDays(best.end, -(best.n - 1))) + ' — ' + full(best.end) : '') +
       rec(L('Самая поздняя сессия', 'Latest night', 'Session la plus tardive'), late ? L('до ', 'until ', 'jusqu’à ') + hm(late.e) : '—', late ? esc(late.g) + ' · ' + full(late.s) : '');
+    $('recS').innerHTML = islPair([[L('Самая длинная сессия', 'Longest session', 'Session la plus longue'), fmt((longest.e - longest.s) / 1000)], [L('Рекордный день', 'Record day', 'Journée record'), topDay ? fmt(day[topDay]) : '—'], [L('Серия сейчас', 'Current streak', 'Série en cours'), nDays(cur ? cur.n : 0)]]);
   }
 
   return {
@@ -2208,50 +2261,6 @@ var App = (function () {
     $('inList').innerHTML = inc.map(function (l) { return personRow(l.requester, '<button type="button" class="btn" data-act="accept" data-id="' + l.requester + '">' + L('Принять', 'Accept', 'Accepter') + '</button><button type="button" class="ghost" data-act="decline" data-id="' + l.requester + '">' + L('Отклонить', 'Decline', 'Refuser') + '</button>'); }).join('');
     $('outList').innerHTML = out.map(function (l) { return personRow(l.addressee, '<button type="button" class="ghost" data-act="cancel" data-id="' + l.addressee + '">' + L('Отменить', 'Cancel', 'Annuler') + '</button>'); }).join('');
   }
-  // ----- friends: the islands. The pressed one is large and first, the others are small with a short summary
-  function islRows(list, row, mine) {            // at most five lines that fit whole; my own line stays in sight
-    var n = list.length, cut = list.slice(0, 5), k = -1;
-    if (n > 5 && mine) { list.forEach(function (x, i) { if (mine(x)) k = i; }); if (k > 4) cut[4] = list[k]; }
-    return cut.map(function (x, i) { return row(x, i === cut.length - 1 ? ' last' : ''); }).join('') + (n > cut.length ? '<div class="isl-m">' + L('и ещё ' + (n - cut.length), 'and ' + (n - cut.length) + ' more', 'et ' + (n - cut.length) + ' de plus') + '</div>' : '');
-  }
-  function islFix() {
-    [].forEach.call($('fIsl').querySelectorAll('.card'), function (c) {
-      var on = c.id === 'cmpCard'; c.classList.toggle('big', on);
-      if (on || c.classList.contains('zoom')) { c.removeAttribute('role'); c.removeAttribute('tabindex'); c.removeAttribute('aria-label'); }
-      else { c.setAttribute('role', 'button'); c.tabIndex = 0; c.setAttribute('aria-label', c.querySelector('h2').textContent + L(' — увеличить', ' — enlarge', ' — agrandir')); }
-    });
-  }
-  var islAt = 0;
-  function islMove(c, go) {                        // the moving island is above everything from the first frame to the last
-    var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!document.startViewTransition || calm) { go(); return; }
-    c.style.viewTransitionName = 'isl-top';
-    var t = document.startViewTransition(go), done = function () { c.style.viewTransitionName = ''; };
-    if (t && t.finished) t.finished.then(done, done); else done();
-  }
-  function islOpen(c) {                            // the tile grows into a large window; an empty frame keeps its place, so nothing moves
-    if (!c || c.classList.contains('big') || c.classList.contains('zoom') || $('fIsl').querySelector('.zoom')) return;
-    islAt = Date.now();
-    islMove(c, function () {
-      var ph = document.createElement('div'); ph.className = 'isl-ph'; ph.style.height = c.offsetHeight + 'px'; c.parentNode.insertBefore(ph, c.nextSibling);
-      c.classList.add('zoom'); $('islBack').hidden = false; islFix(); c.scrollTop = 0;
-      c.tabIndex = -1; try { c.focus({ preventScroll: true }); } catch (e) {}
-    });
-  }
-  function islClose() {
-    var c = $('fIsl').querySelector('.zoom'); if (!c) return;
-    islMove(c, function () {
-      var ph = $('fIsl').querySelector('.isl-ph'); if (ph) ph.parentNode.removeChild(ph);
-      c.classList.remove('zoom'); $('islBack').hidden = true; islFix(); try { c.focus({ preventScroll: true }); } catch (e) {}
-    });
-  }
-  // there are no icons: a press on a tile enlarges it; a press on the enlarged island or beside it (or Esc) puts it back
-  $('fIsl').addEventListener('click', function (e) {
-    if (this.querySelector('.zoom')) { if (Date.now() - islAt > 350 && !(e.target.closest && e.target.closest('a, button, input'))) islClose(); return; }
-    islOpen(e.target.closest && e.target.closest('#fIsl > .card'));
-  });
-  $('fIsl').addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.parentNode === this && e.target.getAttribute('role') === 'button') { e.preventDefault(); islOpen(e.target); } });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('fIsl').querySelector('.zoom')) { e.stopPropagation(); islClose(); } }, true);
   function drawCompare(S, art) {
     $('cmpS').innerHTML = '';
     // the Steam picture of a person's game, if their tracker told which Steam game it is
@@ -2470,6 +2479,13 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 65, d: '01.01.2027', t: ['Плитки в «Статистике»', 'Tiles in “Statistics”', 'Des tuiles dans « Statistiques »'], items: [
+      ['Нижняя часть «Статистики» стала короче: «По времени суток», «По дням недели», «Сравнение с прошлым периодом», «Рекорды и серии» и «Сессии» — теперь компактные плитки с короткой сводкой.',
+       'The lower part of “Statistics” is shorter: “By time of day”, “By day of the week”, “Compared with the period before”, “Records and streaks” and “Sessions” are compact tiles with a short summary now.',
+       'Le bas de « Statistiques » est plus court : « Par heure de la journée », « Par jour de la semaine », « Par rapport à la période précédente », « Records et séries » et « Sessions » sont désormais des tuiles compactes avec un court résumé.'],
+      ['Нажмите на плитку — она увеличится и покажет всё полностью, остальные останутся на местах. Чтобы вернуть её обратно, нажмите ещё раз — на неё или мимо — либо клавишу Esc. Так же, как в «Друзьях».',
+       'Press a tile — it grows and shows everything, the others stay in their places. To put it back, press once more — on it or beside it — or the Esc key. The same as in “Friends”.',
+       'Appuyez sur une tuile — elle s’agrandit et montre tout, les autres restent à leur place. Pour la remettre en place, appuyez encore une fois — dessus ou à côté — ou sur la touche Échap. Comme dans « Amis ».']] },
     { id: 64, d: '01.01.2027', t: ['Островки в «Друзьях» увеличиваются', 'Islands in “Friends” grow', 'Les îlots des « Amis » s’agrandissent'], items: [
       ['В «Друзьях» «Таблица недели», «Лента» и «Общие игры» стали компактными плитками: в них короткая сводка, которая помещается целиком, без обрезанных и переломанных строк.',
        'In “Friends” the “Leaderboard of the week”, “Feed” and “Games in common” are compact tiles now: a short summary that fits whole, with no cut or broken lines.',
