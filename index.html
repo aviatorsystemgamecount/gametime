@@ -464,6 +464,24 @@
   html[data-glass] i.cap { background: var(--chip); }
   @media (max-width: 899px) { html[data-glass] #main > .head { flex-wrap: wrap; } html[data-glass] #main > .head h1 { white-space: nowrap; } html[data-glass] #main > .head .who { flex-wrap: wrap; justify-content: flex-end; margin-left: auto; } html[data-glass] #main > .rule { display: none; } html[data-glass] #main > .head { margin-bottom: 14px; } }
   html[data-glass] .game { transition: transform .16s, border-color .16s; } html[data-glass] .game:hover { transform: translateY(-2px); }
+  /* ===== every action answers with a movement: a press sinks the button, colours and frames change softly, whatever opens rises into place,
+     a window that is closed fades away (class "out", see closeWin). Switched off together with the rest by "reduce motion". ===== */
+  @keyframes fadeout { to { opacity: 0; } } @keyframes popout { to { opacity: 0; transform: translateY(8px) scale(.97); } }
+  @keyframes tick { 50% { transform: scale(1.22); } } @keyframes bump { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.12); } to { transform: none; opacity: 1; } }
+  html[data-glass] :is(button, .btn, .ghost, .field, select, summary, .check input):not(#_) { transition: background-color .18s, color .18s, border-color .18s, box-shadow .18s, transform .12s cubic-bezier(.2,.7,.2,1), opacity .18s, filter .18s; }
+  html[data-glass] :is(button, .btn, a.ghost, summary):not(#_):active { transform: scale(.95); }
+  html[data-glass] .btn:not(:disabled):hover { filter: brightness(1.08); } html[data-glass] .fab:hover { transform: scale(1.06); } html[data-glass] .fab:not(#_):active { transform: scale(.93); }
+  html[data-glass] .avabtn:hover { transform: scale(1.04); } html[data-glass] .settabs button:hover, html[data-glass] .nav button:hover { transform: translateX(2px); }
+  html[data-glass] .check input:checked { animation: tick .22s ease-out; }
+  html[data-glass] .setpane > .card.on { animation: rise .26s cubic-bezier(.2,.7,.2,1); --dy: 10px; }
+  html[data-glass] :is(#avaMore, .avapal, #delBox, #pvLinkRow, #upOnly, #upTerms):not([hidden]) { animation: rise .24s cubic-bezier(.2,.7,.2,1); --dy: -8px; }
+  html[data-glass] details[open]:not(.fold, .guide) > :not(summary) { animation: rise .26s cubic-bezier(.2,.7,.2,1); --dy: -8px; }
+  html[data-glass] .msg:not(:empty) { animation: rise .22s ease-out; --dy: 5px; } html[data-glass] .badge:not([hidden]) { animation: bump .3s cubic-bezier(.2,.7,.2,1); }
+  html[data-glass] :is(.sess, .modal .bdg) { animation: rise .3s cubic-bezier(.2,.7,.2,1) both; --dy: 8px; }
+  html[data-glass] :is(.sess, .modal .bdg):nth-child(2) { animation-delay: 30ms; } html[data-glass] :is(.sess, .modal .bdg):nth-child(3) { animation-delay: 60ms; } html[data-glass] :is(.sess, .modal .bdg):nth-child(4) { animation-delay: 90ms; } html[data-glass] :is(.sess, .modal .bdg):nth-child(n+5) { animation-delay: 120ms; }
+  html[data-glass] .lockbox { animation: pop .3s cubic-bezier(.2,.7,.2,1); } html[data-glass] .fab:not([hidden]) { animation: bump .35s cubic-bezier(.2,.7,.2,1); }
+  html[data-glass] .modal.out { animation: fadeout .17s ease-in forwards; pointer-events: none; } html[data-glass] .modal.out > .mbox { animation: popout .17s ease-in forwards; }
+  html[data-glass] :is(.chat, .notes).out { animation: popout .16s ease-in forwards; pointer-events: none; }
   @media (prefers-reduced-motion: reduce) { html[data-glass] *, html[data-glass] *::before { animation: none !important; transition: none !important; } html[data-glass] .game:hover { transform: none; } }
   /* ===== the type: Windows 11's own variable Segoe (falls back to the system font elsewhere), a notch heavier than regular so that it reads
      firmly on glass; headings and figures heavier still */
@@ -1784,7 +1802,7 @@ var App = (function () {
   function achBadge() { var n = achNew(), b = $('achN'); b.hidden = !n; b.textContent = n; }
   var win = null;                                            /* the open window: 'set' (settings) or 'ach' (badges) */
   function openWin(w) {
-    closeWin(); win = w; tipOff(); document.body.style.overflow = 'hidden';
+    closeWin(true); winsOff(); win = w; tipOff(); document.body.style.overflow = 'hidden';
     var el = $(w === 'set' ? 'v-settings' : w === 'add' ? 'addWin' : 'achWin'); el.hidden = false; el.scrollTop = 0;
     if (w === 'set') { setTab('profile'); fillSettings(); }
     else if (w === 'add') { var n = $('addName'); if (n) n.focus(); }
@@ -1797,7 +1815,15 @@ var App = (function () {
     Array.prototype.forEach.call(p.children, function (c) { if (c.getAttribute('data-t') === t) c.classList.add('on'); else c.classList.remove('on'); });
     p.scrollTop = 0;
   }
-  function closeWin() { if (!win) return; win = null; $('v-settings').hidden = true; $('achWin').hidden = true; $('addWin').hidden = true; document.body.style.overflow = ''; }
+  // a window is closed softly: it gets the class "out", fades away and is hidden a moment later (at once when another window opens, or without the glass look)
+  var winT = 0, WINS = ['v-settings', 'achWin', 'addWin'];
+  function winsOff() { clearTimeout(winT); winT = 0; WINS.forEach(function (id) { var el = $(id); if (el.classList.contains('out')) { el.classList.remove('out'); el.hidden = true; } }); }
+  function closeWin(now) {
+    if (!win) return; win = null; document.body.style.overflow = ''; winsOff();
+    var soft = now !== true && document.documentElement.hasAttribute('data-glass');
+    WINS.forEach(function (id) { var el = $(id); if (el.hidden) return; if (soft) el.classList.add('out'); else el.hidden = true; });
+    if (soft) winT = setTimeout(winsOff, 180);
+  }
   function tipOff() { $('tip').style.display = 'none'; }
 
   // Screen time (all programs, not only games) is switched off for now: only games are tracked. true brings the card back
@@ -2334,6 +2360,13 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 61, d: '01.01.2027', t: ['Всё в движении', 'Everything moves', 'Tout est en mouvement'], items: [
+      ['Каждое действие теперь отзывается движением: кнопка слегка «проседает» при нажатии, цвета и рамки меняются плавно, разделы настроек, палитры, списки и сообщения мягко появляются, а окна при закрытии плавно исчезают.',
+       'Every action now answers with a movement: a button sinks a little when pressed, colours and frames change softly, settings sections, palettes, lists and messages rise into place, and windows fade away when closed.',
+       'Chaque action répond désormais par un mouvement : un bouton s’enfonce légèrement quand on appuie, les couleurs et les cadres changent en douceur, les sections des paramètres, les palettes, les listes et les messages apparaissent avec fluidité, et les fenêtres s’effacent à la fermeture.'],
+      ['Если в системе включено «уменьшить движение» или в «Оформлении» выбран «Прежний вид», анимации нет.',
+       'If “reduce motion” is on in your system, or “Earlier look” is chosen in “Look”, there is no animation.',
+       'Si « réduire les animations » est activé dans votre système, ou si « Ancien aspect » est choisi dans « Apparence », il n’y a pas d’animation.'] ] },
     { id: 60, d: '01.01.2027', t: ['Любой цвет акцента', 'Any accent colour', 'N’importe quelle couleur d’accent'], items: [
       ['В «Настройках» → «Оформление и язык» цвет акцента теперь выбирается в палитре — любой, как цвет аватара: нажмите на кружок. Шесть готовых цветов остались рядом кружками. Слишком тёмный цвет на тёмной теме (и слишком светлый на светлой) сам подправляется, чтобы текст оставался читаемым.',
        'In “Settings” → “Look and language” the accent colour is now picked in a palette — any colour, like the avatar’s: click the circle. The six ready colours stay beside it as dots. A colour too dark for the dark theme (or too light for the light one) is adjusted by itself so that text stays readable.',
@@ -2699,7 +2732,11 @@ var App = (function () {
       if (r.some(function (m) { return m.n; })) Api.rpc('feedback_seen').then(function () { fbNew = []; fbMark(); buildNotes(); }, function () {});
     }, function () {});
   }
-  function openChat(on) { $('chat').hidden = !on; if (on) { say($('chatMsg'), ''); fillChat(); $('chatText').focus(); } }
+  var chatT = 0;   // the feedback window also leaves softly
+  function openChat(on) {
+    var c = $('chat'); clearTimeout(chatT); c.classList.remove('out');
+    if (!on && !c.hidden && document.documentElement.hasAttribute('data-glass')) { c.classList.add('out'); chatT = setTimeout(function () { c.classList.remove('out'); c.hidden = true; }, 170); return; }
+    c.hidden = !on; if (on) { say($('chatMsg'), ''); fillChat(); $('chatText').focus(); } }
   function sendFeedback(chat) {
     chat = chat === true;
     var box = $(chat ? 'chatText' : 'fbText'), text = box.value.trim(), msg = $(chat ? 'chatMsg' : 'fbMsg'), b = $(chat ? 'chatSend' : 'fbSend');
