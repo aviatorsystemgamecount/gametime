@@ -2360,6 +2360,13 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 62, d: '01.01.2027', t: ['Рейтинг недели в группах', 'A leaderboard of the week in groups', 'Un classement de la semaine dans les groupes'], items: [
+      ['В каждой группе («Друзья» → круглая кнопка слева внизу → группа) появилась кнопка «Рейтинг недели»: кто из участников сколько наиграл с понедельника и за прошлую неделю.',
+       'Every group (“Friends” → the round button in the bottom left corner → a group) has a “Leaderboard of the week” button: how much each member has played since Monday and in the week before.',
+       'Chaque groupe (« Amis » → le bouton rond en bas à gauche → un groupe) a un bouton « Classement de la semaine » : combien chaque membre a joué depuis lundi et la semaine précédente.'],
+      ['Ваше время видят друзья, как и раньше. Участникам группы, которые у вас не в друзьях, оно показывается, только если вы сами поставите галочку в этой группе. Скрытые игры не считаются.',
+       'Your friends see your time as before. Members of the group who are not your friends see it only if you tick the box in that group yourself. Hidden games are not counted.',
+       'Vos amis voient votre temps comme avant. Les membres du groupe qui ne sont pas vos amis ne le voient que si vous cochez vous-même la case dans ce groupe. Les jeux masqués ne sont pas comptés.']] },
     { id: 61, d: '01.01.2027', t: ['Всё в движении', 'Everything moves', 'Tout est en mouvement'], items: [
       ['Каждое действие теперь отзывается движением: кнопка слегка «проседает» при нажатии, цвета и рамки меняются плавно, разделы настроек, палитры, списки и сообщения мягко появляются, а окна при закрытии плавно исчезают.',
        'Every action now answers with a movement: a button sinks a little when pressed, colours and frames change softly, settings sections, palettes, lists and messages rise into place, and windows fade away when closed.',
@@ -2946,6 +2953,7 @@ var App = (function () {
   function drawPanel() {
     var panel = $('grpPanel'), fr = friendIds(), G = groups(); panel.hidden = !grpEdit; if (!grpEdit) return;
     if (cv === 'chat') { drawChat(); return; }
+    if (cv === 'rate') { drawRate(); return; }
     if (cv === 'add') {
       var c0 = chatOf(chatId);
       if (!c0) cv = 'list'; else {
@@ -2996,10 +3004,45 @@ var App = (function () {
     panel.innerHTML = panelHead(chatTitle(c), true) +
       (c.is_group ? '<div class="h2s">' + esc((c.members || []).map(function (m) { return m.id === me.id ? L('вы', 'you', 'vous') : label(m); }).join(', ')) +
         (free.length && (c.members || []).length < 20 ? ' · <button type="button" class="link" data-cm="add">' + L('Добавить друга', 'Add a friend', 'Ajouter un ami') + '</button>' : '') +
-        ' · <button type="button" class="link" data-cl="1">' + L('Выйти из группы', 'Leave the group', 'Quitter le groupe') + '</button></div>' : '') +
+        ' · <button type="button" class="link" data-cl="1">' + L('Выйти из группы', 'Leave the group', 'Quitter le groupe') + '</button></div>' +
+        '<div class="row" style="margin:0 0 6px"><button type="button" class="ghost" data-cm="rate">' + L('Рейтинг недели', 'Leaderboard of the week', 'Classement de la semaine') + '</button></div>' : '') +
       '<div class="chat-l" id="cmList"></div><div class="h2s" id="cmEdit" hidden style="margin:0 0 6px">' + L('Изменение сообщения', 'Changing the message', 'Modification du message') + ' · <button type="button" class="link" data-mx="1">' + L('отмена', 'cancel', 'annuler') + '</button></div>' +
       '<div class="chat-r"><textarea class="field" id="cmText" maxlength="2000" rows="2" placeholder="' + L('Сообщение', 'Message', 'Message') + '"></textarea><button class="btn" type="button" id="cmSend" data-cs="1" aria-label="' + L('Отправить', 'Send', 'Envoyer') + '">&#10148;</button></div><div class="msg" id="cmMsg" role="status"></div>';
     drawMsgs(true);
+  }
+  // the leaderboard of the week inside a group: every member, Monday to now. A member who is not my friend shows their time
+  // only if they switched it on for this group; the server decides that (rpc group_week), hidden people come without numbers.
+  var rateData = null;
+  function drawRate() {
+    var c = chatOf(chatId), panel = $('grpPanel'); if (!c || !c.is_group) { cv = 'list'; drawPanel(); return; }
+    var today = sod(new Date()), mon = addDays(today, -((today.getDay() + 6) % 7)), id = chatId;
+    var d = rateData && rateData.id === id ? rateData.d : null;
+    var head = panelHead(chatTitle(c), true) + '<div class="h2s">' + L('Рейтинг недели: с понедельника, ', 'Leaderboard of the week: since Monday, ', 'Classement de la semaine : depuis lundi ') + dm(mon) + '</div>';
+    if (!d) {
+      panel.innerHTML = head + '<div class="h2s" id="rateWait">' + L('Загрузка…', 'Loading…', 'Chargement…') + '</div>';
+      Api.rpc('group_week', { p_chat: id, p_from: mon.toISOString() }).then(function (r) {
+        if (id !== chatId || cv !== 'rate') return;
+        rateData = { id: id, d: r || { rows: [] } }; drawRate();
+      }, function (e) {
+        if (id !== chatId || cv !== 'rate') return;
+        var w = $('rateWait'); if (w) { w.style.color = 'var(--bad)'; w.textContent = e && !e.status ? L('Нет связи с сервером.', 'No connection to the server.', 'Pas de connexion au serveur.') : L('Не удалось загрузить: ', 'Could not load: ', 'Impossible de charger : ') + e.message; }
+      });
+      return;
+    }
+    var rows = (d.rows || []).slice().sort(function (a, b) { return (b.open ? 1 : 0) - (a.open ? 1 : 0) || (b.t || 0) - (a.t || 0) || (b.p || 0) - (a.p || 0); });
+    var max = rows.length && rows[0].open ? rows[0].t || 0 : 0, place = 0, shut = rows.filter(function (r) { return !r.open; }).length;
+    panel.innerHTML = head + '<div class="chat-rows" style="gap:8px">' + rows.map(function (r, i) {
+      var man = r.id === me.id ? me : chatMan(c, r.id) || {};
+      if (r.open && (!i || r.t < rows[i - 1].t)) place = i + 1;            // equal time shares a place
+      return '<div style="display:flex;align-items:center;gap:10px;padding:2px 4px"><span class="place' + (r.open && place === 1 && r.t >= 60 ? ' p1' : '') + '">' + (r.open && r.t >= 60 ? place : '—') + '</span>' + ava(man, 28) +
+        '<div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;gap:8px"><b style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(label(man)) + (r.id === me.id ? ' <span class="muted" style="font-weight:500">' + L('· вы', '· you', '· vous') + '</span>' : '') + '</b>' +
+        (r.open ? '<span style="white-space:nowrap">' + fmt(r.t || 0) + '</span>' : '<span class="muted" style="white-space:nowrap">' + L('время скрыто', 'time hidden', 'temps masqué') + '</span>') + '</div>' +
+        (r.open ? '<div style="height:6px;border-radius:3px;background:var(--border);margin-top:5px"><div style="width:' + (max ? Math.max(1, (r.t || 0) / max * 100) : 0).toFixed(1) + '%;height:100%;border-radius:3px;background:var(--gold)"></div></div>' +
+          '<div class="muted" style="font-size:13px;margin-top:3px">' + L('прошлая неделя: ', 'last week: ', 'semaine dernière : ') + fmt(r.p || 0) + '</div>' : '') + '</div></div>';
+    }).join('') + '</div>' +
+      (shut ? '<div class="h2s" style="margin-top:10px">' + L('«Время скрыто» — участник не у вас в друзьях и не открыл своё время этой группе.', '“Time hidden” means the member is not your friend and has not opened their time to this group.', '« Temps masqué » : ce membre n’est pas votre ami et n’a pas ouvert son temps à ce groupe.') + '</div>' : '') +
+      '<label style="display:flex;gap:8px;align-items:flex-start;margin-top:12px;cursor:pointer"><input type="checkbox" id="rateShare"' + (d.share ? ' checked' : '') + ' style="margin-top:3px"><span>' + L('Показывать моё время всем участникам этой группы', 'Show my time to every member of this group', 'Montrer mon temps à tous les membres de ce groupe') +
+      '<span class="muted" style="display:block;font-size:13px">' + L('Друзья видят его и так. Без галочки участники не из ваших друзей увидят «время скрыто». Скрытые игры не считаются в любом случае.', 'Your friends see it anyway. Without the tick, members who are not your friends see “time hidden”. Hidden games are never counted.', 'Vos amis le voient de toute façon. Sans la coche, les membres qui ne sont pas vos amis voient « temps masqué ». Les jeux masqués ne sont jamais comptés.') + '</span></span></label><div class="msg" id="rateMsg" role="status"></div>';
   }
   function drawMsgs(toEnd) {
     var box = $('cmList'), c = chatOf(chatId); if (!box || !c) return;
@@ -3457,7 +3500,14 @@ var App = (function () {
     $('grpRow').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-g]'); if (!b) return; var v = b.getAttribute('data-g'); grpSel = +v === grpSel ? -1 : +v; regroup(); });
     $('fabL').addEventListener('click', function () { if (grpEdit) { closePanel(); return; } grpEdit = true; cv = 'list'; drawPanel(); chatMark(); loadChats(); });
     $('grpPanel').addEventListener('change', function (e) {
-      var c = e.target; if (!c.getAttribute || c.getAttribute('data-gm') === null) return;
+      var c = e.target;
+      if (c.id === 'rateShare') {                               /* my time in this group's leaderboard: for every member, or for my friends only */
+        var gid = chatId, on = c.checked; c.disabled = true;
+        Api.rpc('group_share', { p_chat: gid, p_on: on }).then(function () { if (rateData && rateData.id === gid) rateData.d.share = on; c.disabled = false; say($('rateMsg'), on ? L('Теперь ваше время видят все участники группы.', 'Every member of the group now sees your time.', 'Tous les membres du groupe voient désormais votre temps.') : L('Теперь ваше время в этой группе видят только друзья.', 'Only your friends now see your time in this group.', 'Seuls vos amis voient désormais votre temps dans ce groupe.'), 'good'); },
+          function (er) { c.checked = !on; c.disabled = false; say($('rateMsg'), L('Не получилось: ', 'That did not work: ', 'Cela n’a pas fonctionné : ') + er.message, 'bad'); });
+        return;
+      }
+      if (!c.getAttribute || c.getAttribute('data-gm') === null) return;
       var g = groups()[+c.getAttribute('data-gm')]; if (!g) return; g.ids = g.ids || [];
       var at = g.ids.indexOf(c.value); if (c.checked && at < 0) g.ids.push(c.value); if (!c.checked && at >= 0) g.ids.splice(at, 1);
       savePrefs(); regroup();
@@ -3465,14 +3515,14 @@ var App = (function () {
     $('grpPanel').addEventListener('click', function (e) {
       var hit = function (a) { var b = e.target.closest && e.target.closest('[' + a + ']'); return b ? b.getAttribute(a) : null; }, v;
       if (hit('data-gx') !== null) { closePanel(); return; }
-      if (hit('data-cb') !== null && cv === 'add') { cv = 'chat'; drawPanel(); pullMsgs(true); return; }
+      if (hit('data-cb') !== null && (cv === 'add' || cv === 'rate')) { cv = 'chat'; drawPanel(); pullMsgs(true); return; }
       if ((v = hit('data-cf')) !== null) { Api.rpc('chat_add', { c: chatId, friend: v }).then(function () { return loadChats(); }).then(function () { cv = 'chat'; drawPanel(); pullMsgs(true); }, chatFail); return; }
       if ((v = hit('data-me')) !== null) { var m0 = chatMsgs.filter(function (m) { return m.id === +v; })[0]; if (m0) { chatEdit = m0.id; $('cmEdit').hidden = false; $('cmText').value = m0.body; $('cmText').focus(); } return; }
       if ((v = hit('data-md')) !== null) { if (chatEdit === +v) editOff(); Api.del('chat_messages?id=eq.' + (+v)).then(function () { chatPick = 0; pullMsgs(false); loadChats(); }, function () {}); return; }
       if (hit('data-mx') !== null) { editOff(); return; }
       if ((v = hit('data-mi')) !== null) { chatPick = chatPick === +v ? 0 : +v; drawMsgs(false); return; }
       if (hit('data-cb') !== null) { cv = 'list'; chatId = null; clearInterval(chatTimer); drawPanel(); loadChats(); return; }
-      if ((v = hit('data-cm')) !== null) { cv = v; drawPanel(); var n = $('cgName'); if (n) n.focus(); return; }
+      if ((v = hit('data-cm')) !== null) { if (v === 'rate') rateData = null; cv = v; drawPanel(); var n = $('cgName'); if (n) n.focus(); return; }
       if ((v = hit('data-co')) !== null) { openChatWith(v); return; }
       if ((v = hit('data-cd')) !== null) { Api.rpc('chat_direct', { friend: v }).then(function (id) { return loadChats().then(function () { openChatWith(id); }); }).then(null, chatFail); return; }
       if (hit('data-cl') !== null) { var id = chatId; Api.rpc('chat_leave', { c: id }).then(function () { cv = 'list'; chatId = null; clearInterval(chatTimer); drawPanel(); return loadChats(); }).then(null, function () {}); return; }
