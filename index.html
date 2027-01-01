@@ -610,7 +610,7 @@
   details.setfold { margin-top: 10px; } details.setfold > summary { cursor: pointer; user-select: none; padding: 2px 0; }
   /* Steam accounts: the main one is picked in the settings, another account's hours of a game are ticked */
   .stacc { padding: 12px 0; border-bottom: 1px solid var(--grid); } .stacc:last-child { border-bottom: 0; } .stacc > .check { margin-top: 0; }
-  .stacc details.setfold { margin: 6px 0 0 26px; } .stacc details .check, #gSteam .check { margin-top: 9px; } .settabs button[hidden] { display: none; }
+  .stacc details.setfold { margin: 6px 0 0 26px; } .stoff { margin: 8px 0 0 26px; } .stgone { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; } .stacc details .check, #gSteam .check { margin-top: 9px; } .settabs button[hidden] { display: none; }
   .avacol { flex: 1 1 300px; min-width: 0; }
   /* "Sign out" is the last button on the right and is red */
   .settabs .badge { font-style: normal; }
@@ -2503,7 +2503,7 @@ var App = (function () {
   function drawLibrary() {
     var G = libData || [], box = $('lib');
     $('libList').hidden = !!libGame; $('libGame').hidden = !libGame;
-    if (libGame) { var cur = G.filter(function (g) { return g.name === libGame && g.S.length; })[0]; if (cur) { drawGame(cur); return; } libGame = null; $('libList').hidden = false; $('libGame').hidden = true; }
+    if (libGame) { var cur = G.filter(function (g) { return g.name === libGame; })[0]; if (cur) { drawGame(cur); return; } libGame = null; $('libList').hidden = false; $('libGame').hidden = true; }
     var nHid = G.filter(isHid).length; if (!nHid) libHidden = false;
     if (!libSliding) {
       libButtons($('libRange'), L('Период', 'Period', 'Période'), [[0, L('Всё время', 'All time', 'Depuis le début')]], libRange, function (v) { libRange = v; },
@@ -2566,14 +2566,14 @@ var App = (function () {
     var t = e.target, st = t.closest && t.closest('[data-fav]'), hd = t.closest && t.closest('[data-hide]'), gm = t.closest && t.closest('[data-game]');
     if (hd) { var x = libShown[+hd.getAttribute('data-hide')]; if (x) { flip(prefs.hidden, x.name); drawLibrary(); } return; }
     if (st) { var g = libShown[+st.getAttribute('data-fav')]; if (g) { flip(prefs.fav, g.name); drawLibrary(); } return; }
-    if (gm) { var o = libShown[+gm.getAttribute('data-game')]; if (o && o.S.length) { libGame = o.name; drawLibrary(); window.scrollTo(0, 0); } }
+    if (gm) { var o = libShown[+gm.getAttribute('data-game')]; if (o) { libGame = o.name; drawLibrary(); window.scrollTo(0, 0); } }
   }
 
   // ----- one game's page: totals, a month by days, the same game at friends, its sessions -----
   function drawGame(g) {
     var seq = ++gameSeq, now = new Date(), today = sod(now), tomorrow = addDays(today, 1), box = $('libGame');
     function span(a, b) { var s = 0; g.S.forEach(function (x) { var p = Math.max(x.s, a), q = Math.min(x.e, b); if (q > p) s += (q - p) / 1000; }); return s; }
-    var t7 = span(addDays(today, -6), tomorrow), t7p = span(addDays(today, -13), addDays(today, -6)), t30 = span(addDays(today, -29), tomorrow), longest = 0, first = g.S[0].s;
+    var t7 = span(addDays(today, -6), tomorrow), t7p = span(addDays(today, -13), addDays(today, -6)), t30 = span(addDays(today, -29), tomorrow), longest = 0, none = !g.S.length, first = none ? now : g.S[0].s;      // none = not played with the tracking program yet: Steam's hours only
     g.S.forEach(function (x) { longest = Math.max(longest, (x.e - x.s) / 1000); if (x.s < first) first = x.s; });
     var steam = g.min > 0, fav = isFav(g), hid = isHid(g), began = first;
     (libData || []).forEach(function (o) { o.S.forEach(function (x) { if (x.s < began) began = x.s; }); });     // when the tracking started, whatever the game
@@ -2581,19 +2581,20 @@ var App = (function () {
     function tile(k, v, d) { return '<div class="card tile"><div class="k">' + k + '</div><div class="v">' + v + '</div><div class="d">' + d + '</div></div>'; }
     var h = (g.app ? Pics.img(g.app, 'header', 'gpagebg').replace(' loading="lazy"', '') : '') + '<div class="filters"><button type="button" id="gBack">&#8592; ' + L('Библиотека', 'Library', 'Bibliothèque') + '</button></div>' +
       '<div class="card ghead"><div class="gart">' + esc(letters(g.name)) + gamePic(g).replace(' loading="lazy"', '') + '</div><div style="min-width:0"><h2>' + esc(g.name) + (g.live ? ' <span class="muted" style="font-size:14.5px;font-weight:400">· ' + L('идёт сейчас', 'playing now', 'en cours') + '</span>' : '') + (isPriv(g.name) ? ' <span class="muted lockw" style="font-size:14.5px;font-weight:400">· ' + lockSvg(14) + lockText() + '</span>' : '') + '</h2>' +
-      '<div class="h2s">' + (g.app ? L('Игра из Steam', 'A Steam game', 'Jeu Steam') : L('Игра не из Steam', 'Not a Steam game', 'Jeu hors Steam')) + L(' · учёт ведётся с ', ' · tracked since ', ' · suivi depuis le ') + dm(first) + '.' + first.getFullYear() + L(' · последний запуск ', ' · last launched ', ' · dernier lancement ') + when(g.last) + '</div>' +
+      '<div class="h2s">' + (g.app ? L('Игра из Steam', 'A Steam game', 'Jeu Steam') : L('Игра не из Steam', 'Not a Steam game', 'Jeu hors Steam')) + (none ? L(' · программа учёта ещё не видела запуска этой игры', ' · the tracking program has not seen this game started yet', ' · le programme de suivi n’a pas encore vu ce jeu lancé') : L(' · учёт ведётся с ', ' · tracked since ', ' · suivi depuis le ') + dm(first) + '.' + first.getFullYear() + L(' · последний запуск ', ' · last launched ', ' · dernier lancement ') + when(g.last)) + '</div>' +
       '<div class="row"><button type="button" class="ghost" id="gFav">' + (fav ? '&#9733; ' + L('В избранном', 'In favourites', 'Dans les favoris') : '&#9734; ' + L('В избранное', 'Add to favourites', 'Ajouter aux favoris')) + '</button>' +
       '<button type="button" class="ghost" id="gHide">' + (hid ? L('Вернуть в библиотеку', 'Show in the library again', 'Réafficher dans la bibliothèque') : L('Скрыть из библиотеки', 'Hide from the library', 'Masquer de la bibliothèque')) + '</button></div>' +
       (hid ? '<div class="h2s" style="margin:8px 0 0">' + L('Игра скрыта: в библиотеке её не видно, пока не нажата кнопка «Скрытые». В статистике она остаётся.', 'The game is hidden: the library does not show it until “Hidden” is pressed. It stays in the statistics.', 'Le jeu est masqué : la bibliothèque ne l’affiche pas tant que « Masqués » n’est pas activé. Il reste dans les statistiques.') + '</div>' : '') + '</div></div>' +
       '<div class="tiles" style="margin-top:12px">' +
-      tile(L('Наиграно', 'Time played', 'Temps de jeu'), steam ? steamHours(g.min) : fmt(g.t), steam ? L('по данным Steam · программой записано ', 'according to Steam · recorded by the program: ', 'selon Steam · enregistré par le programme : ') + fmt(g.t) : L('записано программой учёта', 'recorded by the tracking program', 'enregistré par le programme de suivi')) +
-      tile(L('За 7 дней', 'Last 7 days', '7 derniers jours'), fmt(t7), twoWeeks ? L('неделей раньше ', 'the week before ', 'la semaine d’avant ') + fmt(t7p) : L('сравнение — после 14 дней учёта', 'comparison after 14 days of tracking', 'comparaison après 14 jours de suivi')) +
+      tile(L('Наиграно', 'Time played', 'Temps de jeu'), steam ? steamHours(g.min) : none ? '—' : fmt(g.t), none ? (steam ? L('по данным Steam', 'according to Steam', 'selon Steam') : L('часов пока нет', 'no hours yet', 'pas encore d’heures')) : steam ? L('по данным Steam · программой записано ', 'according to Steam · recorded by the program: ', 'selon Steam · enregistré par le programme : ') + fmt(g.t) : L('записано программой учёта', 'recorded by the tracking program', 'enregistré par le programme de suivi')) +
+      (none ? '' : tile(L('За 7 дней', 'Last 7 days', '7 derniers jours'), fmt(t7), twoWeeks ? L('неделей раньше ', 'the week before ', 'la semaine d’avant ') + fmt(t7p) : L('сравнение — после 14 дней учёта', 'comparison after 14 days of tracking', 'comparaison après 14 jours de suivi')) +
       tile(L('За 30 дней', 'Last 30 days', '30 derniers jours'), fmt(t30), L('в среднем ' + fmt(t30 / 30) + ' в день', fmt(t30 / 30) + ' a day on average', fmt(t30 / 30) + ' par jour en moyenne')) +
-      tile(L('Запусков', 'Sessions', 'Sessions'), g.n, L('средняя ', 'average ', 'moyenne ') + fmt(g.t / g.n) + L(' · самая длинная ', ' · longest ', ' · la plus longue ') + fmt(longest)) + '</div><div id="gSteam"></div>' +
-      '<div class="card"><h2>' + L('По дням', 'By day', 'Par jour') + '</h2><div class="h2s">' + L('Последние 30 дней · всего ', 'The last 30 days · total ', 'Les 30 derniers jours · total ') + fmt(t30) + '</div><div id="gDaily"></div></div>' +
+      tile(L('Запусков', 'Sessions', 'Sessions'), g.n, L('средняя ', 'average ', 'moyenne ') + fmt(g.t / g.n) + L(' · самая длинная ', ' · longest ', ' · la plus longue ') + fmt(longest))) + '</div><div id="gSteam"></div>' +
+      (none ? '' : '<div class="card"><h2>' + L('По дням', 'By day', 'Par jour') + '</h2><div class="h2s">' + L('Последние 30 дней · всего ', 'The last 30 days · total ', 'Les 30 derniers jours · total ') + fmt(t30) + '</div><div id="gDaily"></div></div>') +
       '<div class="card gap"><h2>' + L('У друзей', 'At your friends', 'Chez vos amis') + '</h2><div class="h2s">' + L('Время в этой игре, записанное программой учёта', 'Time in this game as recorded by the tracking program', 'Temps dans ce jeu enregistré par le programme de suivi') + '</div><div id="gFriends"><div class="empty">' + L('Загрузка…', 'Loading…', 'Chargement…') + '</div></div></div>';
     var list = g.S.slice().reverse(), shown = list.slice(0, 40);
-    h += '<div class="card gap"><h2>' + L('Сессии', 'Sessions', 'Sessions') + '</h2><div class="h2s">' + L('показано ' + shown.length + ' из ' + list.length + ', новые сверху', 'showing ' + shown.length + ' of ' + list.length + ', newest first', shown.length + ' sur ' + list.length + ' affichées, les plus récentes en premier') + '</div>' +
+    if (none) h += '<div class="card gap"><h2>' + L('Сессии', 'Sessions', 'Sessions') + '</h2><div class="empty">' + L('Пока ни одной: график по дням и сессии появятся после первой игры с программой учёта.', 'None yet: the daily chart and the sessions appear after you first play with the tracking program.', 'Aucune pour l’instant : le graphique par jour et les sessions apparaîtront après la première partie avec le programme de suivi.') + '</div></div>';
+    else h += '<div class="card gap"><h2>' + L('Сессии', 'Sessions', 'Sessions') + '</h2><div class="h2s">' + L('показано ' + shown.length + ' из ' + list.length + ', новые сверху', 'showing ' + shown.length + ' of ' + list.length + ', newest first', shown.length + ' sur ' + list.length + ' affichées, les plus récentes en premier') + '</div>' +
       '<table><tr><th>' + L('Дата', 'Date', 'Date') + '</th><th>' + L('Начало — конец', 'Start — end', 'Début — fin') + '</th><th class="r">' + L('Длительность', 'Duration', 'Durée') + '</th><th class="r m-hide">' + L('В фокусе', 'In focus', 'Au premier plan') + '</th></tr>' +
       shown.map(function (x) {
         var dur = (x.e - x.s) / 1000;
@@ -2605,7 +2606,7 @@ var App = (function () {
     $('gFav').addEventListener('click', function () { flip(prefs.fav, g.name); drawLibrary(); });
     $('gHide').addEventListener('click', function () { flip(prefs.hidden, g.name); drawLibrary(); });
     var days = [], col = Report.colorOf(g.name) || 'var(--hue)'; for (var d = addDays(today, -29); d < tomorrow; d = addDays(d, 1)) days.push(d);
-    Report.chart($('gDaily'), days.map(function (d, i) {
+    if (!none) Report.chart($('gDaily'), days.map(function (d, i) {
       var v = span(d, addDays(d, 1));
       return { label: dm(d), show: (days.length - 1 - i) % 3 === 0, segs: [{ color: col, v: v }], tip: '<b>' + dm(d) + ', ' + WDL[(d.getDay() + 6) % 7] + '</b>' + (v ? '<div><span>' + esc(g.name) + '</span><span>' + fmt(v) + '</span></div>' : '<span class="muted">' + L('не играли', 'not played', 'pas joué') + '</span>') };
     }));
@@ -2630,14 +2631,15 @@ var App = (function () {
     }).catch(function () { if (seq === gameSeq && $('gFriends')) $('gFriends').innerHTML = '<div class="empty">' + L('Не удалось загрузить.', 'Could not load.', 'Impossible de charger.') + '</div>'; });
   }
   // ----- Steam accounts: the main one gives the library its hours; another account's hours of a single game are added by choice -----
-  // steamAcc = { acc: [{ account, name, main }], time: [{ account, app, minutes, added }], names: { app: game } }; null = the server has no such list
+  // steamAcc = { acc: [{ account, name, main }], gone: [the same, taken off the list], time: [{ account, app, minutes, added }], names: { app: game } }; null = the server has no such list
   var steamAcc = null, steamJob = null, steamFor = null;
   function loadSteam(force) {
     var id = me.id; if (steamJob && steamFor === id && !force) return steamJob;
     steamFor = id;
-    return steamJob = Promise.all([Api.get('steam_accounts?select=account,name,main&user_id=eq.' + id + '&order=account.asc'), everyRow('steam_time?select=account,app,minutes,added&user_id=eq.' + id + '&order=account.asc,app.asc'), Api.get('game_art?select=game,steam_app&user_id=eq.' + id)]).then(function (r) {
+    return steamJob = Promise.all([Api.get('steam_accounts?select=account,name,main,hidden&user_id=eq.' + id + '&order=account.asc'), everyRow('steam_time?select=account,app,minutes,added&user_id=eq.' + id + '&order=account.asc,app.asc'), Api.get('game_art?select=game,steam_app&user_id=eq.' + id)]).then(function (r) {
       var names = {}; (r[2] || []).forEach(function (a) { if (a.steam_app) names[a.steam_app] = a.game; });
-      return steamAcc = { acc: r[0] || [], time: r[1] || [], names: names };
+      var all = r[0] || [], gone = all.filter(function (a) { return a.hidden; }), off = {}; gone.forEach(function (a) { off[a.account] = 1; });
+      return steamAcc = { acc: all.filter(function (a) { return !a.hidden; }), gone: gone, time: (r[1] || []).filter(function (t) { return !off[t.account]; }), names: names };
     }, function () { steamJob = null; return steamAcc = null; });
   }
   function steamName(a) { return a.name || L('Учётная запись ', 'Account ', 'Compte ') + a.account; }
@@ -2657,14 +2659,21 @@ var App = (function () {
       return '<div class="stacc"><label class="check"><input type="radio" name="stMain" value="' + a.account + '"' + (a.main ? ' checked' : '') + '><span><b>' + esc(steamName(a)) + '</b>' + (a.main ? ' <span class="muted">· ' + L('основная', 'main', 'principal') + '</span>' : '') +
         '<br><span class="muted">' + L('игр с часами: ', 'games with hours: ', 'jeux avec des heures : ') + rows.length + (rows.length ? ' · ' + steamHours(sum) : '') + '</span></span></label>' +
         (!a.main && rows.length ? '<details class="setfold"><summary><span class="link">' + L('Прибавить часы отдельных игр', 'Add the hours of single games', 'Ajouter les heures de certains jeux') + '</span></summary>' +
-          rows.map(function (t) { return '<label class="check"><input type="checkbox" data-acc="' + a.account + '" data-app="' + t.app + '"' + (t.added ? ' checked' : '') + '><span>' + esc(d.names[t.app]) + ' <span class="muted">· ' + steamHours(t.minutes) + '</span></span></label>'; }).join('') + '</details>' : '') + '</div>';
-    }).join('');
+          rows.map(function (t) { return '<label class="check"><input type="checkbox" data-acc="' + a.account + '" data-app="' + t.app + '"' + (t.added ? ' checked' : '') + '><span>' + esc(d.names[t.app]) + ' <span class="muted">· ' + steamHours(t.minutes) + '</span></span></label>'; }).join('') + '</details>' : '') +
+        (a.main ? '' : '<div class="stoff"><button type="button" class="ghost" data-off="' + a.account + '">' + L('Убрать из списка', 'Take off the list', 'Retirer de la liste') + '</button></div>') + '</div>';
+    }).join('') + (d.gone.length ? '<details class="setfold"><summary><span class="link">' + L('Убранные: ', 'Taken off: ', 'Retirés : ') + d.gone.length + '</span></summary><div class="h2s" style="margin:8px 0 0">' + L('Часы этих учётных записей нигде не считаются. Вернуть можно в любой момент — прибавленные игры тоже вернутся.', 'The hours of these accounts are not counted anywhere. You can put one back at any time — the games added from it come back too.', 'Les heures de ces comptes ne sont comptées nulle part. Vous pouvez en remettre un à tout moment — les jeux ajoutés reviennent aussi.') + '</div>' +
+      d.gone.map(function (a) { return '<div class="stgone"><b>' + esc(steamName(a)) + '</b><button type="button" class="ghost" data-on="' + a.account + '">' + L('Вернуть', 'Put back', 'Remettre') + '</button></div>'; }).join('') + '</details>' : '');
   }
   function fillSteam() { say($('stMsg'), ''); loadSteam(true).then(drawSteam); }
   function steamPick(e) {                                 // in the settings: a dot picks the main account, a tick adds a game's hours
     var t = e.target, msg = $('stMsg');
     if (t.name === 'stMain') steamSet(Api.rpc('steam_main', { p_account: +t.value }), msg).then(drawSteam);
     else if (t.hasAttribute('data-app')) steamSet(Api.rpc('steam_add', { p_account: +t.getAttribute('data-acc'), p_app: +t.getAttribute('data-app'), p_on: t.checked }), msg).then(function (ok) { if (!ok) t.checked = !t.checked; });
+  }
+  function steamHide(e) {                                 // in the settings: an account is taken off the list or put back
+    var b = e.target.closest && e.target.closest('[data-off], [data-on]'); if (!b) return;
+    var off = b.hasAttribute('data-off'); b.disabled = true;
+    steamSet(Api.rpc('steam_hide', { p_account: +b.getAttribute(off ? 'data-off' : 'data-on'), p_on: off }), $('stMsg')).then(function (ok) { if (ok) drawSteam(); else b.disabled = false; });
   }
   // on a game's page: whose hours these are, and the other accounts that played this game
   function gameSteam(g, seq) {
@@ -3311,7 +3320,7 @@ var App = (function () {
       soft(Api.get('feedback_replies?select=body,created_at,read_at&order=id.asc')),
       soft(everyRow('screen_time?select=device,day,program,seconds,is_game&user_id=eq.' + me.id + '&order=day.asc,program.asc,device.asc')),
       soft(everyRow('chat_messages?select=chat_id,body,created_at&user_id=eq.' + me.id + '&order=id.asc')),
-      soft(Api.get('steam_accounts?select=account,name,main,seen_at&user_id=eq.' + me.id + '&order=account.asc')),
+      soft(Api.get('steam_accounts?select=account,name,main,hidden,seen_at&user_id=eq.' + me.id + '&order=account.asc')),
       soft(everyRow('steam_time?select=account,app,minutes,added,updated_at&user_id=eq.' + me.id + '&order=account.asc,app.asc'))
     ]).then(function (r) {
       var u = Api.user() || {};
@@ -4273,7 +4282,7 @@ var App = (function () {
     $('sessList').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-s]'); if (b) endSession(+b.getAttribute('data-s')); });
     $('sessOthers').addEventListener('click', endOthers);
     $('sessReload').addEventListener('click', function () { fillSessions(); });
-    $('stAcc').addEventListener('change', steamPick);
+    $('stAcc').addEventListener('change', steamPick); $('stAcc').addEventListener('click', steamHide);
     $('pvCopy').addEventListener('click', function () { copyFrom($('pvLink'), $('pvMsg')); });
     $('pvLink').addEventListener('focus', function () { this.select(); });
     // system notifications
