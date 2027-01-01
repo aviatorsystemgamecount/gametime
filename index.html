@@ -219,6 +219,20 @@
   #libGame > :not(.gpagebg) { position: relative; z-index: 1; }
   html .card.phead { background-image: linear-gradient(115deg, color-mix(in srgb, var(--pc, var(--gold)) 46%, transparent), transparent 74%); position: relative; overflow: hidden; }
   .phead > :not(.herobg) { position: relative; }
+  /* a line of the last days under a tile's numbers; the running clock of a game; the year by days */
+  #tiles .tile { display: flex; flex-direction: column; }
+  .spark { display: block; width: 100%; height: 30px; margin-top: auto; padding-top: 8px; box-sizing: content-box; overflow: visible; }
+  .spark path { vector-effect: non-scaling-stroke; } .spark .ln { fill: none; stroke: var(--gold); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; } .spark .ar { fill: var(--gold); opacity: .14; }
+  .tick { font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 650; }
+  .calwrap { overflow-x: auto; scrollbar-width: thin; padding-bottom: 4px; }
+  .cal { display: grid; grid-template-columns: 26px repeat(var(--w), minmax(11px, 1fr)); grid-template-rows: 18px repeat(7, auto); gap: 3px; min-width: 760px; font-size: 12px; color: var(--ink2); }
+  .cal span { white-space: nowrap; line-height: 1; align-self: center; }
+  .cal i { aspect-ratio: 1; border-radius: 3px; background: var(--hover); }
+  .cal i.no { background: none; box-shadow: inset 0 0 0 1px var(--hover); }
+  .cal i:not(.no):hover { outline: 2px solid var(--ink); outline-offset: -1px; }
+  .c1 { background: color-mix(in srgb, var(--gold) 28%, transparent) !important; } .c2 { background: color-mix(in srgb, var(--gold) 50%, transparent) !important; }
+  .c3 { background: color-mix(in srgb, var(--gold) 74%, transparent) !important; } .c4 { background: var(--gold) !important; }
+  .calleg { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 10px; color: var(--ink2); font-size: 13.5px; } .calleg i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; background: var(--hover); }
   .evi { flex: none; width: 34px; height: 34px; border-radius: 10px; background: var(--raise); color: var(--gold); display: flex; align-items: center; justify-content: center; }
   @media (max-width: 700px) { .heroin { gap: 14px; padding: 16px; } .heropic { width: 100%; } .herog { font-size: 24px; } .heronum b { font-size: 22px; } }
   /* the Screen time section: a ring of categories with its legend, four tiles, the day by hours, the programs */
@@ -575,6 +589,12 @@
   body { font-weight: 550; letter-spacing: .005em; -webkit-font-smoothing: antialiased; }
   h1, h2, .sect, .brand, .tile .v, .mhead h2 { font-family: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif; font-weight: 750; letter-spacing: 0; }
   b, strong, th, .btn, .nav button.on, summary b { font-weight: 700; }
+  /* phone: seven sections do not fit with their names - the open one shows its name, the others their sign */
+  @media (max-width: 620px) {
+    html[data-glass] .nav button { flex: 1 1 0; min-width: 0; }
+    html[data-glass] .nav button.on { flex: 0 0 auto !important; width: auto !important; max-width: none !important; padding-left: 12px !important; padding-right: 12px !important; }
+    html[data-glass] .nav button:not(.on) > span:not(.badge) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  }
   @media (min-width: 861px) and (max-width: 1179px) { .tile .v { font-size: 22px; white-space: normal; } }   /* four narrow tiles beside the side menu: the heavier figures must not push out of them */
   /* ===== every window that comes out over the page has round corners, on a phone too */
   .droppanel { border-radius: 16px; padding: 7px; } .droppanel button { border-radius: 10px; }
@@ -727,6 +747,7 @@
       </div>
       <div class="card topg"><h2 data-en="Games in the period" data-fr="Jeux sur la période">Игры за период</h2><div id="topGames"></div></div>
       </div>
+      <div class="card gap" id="calCard"><h2 data-en="The year by days" data-fr="L’année jour par jour">Календарь активности</h2><div class="h2s" id="calSub"></div><div class="calwrap" id="calBox"></div><div class="calleg" id="calLeg"></div></div>
       <div class="card gap among" id="among" hidden><h2 data-en="Among friends this week" data-fr="Parmi les amis cette semaine">Среди друзей за неделю</h2><div id="amongList"></div><button type="button" class="ghost" id="amongGo" data-en="Compare in detail" data-fr="Comparer en détail">Сравнить подробно</button></div>
       <div class="card gap"><h2 data-en="Games" data-fr="Jeux">Игры</h2><div class="h2s" id="gamesSub"></div><div id="games"></div>
         <details class="guide" id="addGuide">
@@ -1264,6 +1285,11 @@ function toSessions(rows) {
     return { u: x.user_id, g: x.game, s: new Date(x.started_at), e: new Date(x.ended_at), a: x.focus_seconds, live: !!x.live && now - new Date(x.updated_at).getTime() < LIVE_MS };
   }).filter(function (x) { return x.e > x.s; }).sort(function (a, b) { return a.s - b.s; });
 }
+// the clock of a running game goes every second. It never runs more than 3 minutes past the last word from the tracker
+// (which comes once a minute): a game that was closed, or a computer that was switched off, does not go on counting.
+function tickText(s, e) { var t = Math.max(0, Math.floor((Math.min(Date.now(), e + 180000) - s) / 1000)); return Math.floor(t / 3600) + ':' + pad(Math.floor(t / 60) % 60) + ':' + pad(t % 60); }
+function ticker(x) { return '<span class="tick" data-s="' + (+x.s) + '" data-e="' + (+x.e) + '">' + tickText(+x.s, +x.e) + '</span>'; }
+setInterval(function () { if (!document.hidden) Array.prototype.forEach.call(document.querySelectorAll('.tick'), function (t) { t.textContent = tickText(+t.getAttribute('data-s'), +t.getAttribute('data-e')); }); }, 1000);
 function total(S, from, to) { var s = 0; S.forEach(function (x) { var a = Math.max(x.s, from), b = Math.min(x.e, to); if (b > a) s += (b - a) / 1000; }); return s; }
 
 // ---------- the statistics report (same picture as the personal page it grew from) ----------
@@ -1439,8 +1465,43 @@ var Report = (function () {
     var t = Math.max(x.s.getTime(), from.getTime()), e = x.e.getTime();
     while (t < e) { var d = new Date(t), nh = new Date(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours() + 1).getTime(), u = Math.min(nh, e); cb(d, (u - t) / 1000); t = u; }
   }
-  function bindTips(root, tips) {
-    Array.prototype.forEach.call(root.querySelectorAll('.col'), function (c) {
+  // a line of values for a tile; nothing when there is too little to draw
+  function spark(v, title) {
+    var mx = Math.max.apply(null, v); if (v.length < 2 || !(mx > 0)) return '';
+    var p = v.map(function (y, i) { return (i * 100 / (v.length - 1)).toFixed(1) + ' ' + (28 - y / mx * 26).toFixed(1); }).join('L');
+    return '<svg class="spark" viewBox="0 0 100 30" preserveAspectRatio="none" role="img" aria-label="' + title + '"><title>' + title + '</title><path class="ar" d="M0 30L' + p + 'L100 30Z"/><path class="ln" d="M' + p + '"/></svg>';
+  }
+  // the last 53 weeks, one square a day: the more hours, the stronger the colour; days before the tracking began are only outlined
+  function drawCal(today, first) {
+    var per = {}, start = addDays(today, -((today.getDay() + 6) % 7) - 52 * 7), d0 = sod(first), tips = [], h = '', played = 0, known = 0, sum = 0, lastM = -1, i, w;
+    S.forEach(function (x) {
+      for (var d = sod(x.s); d < x.e; d = addDays(d, 1)) {
+        var sec = (Math.min(x.e, addDays(d, 1)) - Math.max(x.s, d)) / 1000, k = dkey(d), o = per[k] || (per[k] = { t: 0, g: {} });
+        o.t += sec; o.g[x.g] = (o.g[x.g] || 0) + sec;
+      }
+    });
+    for (i = 0; i < 7; i += 2) h += '<span style="grid-row:' + (i + 2) + ';grid-column:1">' + WD[i] + '</span>';
+    for (w = 0; w < 53; w++) {
+      var mon = addDays(start, w * 7);
+      if (mon.getMonth() !== lastM) { if (w < 51 && (w > 0 || mon.getDate() < 15)) h += '<span style="grid-row:1;grid-column:' + (w + 2) + '">' + mon.toLocaleDateString(LANG, { month: 'short' }).replace('.', '') + '</span>'; lastM = mon.getMonth(); }
+      for (i = 0; i < 7; i++) {
+        var day = addDays(mon, i); if (day > today) break;
+        var o = per[dkey(day)], t = o ? o.t : 0, no = day < d0, rows = '';
+        if (!no) { known++; sum += t; if (t > 0) played++; }
+        if (o) { var gs = Object.keys(o.g).sort(function (a, b) { return o.g[b] - o.g[a]; });
+          gs.slice(0, 5).forEach(function (g) { rows += '<div><span><i style="background:' + COL[g] + '"></i>' + tcap(g) + esc(g) + '</span><span>' + fmt(o.g[g]) + '</span></div>'; });
+          if (gs.length > 1) rows += '<div class="tot"><span>' + L('Всего', 'Total', 'Total') + '</span><span>' + fmt(t) + '</span></div>'; }
+        h += '<i class="' + (no ? 'no' : t <= 0 ? '' : t < 3600 ? 'c1' : t < 7200 ? 'c2' : t < 14400 ? 'c3' : 'c4') + '" data-i="' + tips.length + '" style="grid-row:' + (i + 2) + ';grid-column:' + (w + 2) + '"></i>';
+        tips.push('<b>' + dm(day) + '.' + day.getFullYear() + ', ' + WDL[i] + '</b>' + (rows || '<span class="muted">' + (no ? L('учёт ещё не вёлся', 'not tracked yet', 'pas encore suivi') : L('игр не было', 'no games', 'aucun jeu')) + '</span>'));
+      }
+    }
+    var box = $('calBox'); box.innerHTML = '<div class="cal" style="--w:53">' + h + '</div>'; box.scrollLeft = box.scrollWidth;
+    bindTips(box, tips, 'i');
+    $('calSub').textContent = L('Последние 12 месяцев · дней с играми: ' + played + ' из ' + known + ' · всего ', 'The last 12 months · days with games: ' + played + ' of ' + known + ' · total ', '12 derniers mois · jours avec jeux : ' + played + ' sur ' + known + ' · total ') + fmt(sum);
+    $('calLeg').innerHTML = [['', L('не играли', 'not played', 'pas joué')], ['c1', L('до 1 ч', 'under 1 h', 'moins de 1 h')], ['c2', L('1–2 ч', '1–2 h', '1–2 h')], ['c3', L('2–4 ч', '2–4 h', '2–4 h')], ['c4', L('от 4 ч', '4 h or more', '4 h et plus')]].map(function (c) { return '<span><i class="' + c[0] + '"></i>' + c[1] + '</span>'; }).join('');
+  }
+  function bindTips(root, tips, sel) {
+    Array.prototype.forEach.call(root.querySelectorAll(sel ? sel + '[data-i]' : '.col'), function (c) {
       c.addEventListener('mousemove', function (e) {
         tip.innerHTML = tips[+c.getAttribute('data-i')]; tip.style.display = 'block';
         var w = tip.offsetWidth, h = tip.offsetHeight, x = e.clientX + 14, y = e.clientY + 14;
@@ -1777,18 +1838,21 @@ var Report = (function () {
       $('sub').textContent = S.length ? L('Данные с ', 'Data since ', 'Données depuis le ') + dm(first) + '.' + first.getFullYear() + L(' · последняя сессия ', ' · last session ', ' · dernière session le ') + dm(S[S.length - 1].e) + L(' в ', ' at ', ' à ') + hm(S[S.length - 1].e) : '';
       var live = S.filter(function (x) { return x.live; });
       $('now').innerHTML = live.map(function (x) {
-        return '<div class="card now"><div class="l"><span class="dot" style="background:' + COL[x.g] + '"></span>' + cap(x.g, true) + '<div><b>' + L('Сейчас в игре: ', 'Playing now: ', 'En jeu : ') + esc(x.g) + '</b> <span class="muted">' + L('· с ' + hm(x.s) + ', уже ' + fmt((x.e - x.s) / 1000), '· since ' + hm(x.s) + ', ' + fmt((x.e - x.s) / 1000) + ' so far', '· depuis ' + hm(x.s) + ', déjà ' + fmt((x.e - x.s) / 1000)) + '</span></div></div></div>';
+        return '<div class="card now"><div class="l"><span class="dot" style="background:' + COL[x.g] + '"></span>' + cap(x.g, true) + '<div><b>' + L('Сейчас в игре: ', 'Playing now: ', 'En jeu : ') + esc(x.g) + '</b> <span class="muted">' + L('· с ' + hm(x.s) + ', уже ' + ticker(x), '· since ' + hm(x.s) + ', ' + ticker(x) + ' so far', '· depuis ' + hm(x.s) + ', déjà ' + ticker(x)) + '</span></div></div></div>';
       }).join('');
       var tToday = total(S, today, tomorrow), tYest = total(S, addDays(today, -1), today), t7 = total(S, addDays(today, -6), tomorrow), t7p = total(S, addDays(today, -13), addDays(today, -6)),
           t30 = total(S, addDays(today, -29), tomorrow), tAll = total(S, new Date(0), tomorrow);
       var daysAll = Math.max(1, Math.round((tomorrow - sod(first)) / 864e5)), longest = null;
       S.forEach(function (x) { if (!longest || x.e - x.s > longest.e - longest.s) longest = x; });
-      function tile(k, v, d) { return '<div class="card tile"><div class="k">' + k + '</div><div class="v">' + v + '</div><div class="d">' + d + '</div></div>'; }
+      function tile(k, v, d, sp) { return '<div class="card tile"><div class="k">' + k + '</div><div class="v">' + v + '</div><div class="d">' + d + '</div>' + (sp || '') + '</div>'; }
+      // n pieces of "step" days each, the last one ending today; pieces before the tracking began are left out
+      function line(n, step) { var v = []; for (var i = n - 1; i >= 0; i--) { var b = addDays(tomorrow, -i * step); if (b > sod(first)) v.push(total(S, addDays(b, -step), b)); } return v; }
       $('tiles').innerHTML =
-        tile(L('Игры сегодня', 'Games today', 'Jeux aujourd’hui'), fmt(tToday), L('вчера ', 'yesterday ', 'hier ') + fmt(tYest)) +
-        tile(L('Игры за 7 дней', 'Games, last 7 days', 'Jeux, 7 derniers jours'), fmt(t7), L('в среднем ' + fmt(t7 / 7) + ' в день', fmt(t7 / 7) + ' a day on average', fmt(t7 / 7) + ' par jour en moyenne') + (addDays(today, -13) >= sod(first) ? L(' · неделей раньше ', ' · the week before ', ' · la semaine d’avant ') + fmt(t7p) : L(' · сравнение — после 14 дней учёта', ' · comparison after 14 days of tracking', ' · comparaison après 14 jours de suivi'))) +
-        tile(L('Игры за 30 дней', 'Games, last 30 days', 'Jeux, 30 derniers jours'), fmt(t30), L('в среднем ' + fmt(t30 / Math.min(30, daysAll)) + ' в день', fmt(t30 / Math.min(30, daysAll)) + ' a day on average', fmt(t30 / Math.min(30, daysAll)) + ' par jour en moyenne')) +
-        tile(L('Игры за всё время', 'Games, all time', 'Jeux, depuis le début'), fmt(tAll), S.length + L(' сессий', S.length === 1 ? ' session' : ' sessions', S.length === 1 ? ' session' : ' sessions') + (longest ? L(' · самая длинная ', ' · longest ', ' · la plus longue ') + fmt((longest.e - longest.s) / 1000) : ''));
+        tile(L('Игры сегодня', 'Games today', 'Jeux aujourd’hui'), fmt(tToday), L('вчера ', 'yesterday ', 'hier ') + fmt(tYest), spark(line(7, 1), L('Последние 7 дней', 'The last 7 days', '7 derniers jours'))) +
+        tile(L('Игры за 7 дней', 'Games, last 7 days', 'Jeux, 7 derniers jours'), fmt(t7), L('в среднем ' + fmt(t7 / 7) + ' в день', fmt(t7 / 7) + ' a day on average', fmt(t7 / 7) + ' par jour en moyenne') + (addDays(today, -13) >= sod(first) ? L(' · неделей раньше ', ' · the week before ', ' · la semaine d’avant ') + fmt(t7p) : L(' · сравнение — после 14 дней учёта', ' · comparison after 14 days of tracking', ' · comparaison après 14 jours de suivi')), spark(line(8, 7), L('Последние 8 недель', 'The last 8 weeks', '8 dernières semaines'))) +
+        tile(L('Игры за 30 дней', 'Games, last 30 days', 'Jeux, 30 derniers jours'), fmt(t30), L('в среднем ' + fmt(t30 / Math.min(30, daysAll)) + ' в день', fmt(t30 / Math.min(30, daysAll)) + ' a day on average', fmt(t30 / Math.min(30, daysAll)) + ' par jour en moyenne'), spark(line(30, 1), L('Последние 30 дней', 'The last 30 days', '30 derniers jours'))) +
+        tile(L('Игры за всё время', 'Games, all time', 'Jeux, depuis le début'), fmt(tAll), S.length + L(' сессий', S.length === 1 ? ' session' : ' sessions', S.length === 1 ? ' session' : ' sessions') + (longest ? L(' · самая длинная ', ' · longest ', ' · la plus longue ') + fmt((longest.e - longest.s) / 1000) : ''), spark(line(12, 30), L('Последние 12 месяцев', 'The last 12 months', '12 derniers mois')));
+      drawCal(today, first);
 
       drawPeriod(); drawCustom(); drawRecords();
       if (!bound) {
@@ -2096,7 +2160,7 @@ var App = (function () {
       var app = appOf(me.id, cur.g), inGame = 0; mine.forEach(function (x) { if (x.g === cur.g) inGame += dur(x); });
       h = (app ? Pics.img(app, 'header', 'herobg') : '') + '<div class="heroin">' + (app ? Pics.img(app, 'header', 'heropic') : '<div class="heropic none">' + hx('🎮') + '</div>') +
           '<div class="herotxt"><div class="herok">' + (cur.live ? '<i class="livedot"></i>' + L('Сейчас в игре', 'Playing now', 'En jeu') : L('Последняя игра', 'Last game', 'Dernier jeu')) + '</div><div class="herog">' + esc(cur.g) + '</div>' +
-          '<div class="herosub">' + (cur.live ? L('с ', 'since ', 'depuis ') + hm(cur.s) + ' · ' + fmt(dur(cur)) : when(cur.e) + ' · ' + fmt(dur(cur))) + L(' · всего в этой игре ', ' · in this game in all ', ' · au total dans ce jeu ') + fmt(inGame) + '</div></div>' +
+          '<div class="herosub">' + (cur.live ? L('с ', 'since ', 'depuis ') + hm(cur.s) + ' · ' + ticker(cur) : when(cur.e) + ' · ' + fmt(dur(cur))) + L(' · всего в этой игре ', ' · in this game in all ', ' · au total dans ce jeu ') + fmt(inGame) + '</div></div>' +
           '<div class="heronum"><div><b>' + fmt(total(mine, today, tomorrow)) + '</b><span>' + L('сегодня', 'today', 'aujourd’hui') + '</span></div><div><b>' + fmt(total(mine, week, tomorrow)) + '</b><span>' + L('за 7 дней', 'in 7 days', 'en 7 jours') + '</span></div></div></div>';
     }
     $('homeHero').innerHTML = h;
@@ -2959,6 +3023,17 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 72, d: '01.01.2027', t: ['Календарь активности, линии в плитках и живой таймер', 'The year by days, lines in the tiles and a running clock', 'L’année jour par jour, courbes dans les tuiles et chrono en direct'], items: [
+      ['В «Статистике» появился «Календарь активности»: последние 12 месяцев клеточками, одна клетка — один день. Чем ярче, тем больше наиграно; наведите на клетку, чтобы увидеть игры этого дня.',
+       '“Statistics” has “The year by days”: the last 12 months in squares, one square a day. The brighter, the more was played; point at a square to see that day’s games.',
+       'Les « Statistiques » ont « L’année jour par jour » : les 12 derniers mois en carrés, un carré par jour. Plus il est vif, plus vous avez joué ; survolez un carré pour voir les jeux du jour.'],
+      ['Под цифрами в четырёх плитках — линия: последние 7 дней, 8 недель, 30 дней и 12 месяцев.',
+       'Under the numbers of the four tiles there is a line: the last 7 days, 8 weeks, 30 days and 12 months.',
+       'Sous les chiffres des quatre tuiles se trouve une courbe : 7 derniers jours, 8 semaines, 30 jours et 12 mois.'],
+      ['Время текущей игры на «Главной» и в «Статистике» теперь идёт каждую секунду.',
+       'The time of the game being played now runs every second on “Home” and in “Statistics”.',
+       'Le temps du jeu en cours défile désormais chaque seconde dans l’« Accueil » et les « Statistiques ».']
+    ] },
     { id: 71, d: '01.01.2027', t: ['Несколько учётных записей Steam', 'Several Steam accounts', 'Plusieurs comptes Steam'], items: [
       ['Часы в библиотеке берутся с одной, основной учётной записи Steam и больше не меняются, когда вы входите в Steam под другой. Основную можно выбрать: «Настройки → Steam».', 'The library takes its hours from one main Steam account, and they no longer change when you sign in to Steam under another one. Pick the main one in “Settings → Steam”.', 'La bibliothèque prend ses heures sur un seul compte Steam, le principal, et elles ne changent plus quand vous vous connectez à Steam sous un autre. Choisissez le principal dans « Paramètres → Steam ».'],
       ['Часы отдельной игры с другой учётной записи можно прибавить — галочкой на странице игры или в тех же настройках.', 'The hours of a single game on another account can be added on top — with a tick on the game’s page or in the same settings.', 'Les heures d’un jeu précis sur un autre compte peuvent s’y ajouter — en cochant une case sur la page du jeu ou dans les mêmes paramètres.'],
