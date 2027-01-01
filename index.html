@@ -11,12 +11,20 @@
 // (This tag carries an attribute on purpose: the self-update check further down looks for the page's main, bare script tag.)
 (function () {
   var A = { gold: ['#e2b860', '#9a6b0c'], blue: ['#6aaef5', '#1f6fd0'], green: ['#58c98b', '#18804a'], red: ['#f58573', '#c8452f'], violet: ['#b79af5', '#6f47d1'], teal: ['#4fcfc8', '#0c817c'] };
+  var HEX = /^#[0-9a-f]{6}$/;
+  // any colour as the accent: on a dark theme a too dark one is lightened, on a light theme a too light one is darkened; [accent, text on it]
+  function tone(hex, light) {
+    var n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255], y = 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2];
+    if (!light && y < 120) { var k = (120 - y) / (255 - y); c = c.map(function (v) { return v + (255 - v) * k; }); y = 120; }
+    if (light && y > 140) { c = c.map(function (v) { return v * 140 / y; }); y = 140; }
+    return ['#' + c.map(function (v) { return ('0' + Math.round(v).toString(16)).slice(-2); }).join(''), y > 150 ? '#1a1408' : '#ffffff'];
+  }
   window.Look = {
     accents: A,
     get: function () {
       var t = 'dark', a = 'gold';
       try { t = localStorage.getItem('gametime-theme') || 'dark'; a = localStorage.getItem('gametime-accent') || 'gold'; } catch (e) {}
-      return { theme: t === 'light' || t === 'auto' ? t : 'dark', accent: A[a] ? a : 'gold', glass: this.glass() };
+      return { theme: t === 'light' || t === 'auto' ? t : 'dark', accent: A[a] || HEX.test(a) ? a : 'gold', glass: this.glass() };
     },
     // the glass look is a choice of this device only: 'full' (see-through panels with blur), 'less' (no blur, for weak computers), 'off' (the earlier flat look)
     glass: function () { var g = 'full'; try { g = localStorage.getItem('gametime-glass') || 'full'; } catch (e) {} return g === 'less' || g === 'off' ? g : 'full'; },
@@ -26,7 +34,8 @@
     apply: function () {
       var light = this.light(), r = document.documentElement, m = document.querySelector('meta[name=theme-color]'), g = this.glass();
       if (g === 'off') r.removeAttribute('data-glass'); else r.setAttribute('data-glass', g);
-      r.setAttribute('data-theme', light ? 'light' : 'dark'); r.style.setProperty('--gold', A[this.get().accent][light ? 1 : 0]);
+      r.setAttribute('data-theme', light ? 'light' : 'dark'); var ac = this.get().accent, tn = A[ac] ? null : tone(ac, light);
+      r.style.setProperty('--gold', tn ? tn[0] : A[ac][light ? 1 : 0]); if (tn) r.style.setProperty('--ongold', tn[1]); else r.style.removeProperty('--ongold');
       if (m) m.setAttribute('content', light ? '#f3f2ef' : '#0b0b0b');
       if (window.TG && TG.paint) TG.paint();
     }
@@ -247,7 +256,6 @@
   .tourbox { width: 100%; max-width: 480px; background: var(--raise); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; box-shadow: 0 10px 40px var(--shadow); }
   .tourbox h2 { font-size: 18.5px; margin: 2px 0 6px; } .tourbox .b { color: var(--ink2); margin-bottom: 14px; } .tourbox .b b { color: var(--ink); font-weight: 600; }
   .wrapf { flex-wrap: wrap; } .wrapf button i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; vertical-align: -1px; margin-right: 6px; }
-  @media (max-width: 560px) { #accentRow button { flex: 1 1 30%; } }
   .place { display: inline-block; min-width: 22px; color: var(--ink2); } .place.p1 { color: var(--gold); font-weight: 700; }
   .feed-i { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--grid); min-width: 0; } .feed-i:last-child { border-bottom: 0; }
   .feed-i .t { margin-left: auto; color: var(--ink2); white-space: nowrap; font-size: 14px; } .feed-i .w { min-width: 0; } .feed-i .cap { flex: none; margin: 0; }
@@ -472,15 +480,15 @@
   .drop.sel { display: inline-block; vertical-align: middle; min-width: 0; } html[data-glass] #main > .head { position: relative; z-index: 5; }   /* the header's list opens over the tiles below */ .drop.sel .dropbtn { width: 100%; box-sizing: border-box; justify-content: space-between; font-size: 14.5px; padding: 5px 10px; } .drop.sel.toright .droppanel { left: auto; right: 0; }
   .drop.sel .droppanel { max-height: 250px; overflow-y: auto; } html[data-glass] .drop.sel .droppanel { background: var(--solid); } .drop.sel .droppanel button { flex: none; overflow: hidden; text-overflow: ellipsis; }
   /* the colour of the avatar fills its whole round mark; the browser's own grey frame around the colour is taken away */
-  #avaHex { width: 36px; height: 36px; padding: 0; border: 2px solid var(--border); border-radius: 50%; cursor: pointer; flex: none; }
+  :is(#avaHex, #accHex) { width: 36px; height: 36px; padding: 0; border: 2px solid var(--border); border-radius: 50%; cursor: pointer; flex: none; }
   /* the site's own palette: every corner round */
   .avapal { width: min(270px, 100%); box-sizing: border-box; padding: 12px; margin-bottom: 10px; border: 1px solid var(--border); border-radius: 20px; background: var(--hover); } .avapal[hidden] { display: none; }
-  #palSV { position: relative; height: 150px; border-radius: 14px; cursor: crosshair; touch-action: none; background-color: #f00; background-image: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent); }
-  #palDot { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; box-sizing: border-box; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.55); pointer-events: none; }
-  #palHue { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 14px; margin: 14px 0 12px; padding: 0; border: 0; border-radius: 7px; cursor: pointer; background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); }
-  #palHue::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 1px solid rgba(0,0,0,.45); box-shadow: 0 1px 4px rgba(0,0,0,.4); }
-  #palHue::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 1px solid rgba(0,0,0,.45); }
-  #palHexT { width: 110px; text-transform: lowercase; }
+  :is(#palSV, #accSV) { position: relative; height: 150px; border-radius: 14px; cursor: crosshair; touch-action: none; background-color: #f00; background-image: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent); }
+  :is(#palDot, #accDot) { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; box-sizing: border-box; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.55); pointer-events: none; }
+  :is(#palHue, #accHue) { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 14px; margin: 14px 0 12px; padding: 0; border: 0; border-radius: 7px; cursor: pointer; background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); }
+  :is(#palHue, #accHue)::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 1px solid rgba(0,0,0,.45); box-shadow: 0 1px 4px rgba(0,0,0,.4); }
+  :is(#palHue, #accHue)::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 1px solid rgba(0,0,0,.45); }
+  :is(#palHexT, #accHexT) { width: 110px; text-transform: lowercase; }
   /* settings: a wide window that fits the screen: sections on the left, one section at a time on the right, so nothing has to be scrolled */
   #v-settings:not([hidden]) { display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 14px; }
   #v-settings > .mbox { width: min(1060px, 100%); max-width: none; height: min(690px, 100%); min-height: 0; margin: 0; box-sizing: border-box; display: flex; flex-direction: column; padding-bottom: 16px; }
@@ -493,7 +501,7 @@
   .setpane > .card:not([data-t="look"]) > h2:first-child { display: none; }   /* the section's name already stands on its button */
   .setpane > .card > h2:first-child + .h2s { margin-top: 0; } .setpane .msg:empty { min-height: 0; margin-top: 0; }
   /* the palette inside the settings is lower: the strip of hues and the code share one line */
-  #avaPal:not([hidden]) { display: grid; grid-template-columns: 1fr 96px; gap: 10px; align-items: center; } #avaPal #palSV { grid-column: 1 / -1; height: 132px; } #avaPal #palHue { margin: 0; } #avaPal #palHexT { width: 96px; box-sizing: border-box; padding-top: 6px; padding-bottom: 6px; }
+  :is(#avaPal, #accPal):not([hidden]) { display: grid; grid-template-columns: 1fr 96px; gap: 10px; align-items: center; } :is(#avaPal, #accPal) :is(#palSV, #accSV) { grid-column: 1 / -1; height: 132px; } :is(#avaPal, #accPal) :is(#palHue, #accHue) { margin: 0; } :is(#avaPal, #accPal) :is(#palHexT, #accHexT) { width: 96px; box-sizing: border-box; padding-top: 6px; padding-bottom: 6px; }
   .setpane > .card { display: none; margin-top: 0; } .setpane > .card.on:not([hidden]) { display: block; } .setpane > .card.on + .card.on { margin-top: 12px; }
   details.setfold { margin-top: 10px; } details.setfold > summary { cursor: pointer; user-select: none; padding: 2px 0; }
   .avacol { flex: 1 1 300px; min-width: 0; }
@@ -517,6 +525,10 @@
     #v-settings > .mbox { height: 100%; } .setwrap { flex-direction: column; gap: 10px; }
     .settabs { flex: none; flex-direction: row; overflow-x: auto; overflow-y: hidden; padding-bottom: 4px; } .settabs { scrollbar-width: none; } .settabs button { flex: none; white-space: nowrap; } .settabs button.on { box-shadow: inset 0 -3px 0 var(--gold); }
   }
+  /* look: the accent colour is picked in the same palette as the avatar's colour */
+  .accrow { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin: 10px 0 8px; } .accrow > span { color: var(--ink2); margin-right: 2px; } .accrow .avahex { margin: 0; }
+  .accdots { display: flex; gap: 8px; margin-left: auto; } .accdots button { width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 2px solid transparent; background-clip: padding-box; cursor: pointer; } .accdots button.on { border-color: var(--ink); }
+  #accPal { margin-top: 2px; width: min(340px, 100%); padding: 10px; margin-bottom: 8px; } #accPal #accSV { height: 96px; }
 </style>
 </head>
 <body>
@@ -752,9 +764,10 @@
     </div>
     <div class="card" data-t="look">
       <h2 data-en="Look" data-fr="Apparence">Оформление</h2>
-      <div class="h2s" data-en="Theme and accent colour. The choice is saved to your account and follows you to other devices." data-fr="Thème et couleur d’accent. Le choix est enregistré dans votre compte et vous suit sur vos autres appareils.">Тема и цвет акцента. Выбор сохраняется в аккаунте и переходит на другие ваши устройства.</div>
+      <div class="h2s" data-en="Theme and accent colour — any, from the palette. The choice is saved to your account and follows you to other devices." data-fr="Thème et couleur d’accent — n’importe laquelle, dans la palette. Le choix est enregistré dans votre compte et vous suit sur vos autres appareils.">Тема и цвет акцента — любой, из палитры. Выбор сохраняется в аккаунте и переходит на другие ваши устройства.</div>
       <div class="filters wrapf" id="themeRow"></div>
-      <div class="filters wrapf" id="accentRow"></div>
+      <div class="accrow" id="accentRow"><span data-en="Accent" data-fr="Accent">Акцент</span><div class="avahex" id="accOpen"><button type="button" id="accHex" aria-label="Цвет акцента / Accent colour / Couleur d’accent"></button><span data-en="any colour — click the circle to open the palette" data-fr="n’importe quelle couleur — cliquez sur le rond pour ouvrir la palette">любой цвет — нажмите на кружок, чтобы открыть палитру</span></div><div class="accdots" id="accDots"></div></div>
+      <div class="avapal" id="accPal" hidden><div id="accSV"><i id="accDot"></i></div><input type="range" id="accHue" min="0" max="360" value="0" aria-label="Оттенок / Hue / Teinte"><input class="field" id="accHexT" type="text" maxlength="7" spellcheck="false" autocomplete="off" aria-label="HEX"></div>
       <div class="filters wrapf" id="glassRow" style="margin-bottom:6px"></div>
       <div class="h2s" style="margin:0" data-en="Glass is a setting of this device. On a weak computer choose “No blur”; “Earlier look” brings back the flat design." data-fr="Le verre est un réglage de cet appareil. Sur un ordinateur peu puissant, choisissez « Sans flou » ; « Ancien aspect » rétablit le design plat.">Стекло — настройка этого устройства. На слабом компьютере выберите «Без размытия»; «Прежний вид» возвращает плоское оформление.</div>
     </div>
@@ -2297,8 +2310,23 @@ var App = (function () {
     }
     row($('themeRow'), L('Тема', 'Theme', 'Thème'), [['dark', L('Тёмная', 'Dark', 'Sombre')], ['light', L('Светлая', 'Light', 'Clair')], ['auto', L('Как в системе', 'Same as the system', 'Comme le système')]], cur.theme, function (v) { setLook(v, Look.get().accent); });
     var names = { gold: L('Золотой', 'Gold', 'Or'), blue: L('Синий', 'Blue', 'Bleu'), green: L('Зелёный', 'Green', 'Vert'), red: L('Красный', 'Red', 'Rouge'), violet: L('Фиолетовый', 'Violet', 'Violet'), teal: L('Бирюзовый', 'Teal', 'Turquoise') };
-    row($('accentRow'), L('Акцент', 'Accent', 'Accent'), Object.keys(Look.accents).map(function (k) { return [k, '<i style="background:' + Look.accents[k][light ? 1 : 0] + '"></i>' + names[k]]; }), cur.accent, function (v) { setLook(Look.get().theme, v); });
+    $('accDots').innerHTML = Object.keys(Look.accents).map(function (k) { return '<button type="button" data-a="' + k + '" title="' + esc(names[k]) + '" aria-label="' + esc(names[k]) + '"' + (k === cur.accent ? ' class="on"' : '') + ' style="background-color:' + Look.accents[k][light ? 1 : 0] + '"></button>'; }).join('');
+    accShow();
     row($('glassRow'), L('Стекло', 'Glass', 'Verre'), [['full', L('Прозрачное', 'See-through', 'Transparent')], ['less', L('Без размытия', 'No blur', 'Sans flou')], ['off', L('Прежний вид', 'Earlier look', 'Ancien aspect')]], cur.glass, function (v) { Look.setGlass(v); fillLook(); });
+  }
+  // the accent's palette (built like the avatar's): any colour, or one of the six ready ones
+  var accP = { h: 0, s: 0, v: 1 }, accT = 0;
+  function accShow() {
+    var a = Look.get().accent, hex = a.charAt(0) === '#' ? a : Look.accents[a][Look.light() ? 1 : 0];
+    if (hsvHex(accP.h, accP.s, accP.v) !== hex) { var q = hexHsv(hex); if (!q.s || !q.v) q.h = accP.h; accP = q; }
+    $('accHex').style.background = hex; $('accSV').style.backgroundColor = 'hsl(' + Math.round(accP.h) + ' 100% 50%)';
+    $('accDot').style.left = (accP.s * 100) + '%'; $('accDot').style.top = ((1 - accP.v) * 100) + '%'; $('accDot').style.background = hex;
+    $('accHue').value = Math.round(accP.h); if (document.activeElement !== $('accHexT')) $('accHexT').value = hex;
+    Array.prototype.forEach.call($('accDots').children, function (b) { b.className = b.getAttribute('data-a') === a ? 'on' : ''; });
+  }
+  function accSet(a) {                                       // shown at once; the account gets it when the hand stops
+    Look.set(Look.get().theme, a); accShow();
+    clearTimeout(accT); accT = setTimeout(function () { loadPrefs().then(function () { if (!me) return; prefs.theme = Look.get().theme; prefs.accent = a; savePrefs(); }); }, 600);
   }
   function setLook(theme, accent) {
     Look.set(theme, accent); fillLook();
@@ -2306,6 +2334,10 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 59, d: '01.01.2027', t: ['Любой цвет акцента', 'Any accent colour', 'N’importe quelle couleur d’accent'], items: [
+      ['В «Настройках» → «Оформление и язык» цвет акцента теперь выбирается в палитре — любой, как цвет аватара: нажмите на кружок. Шесть готовых цветов остались рядом кружками. Слишком тёмный цвет на тёмной теме (и слишком светлый на светлой) сам подправляется, чтобы текст оставался читаемым.',
+       'In “Settings” → “Look and language” the accent colour is now picked in a palette — any colour, like the avatar’s: click the circle. The six ready colours stay beside it as dots. A colour too dark for the dark theme (or too light for the light one) is adjusted by itself so that text stays readable.',
+       'Dans « Paramètres » → « Apparence et langue », la couleur d’accent se choisit désormais dans une palette — n’importe laquelle, comme celle de l’avatar : cliquez sur le rond. Les six couleurs toutes prêtes restent à côté, sous forme de pastilles. Une couleur trop sombre pour le thème sombre (ou trop claire pour le thème clair) est corrigée d’elle-même pour que le texte reste lisible.'] ] },
     { id: 58, d: '01.01.2027', t: ['«Выйти» справа, достижения — в настройках', '“Sign out” on the right, badges in the settings', '« Déconnexion » à droite, badges dans les paramètres'], items: [
       ['Кнопка «Выйти» в шапке стала красной и стоит последней справа. Значок достижений из шапки убран: достижения открываются в «Настройках» — кнопка «Достижения» в списке разделов. Счётчик новых достижений теперь на этой кнопке.',
        'The “Sign out” button in the header is now red and stands last on the right. The badges icon has left the header: badges open from “Settings” — the “Badges” button in the list of sections. The counter of new badges is now on that button.',
@@ -3335,6 +3367,18 @@ var App = (function () {
     })();
 
     $('avaLetter').addEventListener('click', function () { draft.avatar = null; fillAva(); });
+    // look: the accent's palette
+    $('accOpen').addEventListener('click', function () { $('accPal').hidden = !$('accPal').hidden; });
+    $('accDots').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-a]'); if (b) accSet(b.getAttribute('data-a')); });
+    (function () {
+      var sv = $('accSV'), down = false;
+      function at(e) { var r = sv.getBoundingClientRect(); accP.s = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); accP.v = 1 - Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)); accSet(hsvHex(accP.h, accP.s, accP.v)); }
+      sv.addEventListener('pointerdown', function (e) { down = true; try { sv.setPointerCapture(e.pointerId); } catch (x) {} at(e); e.preventDefault(); });
+      sv.addEventListener('pointermove', function (e) { if (down) at(e); });
+      sv.addEventListener('pointerup', function () { down = false; }); sv.addEventListener('pointercancel', function () { down = false; });
+      $('accHue').addEventListener('input', function () { accP.h = +this.value; if (accP.s < 0.02 && accP.v > 0.02) accP.s = 1; accSet(hsvHex(accP.h, accP.s, accP.v)); });
+      $('accHexT').addEventListener('input', function () { var t = this.value.trim().toLowerCase(); if (t.charAt(0) !== '#') t = '#' + t; if (/^#[0-9a-f]{6}$/.test(t)) accSet(t); });
+    })();
     $('avaUp').addEventListener('click', function () { $('avaFile').click(); });
     $('avaFile').addEventListener('change', function () { pickPicture(this.files && this.files[0]); this.value = ''; });
     $('setName').addEventListener('input', function () { if (me) fillAva(); });
