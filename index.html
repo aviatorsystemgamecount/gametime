@@ -383,11 +383,21 @@
   html[data-glass] .libq { border-radius: 13px; min-height: 38px; box-sizing: border-box; }
   html[data-glass] .game { padding: 8px; } html[data-glass] .game .art { border-radius: 12px; overflow: hidden; } html[data-glass] .game .gi { padding: 10px 6px 4px; }
   @media (max-width: 899px) { #libList .drops { flex-wrap: wrap; } .libq { flex: 1 1 100%; } }
-  /* friends of the glass look (wide windows): the week's table and the games in common stand on the left, the feed on the right */
-  .fduo { display: contents; }
-  @media (max-width: 1179px) { .card + .fduo > .card:first-child { margin-top: 12px; } }
-  @media (min-width: 1180px) { html[data-glass] .fduo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; grid-template-rows: auto 1fr; align-items: start; margin-top: 12px; } html[data-glass] .fduo > .card { margin-top: 0; } html[data-glass] .fduo .share { width: max(3px, calc(var(--p) * 64px)); }
-    html[data-glass] #weekCard { grid-column: 1; grid-row: 1; } html[data-glass] #commonCard { grid-column: 1; grid-row: 2; } html[data-glass] #feedCard { grid-column: 2; grid-row: 1 / span 2; } }
+  /* friends: four islands. The one that was pressed is large, takes the whole width and stands first; the others are small and show a short summary that fits whole */
+  .fduo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; align-items: start; }
+  .fduo > .card { margin-top: 0; position: relative; } .fduo > .card.big { grid-column: 1 / -1; order: -1; }
+  .fduo > .card.big .isl-s, .fduo > .card:not(.big) .isl-f { display: none; }
+  .fduo > .card:not(.big) { cursor: pointer; overflow: hidden; transition: border-color .16s, transform .16s; } .fduo > .card:not(.big):hover { border-color: var(--axis); } html[data-glass] .fduo > .card:not(.big):hover { transform: translateY(-2px); }
+  .fduo > .card:not(.big):focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; } .fduo > .card:not(.big) h2 { padding-right: 30px; }
+  .isl-x { position: absolute; top: 16px; right: 16px; color: var(--ink2); display: none; } .fduo > .card:not(.big) .isl-x { display: block; }
+  .isl-c { color: var(--ink2); font-size: 14px; margin: 2px 0 4px; }
+  .isl-r { display: flex; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--grid); min-width: 0; } .isl-r.last { border-bottom: 0; }
+  .isl-r .n { min-width: 0; overflow-wrap: anywhere; } .isl-r .v { margin-left: auto; padding-left: 8px; white-space: nowrap; color: var(--ink2); } .isl-r .cap { flex: none; margin: 0; } .isl-r .place { flex: none; } .isl-r .on { color: var(--good); }
+  .isl-m { color: var(--ink2); font-size: 14px; padding-top: 6px; }
+  @media (max-width: 899px) { .fduo { grid-template-columns: minmax(0, 1fr); } }
+  #cmpCard { view-transition-name: isl-cmp; } #weekCard { view-transition-name: isl-week; } #feedCard { view-transition-name: isl-feed; } #commonCard { view-transition-name: isl-common; }
+  ::view-transition-group(isl-cmp), ::view-transition-group(isl-week), ::view-transition-group(isl-feed), ::view-transition-group(isl-common) { animation-duration: .3s; overflow: clip; border-radius: 18px; }
+  ::view-transition-old(isl-cmp), ::view-transition-new(isl-cmp), ::view-transition-old(isl-week), ::view-transition-new(isl-week), ::view-transition-old(isl-feed), ::view-transition-new(isl-feed), ::view-transition-old(isl-common), ::view-transition-new(isl-common) { height: 100%; width: 100%; object-fit: none; object-position: top left; }
   .among { display: none; }
   html[data-glass] .among:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; } html[data-glass] .among h2 { margin: 0; flex: 1 1 180px; }
   #amongList { display: flex; flex-wrap: wrap; gap: 6px 26px; font-size: 15.5px; color: var(--ink2); } #amongList .me { color: var(--ink); } #amongList b { color: var(--ink); }
@@ -698,11 +708,11 @@
     <div class="card gap" id="inCard" hidden><h2 data-en="Requests to you" data-fr="Demandes reçues">Заявки вам</h2><div class="people" id="inList"></div></div>
     <div class="card gap" id="outCard" hidden><h2 data-en="Your requests" data-fr="Vos demandes">Ваши заявки</h2><div class="h2s" data-en="Waiting for an answer" data-fr="En attente de réponse">Ждут ответа</div><div class="people" id="outList"></div></div>
     <div class="filters wrapf" id="grpRow" hidden></div>
-    <div class="card gap"><h2 data-en="Comparison" data-fr="Comparaison">Сравнение</h2><div class="h2s" id="cmpSub" data-en="You and your friends · click a name to open that friend’s statistics" data-fr="Vous et vos amis · cliquez sur un nom pour ouvrir les statistiques de cet ami">Вы и ваши друзья · нажмите на имя, чтобы открыть статистику друга</div><div id="cmp"></div></div>
-    <div class="fduo">
-    <div class="card" id="weekCard" hidden><h2 data-en="Leaderboard of the week" data-fr="Classement de la semaine">Таблица недели</h2><div class="h2s" id="weekSub"></div><div id="weekTbl"></div></div>
-    <div class="card" id="feedCard" hidden><h2 data-en="Feed" data-fr="Fil d’activité">Лента</h2><div class="h2s" data-en="Who is playing now and what your friends played lately" data-fr="Qui joue en ce moment et à quoi vos amis ont joué récemment">Кто играет сейчас и во что друзья играли недавно</div><div class="people" id="feed"></div></div>
-    <div class="card" id="commonCard" hidden><h2 data-en="Games in common" data-fr="Jeux en commun">Общие игры</h2><div class="h2s" data-en="Games both you and your friends play · all the recorded time" data-fr="Jeux auxquels vous et vos amis jouez · sur toute la durée enregistrée">Игры, в которые играете и вы, и друзья · за всё записанное время</div><div id="common"></div></div>
+    <div class="fduo" id="fIsl">
+    <div class="card big" id="cmpCard"><svg class="isl-x" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg><h2 data-en="Comparison" data-fr="Comparaison">Сравнение</h2><div class="h2s isl-f" id="cmpSub" data-en="You and your friends · click a name to open that friend’s statistics" data-fr="Vous et vos amis · cliquez sur un nom pour ouvrir les statistiques de cet ami">Вы и ваши друзья · нажмите на имя, чтобы открыть статистику друга</div><div id="cmp" class="isl-f"></div><div class="isl-s" id="cmpS"></div></div>
+    <div class="card" id="weekCard" hidden><svg class="isl-x" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg><h2 data-en="Leaderboard of the week" data-fr="Classement de la semaine">Таблица недели</h2><div class="h2s isl-f" id="weekSub"></div><div id="weekTbl" class="isl-f"></div><div class="isl-s" id="weekS"></div></div>
+    <div class="card" id="feedCard" hidden><svg class="isl-x" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg><h2 data-en="Feed" data-fr="Fil d’activité">Лента</h2><div class="h2s isl-f" data-en="Who is playing now and what your friends played lately" data-fr="Qui joue en ce moment et à quoi vos amis ont joué récemment">Кто играет сейчас и во что друзья играли недавно</div><div class="people isl-f" id="feed"></div><div class="isl-s" id="feedS"></div></div>
+    <div class="card" id="commonCard" hidden><svg class="isl-x" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg><h2 data-en="Games in common" data-fr="Jeux en commun">Общие игры</h2><div class="h2s isl-f" data-en="Games both you and your friends play · all the recorded time" data-fr="Jeux auxquels vous et vos amis jouez · sur toute la durée enregistrée">Игры, в которые играете и вы, и друзья · за всё записанное время</div><div id="common" class="isl-f"></div><div class="isl-s" id="commonS"></div></div>
     </div>
   </section>
 
@@ -2196,7 +2206,33 @@ var App = (function () {
     $('inList').innerHTML = inc.map(function (l) { return personRow(l.requester, '<button type="button" class="btn" data-act="accept" data-id="' + l.requester + '">' + L('Принять', 'Accept', 'Accepter') + '</button><button type="button" class="ghost" data-act="decline" data-id="' + l.requester + '">' + L('Отклонить', 'Decline', 'Refuser') + '</button>'); }).join('');
     $('outList').innerHTML = out.map(function (l) { return personRow(l.addressee, '<button type="button" class="ghost" data-act="cancel" data-id="' + l.addressee + '">' + L('Отменить', 'Cancel', 'Annuler') + '</button>'); }).join('');
   }
+  // ----- friends: the islands. The pressed one is large and first, the others are small with a short summary
+  function islRows(list, row, mine) {            // at most five lines that fit whole; my own line stays in sight
+    var n = list.length, cut = list.slice(0, 5), k = -1;
+    if (n > 5 && mine) { list.forEach(function (x, i) { if (mine(x)) k = i; }); if (k > 4) cut[4] = list[k]; }
+    return cut.map(function (x, i) { return row(x, i === cut.length - 1 ? ' last' : ''); }).join('') + (n > cut.length ? '<div class="isl-m">' + L('и ещё ' + (n - cut.length), 'and ' + (n - cut.length) + ' more', 'et ' + (n - cut.length) + ' de plus') + '</div>' : '');
+  }
+  function islFix() {
+    var box = $('fIsl'), all = [].slice.call(box.children), seen = all.filter(function (c) { return !c.hidden; }), want = '';
+    try { want = localStorage.getItem('gametime-fisl') || ''; } catch (e) {}
+    var big = seen.filter(function (c) { return c.id === want; })[0] || seen[0];
+    all.forEach(function (c) {
+      var on = c === big; c.classList.toggle('big', on);
+      if (on) { c.removeAttribute('role'); c.removeAttribute('tabindex'); c.removeAttribute('aria-label'); }
+      else { c.setAttribute('role', 'button'); c.tabIndex = 0; c.setAttribute('aria-label', c.querySelector('h2').textContent + L(' — раскрыть', ' — expand', ' — agrandir')); }
+    });
+  }
+  function islOpen(c) {
+    if (!c || c.classList.contains('big')) return;
+    try { localStorage.setItem('gametime-fisl', c.id); } catch (e) {}
+    var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function go() { islFix(); if ($('fIsl').getBoundingClientRect().top < 0) $('fIsl').scrollIntoView({ block: 'start' }); }
+    if (document.startViewTransition && !calm) document.startViewTransition(go); else go();
+  }
+  $('fIsl').addEventListener('click', function (e) { islOpen(e.target.closest && e.target.closest('#fIsl > .card')); });
+  $('fIsl').addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.parentNode === this && !e.target.classList.contains('big')) { e.preventDefault(); islOpen(e.target); } });
   function drawCompare(S, art) {
+    $('cmpS').innerHTML = '';
     // the Steam picture of a person's game, if their tracker told which Steam game it is
     function pic(u, g) {
       var id = parseInt(art && art[u] && art[u][g], 10);
@@ -2224,11 +2260,15 @@ var App = (function () {
       h += '<td class="r">' + (r.id === me.id ? '' : '<button type="button" class="ghost" data-act="remove" data-id="' + r.id + '">' + L('Удалить', 'Remove', 'Supprimer') + '</button>') + '</td></tr>';
     });
     $('cmp').innerHTML = h + '</table>';
+    $('cmpS').innerHTML = '<div class="isl-c">' + L('За 7 дней', 'Last 7 days', '7 derniers jours') + '</div>' + islRows(rows, function (r, last) {
+      var hid = r.id !== me.id && r.p && r.p.share_with_friends === false;
+      return '<div class="isl-r' + last + '"><span class="n">' + ava(r.p, 22) + esc(label(r.p)) + (r.id === me.id ? ' <span class="muted">' + L('· вы', '· you', '· vous') + '</span>' : '') + '</span><span class="v">' + (hid ? L('скрыта', 'hidden', 'masquée') : fmt(r.t7)) + '</span></div>';
+    }, function (r) { return r.id === me.id; });
   }
   // ----- friends: the week's leaderboard, the feed, games in common (all from the sessions friends let each other see)
   function drawSocial(S, art) {
     var ids = [me.id].concat(groupIds()), many = ids.length > 1;
-    $('weekCard').hidden = $('feedCard').hidden = $('commonCard').hidden = !many; if (!many) return;
+    $('weekCard').hidden = $('feedCard').hidden = $('commonCard').hidden = !many; islFix(); if (!many) return;
     function who(i) { return i === me.id ? me : people[i]; }
     function nm(i) { return ava(who(i), 22) + esc(label(who(i))) + (i === me.id ? ' <span class="muted">' + L('· вы', '· you', '· vous') + '</span>' : ''); }
     function pic(u, g) { var id = parseInt(art && art[u] && art[u][g], 10); return id > 0 ? Pics.img(id, 'capsule', 'cap') : '<i class="cap"></i>'; }
@@ -2243,11 +2283,16 @@ var App = (function () {
     var place = 0;
     $('weekTbl').innerHTML = '<table><tr><th>' + L('Место', 'Place', 'Rang') + '</th><th>' + L('Игрок', 'Player', 'Joueur') + '</th><th>' + L('Эта неделя', 'This week', 'Cette semaine') + '</th><th class="r m-hide">' + L('Прошлая неделя', 'Last week', 'Semaine dernière') + '</th></tr>' +
       rows.map(function (r, i) {
-        if (!i || r.t < rows[i - 1].t) place = i + 1;                      // equal time shares a place
+        if (!i || r.t < rows[i - 1].t) place = i + 1; r.pl = place;                      // equal time shares a place
         var hid = r.id !== me.id && who(r.id) && who(r.id).share_with_friends === false;
         return '<tr' + (r.id === me.id ? ' class="me"' : '') + '><td><span class="place' + (place === 1 && r.t >= 60 ? ' p1' : '') + '">' + (r.t >= 60 ? place : '—') + '</span></td><td>' + nm(r.id) + '</td>' +
           (hid ? '<td colspan="2" class="muted">' + L('статистика скрыта', 'statistics hidden', 'statistiques masquées') + '</td>' : '<td><span class="share" style="--p:' + (max ? r.t / max : 0).toFixed(3) + ';background:var(--hue)"></span>' + fmt(r.t) + '</td><td class="r m-hide">' + fmt(r.p) + '</td>') + '</tr>';
       }).join('') + '</table>';
+
+    $('weekS').innerHTML = '<div class="isl-c">' + L('С понедельника, ', 'Since Monday, ', 'Depuis lundi ') + dm(mon) + '</div>' + islRows(rows, function (r, last) {
+      var hid = r.id !== me.id && who(r.id) && who(r.id).share_with_friends === false;
+      return '<div class="isl-r' + last + '"><span class="place' + (r.pl === 1 && r.t >= 60 ? ' p1' : '') + '">' + (r.t >= 60 ? r.pl : '—') + '</span><span class="n">' + nm(r.id) + '</span><span class="v">' + (hid ? L('скрыта', 'hidden', 'masquée') : fmt(r.t)) + '</span></div>';
+    }, function (r) { return r.id === me.id; });
 
     // the feed: friends in a game right now first, then their latest sessions
     var F = S.filter(function (x) { return x.u !== me.id && by[x.u]; }).sort(function (a, b) { return (b.live ? 1 : 0) - (a.live ? 1 : 0) || b.e - a.e; }).slice(0, 12);
@@ -2257,6 +2302,10 @@ var App = (function () {
         '<div class="t">' + (x.live ? L('с ', 'since ', 'depuis ') + hm(x.s) + ' · ' + dur : when(x.s)) + '</div></div>';
     }).join('') : '<div class="empty">' + L('Друзья пока ничего не записали', 'Your friends have recorded nothing yet', 'Vos amis n’ont encore rien enregistré') + '</div>';
 
+    $('feedS').innerHTML = F.length ? islRows(F, function (x, last) {
+      return '<div class="isl-r' + last + '">' + pic(x.u, x.g) + '<span class="n"><b>' + esc(label(who(x.u))) + '</b><br>' + esc(x.g) + '</span><span class="v">' + (x.live ? '<span class="on">' + L('сейчас', 'now', 'en jeu') + '</span>' : fmt((x.e - x.s) / 1000)) + '</span></div>';
+    }) : '<div class="empty">' + L('Друзья пока ничего не записали', 'Your friends have recorded nothing yet', 'Vos amis n’ont encore rien enregistré') + '</div>';
+
     // games in common: a game I have, that at least one friend has too
     var G = {}; S.forEach(function (x) { if (!by[x.u]) return; var g = G[x.g] || (G[x.g] = {}); g[x.u] = (g[x.u] || 0) + (x.e - x.s) / 1000; });
     var names = Object.keys(G).filter(function (g) { return G[g][me.id] && Object.keys(G[g]).length > 1; }).sort(function (a, b) { return Object.keys(G[b]).length - Object.keys(G[a]).length || G[b][me.id] - G[a][me.id]; });
@@ -2264,6 +2313,10 @@ var App = (function () {
       var others = Object.keys(G[g]).filter(function (i) { return i !== me.id; }).sort(function (a, b) { return G[g][b] - G[g][a]; }), src = art && art[me.id] && art[me.id][g] ? me.id : others[0];
       return '<tr><td class="gcell">' + pic(src, g) + esc(g) + '</td><td>' + fmt(G[g][me.id]) + '</td><td class="pl" style="white-space:normal">' + others.map(function (i) { return '<b>' + esc(label(who(i))) + '</b> ' + fmt(G[g][i]); }).join(' · ') + '</td></tr>';
     }).join('') + '</table>' : '<div class="empty">' + L('Общих игр пока нет', 'No games in common yet', 'Pas encore de jeux en commun') + '</div>';
+    $('commonS').innerHTML = names.length ? '<div class="isl-c">' + L('Ваше время', 'Your time', 'Votre temps') + '</div>' + islRows(names, function (g, last) {
+      var src = art && art[me.id] && art[me.id][g] ? me.id : Object.keys(G[g]).filter(function (i) { return i !== me.id; })[0];
+      return '<div class="isl-r' + last + '">' + pic(src, g) + '<span class="n">' + esc(g) + '</span><span class="v">' + fmt(G[g][me.id]) + '</span></div>';
+    }) : '<div class="empty">' + L('Общих игр пока нет', 'No games in common yet', 'Pas encore de jeux en commun') + '</div>';
   }
   function loadFriends() {
     var seq = ++loadSeq;
@@ -2396,6 +2449,13 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 64, d: '01.01.2027', t: ['Островки в «Друзьях» раскрываются', 'Islands in “Friends” open up', 'Les îlots des « Amis » s’ouvrent'], items: [
+      ['В «Друзьях» нажмите на любой островок — «Сравнение», «Таблица недели», «Лента» или «Общие игры»: он станет большим и встанет первым. Сайт запомнит, какой вы выбрали.',
+       'In “Friends” press any island — “Comparison”, “Leaderboard of the week”, “Feed” or “Games in common”: it becomes large and moves to the first place. The site remembers your choice.',
+       'Dans « Amis », appuyez sur un îlot — « Comparaison », « Classement de la semaine », « Fil d’activité » ou « Jeux en commun » : il s’agrandit et passe en premier. Le site retient votre choix.'],
+      ['Остальные островки стали компактными: в них короткая сводка, которая помещается целиком, без обрезанных и переломанных строк.',
+       'The other islands are compact now: a short summary that fits whole, with no cut or broken lines.',
+       'Les autres îlots sont désormais compacts : un court résumé qui tient en entier, sans lignes coupées.']] },
     { id: 63, d: '01.01.2027', t: ['Рейтинг недели в группах', 'A leaderboard of the week in groups', 'Un classement de la semaine dans les groupes'], items: [
       ['В каждой группе («Друзья» → круглая кнопка слева внизу → группа) появилась кнопка «Рейтинг недели»: кто из участников сколько наиграл с понедельника и за прошлую неделю.',
        'Every group (“Friends” → the round button in the bottom left corner → a group) has a “Leaderboard of the week” button: how much each member has played since Monday and in the week before.',
