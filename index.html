@@ -177,7 +177,7 @@
   .avabtn { padding: 0; border: 0; background: none; border-radius: 50%; cursor: pointer; flex: none; line-height: 0; } .avabtn .ava { transition: box-shadow .15s; }
   .avabtn:hover .ava, .avabtn:focus-visible .ava, .avabtn[aria-expanded="true"] .ava { box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 45%, transparent); } .avabtn:focus-visible { outline: none; }
   .avaside { flex: 1 1 0; min-width: 0; } .form .avaside > .l:first-child { margin-top: 0; }
-  #avaMore { margin-top: 14px; } #avaMore[hidden] { display: none; }
+  #avaMore { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: flex-start; } #avaMore[hidden] { display: none; }
   .avapick button:hover { background: var(--hover); } .avapick button.on { border-color: var(--gold); box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold) 35%, transparent); }
   .avahex { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 14.5px; color: var(--ink2); cursor: pointer; }
   .chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); border-radius: 999px; padding: 3px 6px 3px 12px; font-size: 14.5px; }
@@ -433,6 +433,26 @@
   #palHue::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 1px solid rgba(0,0,0,.45); box-shadow: 0 1px 4px rgba(0,0,0,.4); }
   #palHue::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 1px solid rgba(0,0,0,.45); }
   #palHexT { width: 110px; text-transform: lowercase; }
+  /* settings: a wide window that fits the screen: sections on the left, one section at a time on the right, so nothing has to be scrolled */
+  #v-settings:not([hidden]) { display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 14px; }
+  #v-settings > .mbox { width: min(1060px, 100%); max-width: none; height: min(690px, 100%); min-height: 0; margin: 0; box-sizing: border-box; display: flex; flex-direction: column; padding-bottom: 16px; }
+  #v-settings .mhead { flex: none; margin-bottom: 10px; }
+  .setwrap { flex: 1 1 0; min-height: 0; display: flex; gap: 16px; }
+  .settabs { flex: 0 0 210px; display: flex; flex-direction: column; gap: 3px; overflow-y: auto; }
+  .settabs button { text-align: left; padding: 9px 12px; border: 0; border-radius: 10px; background: transparent; color: var(--ink2); font: inherit; cursor: pointer; }
+  .settabs button:hover { background: var(--hover); } .settabs button.on { background: var(--hover); color: var(--ink); font-weight: 650; box-shadow: inset 3px 0 0 var(--gold); }
+  .setpane { flex: 1 1 0; min-width: 0; min-height: 0; overflow-y: auto; scrollbar-width: thin; } .settabs { scrollbar-width: thin; }
+  .setpane > .card:not([data-t="look"]) > h2:first-child { display: none; }   /* the section's name already stands on its button */
+  .setpane > .card > h2:first-child + .h2s { margin-top: 0; } .setpane .msg:empty { min-height: 0; margin-top: 0; }
+  /* the palette inside the settings is lower: the strip of hues and the code share one line */
+  #avaPal:not([hidden]) { display: grid; grid-template-columns: 1fr 96px; gap: 10px; align-items: center; } #avaPal #palSV { grid-column: 1 / -1; height: 132px; } #avaPal #palHue { margin: 0; } #avaPal #palHexT { width: 96px; box-sizing: border-box; padding-top: 6px; padding-bottom: 6px; }
+  .setpane > .card { display: none; margin-top: 0; } .setpane > .card.on:not([hidden]) { display: block; } .setpane > .card.on + .card.on { margin-top: 12px; }
+  details.setfold { margin-top: 10px; } details.setfold > summary { cursor: pointer; user-select: none; padding: 2px 0; }
+  .avacol { flex: 1 1 300px; min-width: 0; }
+  @media (max-width: 700px) {
+    #v-settings > .mbox { height: 100%; } .setwrap { flex-direction: column; gap: 10px; }
+    .settabs { flex: none; flex-direction: row; overflow-x: auto; overflow-y: hidden; padding-bottom: 4px; } .settabs { scrollbar-width: none; } .settabs button { flex: none; white-space: nowrap; } .settabs button.on { box-shadow: inset 0 -3px 0 var(--gold); }
+  }
 </style>
 </head>
 <body>
@@ -615,7 +635,8 @@
     </div>
   </section>
   <section id="v-settings" class="modal" hidden><div class="mbox"><div class="mhead"><h2 data-en="Settings" data-fr="Paramètres">Настройки</h2><button type="button" class="ghost" id="setClose" aria-label="Закрыть / Close / Fermer">&#10005;</button></div>
-    <div class="card form">
+    <div class="setwrap"><div class="settabs" id="setTabs"><button type="button" data-t="profile" class="on" data-en="Profile" data-fr="Profil">Профиль</button><button type="button" data-t="look" data-en="Look and language" data-fr="Apparence et langue">Оформление и язык</button><button type="button" data-t="privacy" data-en="Privacy" data-fr="Confidentialité">Приватность</button><button type="button" data-t="sessions" data-en="My sessions" data-fr="Mes sessions">Мои сеансы</button><button type="button" data-t="discord">Discord</button><button type="button" data-t="tracker" data-en="Tracking program" data-fr="Programme de suivi">Программа учёта</button><button type="button" data-t="data" data-en="My data" data-fr="Mes données">Мои данные</button></div><div class="setpane" id="setPane">
+    <div class="card form on" data-t="profile">
       <h2 data-en="Profile" data-fr="Profil">Профиль</h2>
       <div class="h2s" id="setUser"></div>
       <div class="avabox"><button type="button" class="avabtn" id="avaPrev" aria-expanded="false" aria-controls="avaMore" title="Изменить аватар / Change the avatar / Changer l’avatar" aria-label="Изменить аватар / Change the avatar / Changer l’avatar"></button><div class="avaside">
@@ -624,22 +645,23 @@
         <label class="l" for="setBio" data-en="About me (optional, up to 160 characters)" data-fr="À propos de moi (facultatif, 160 caractères max.)">О себе (необязательно, до 160 знаков)</label>
         <input class="field" id="setBio" type="text" maxlength="160" style="width:100%;max-width:560px">
       </div></div>
-      <div id="avaMore" hidden>
+      <div id="avaMore" hidden><div class="avacol">
       <div class="avapick" id="avaEmoji"></div>
       <div class="avahex" id="avaColor"><button type="button" id="avaHex" aria-label="Цвет фона / Background colour / Couleur de fond"></button><span data-en="Background colour — click the circle to open the palette" data-fr="Couleur de fond — cliquez sur le rond pour ouvrir la palette">Цвет фона — нажмите на кружок, чтобы открыть палитру</span></div>
-      <div class="avapal" id="avaPal" hidden><div id="palSV"><i id="palDot"></i></div><input type="range" id="palHue" min="0" max="360" value="0" aria-label="Оттенок / Hue / Teinte"><input class="field" id="palHexT" type="text" maxlength="7" spellcheck="false" autocomplete="off" aria-label="HEX"></div>
       <div class="row"><button type="button" class="ghost" id="avaUp" data-en="Upload a picture" data-fr="Importer une image">Загрузить картинку</button><button type="button" class="ghost" id="avaLetter" data-en="First letter of the name" data-fr="Première lettre du nom">Первая буква имени</button><input type="file" id="avaFile" accept="image/png,image/jpeg,image/webp" hidden></div>
+      </div>
+      <div class="avapal" id="avaPal" hidden><div id="palSV"><i id="palDot"></i></div><input type="range" id="palHue" min="0" max="360" value="0" aria-label="Оттенок / Hue / Teinte"><input class="field" id="palHexT" type="text" maxlength="7" spellcheck="false" autocomplete="off" aria-label="HEX"></div>
       </div>
       <div class="row" style="margin-top:16px"><button class="btn" type="button" id="setSave" data-en="Save" data-fr="Enregistrer">Сохранить</button></div>
       <div class="msg" id="setMsg" role="status"></div>
     </div>
-    <div class="card form" id="discCard">
+    <div class="card form" id="discCard" data-t="discord">
       <h2>Discord</h2>
       <div class="h2s" data-en="Show in your Discord profile what you are playing, and post the week’s totals to a channel of your server. This is set up in the tracker program on your computer." data-fr="Affichez dans votre profil Discord à quoi vous jouez, et publiez le bilan de la semaine dans un salon de votre serveur. Cela se règle dans le programme de suivi sur votre ordinateur.">Показывать в профиле Discord, во что вы играете, и присылать итоги недели в канал вашего сервера. Настраивается в программе учёта на вашем компьютере.</div>
       <a class="btn" href="agcount://discord" style="text-decoration:none;display:inline-block" data-en="Open the Discord link" data-fr="Ouvrir la liaison Discord">Открыть привязку Discord</a>
       <div class="h2s" style="margin-top:8px" data-en="If the button does nothing: right-click the AGCOUNT icon near the clock → “Settings” → “Discord…”. Needs tracker version 3.15 or newer." data-fr="Si le bouton ne fait rien : clic droit sur l’icône AGCOUNT près de l’horloge → « Paramètres » → « Discord… ». Nécessite le programme de suivi 3.15 ou plus récent.">Если кнопка ничего не делает: правый щелчок по значку AGCOUNT возле часов → «Настройки» → «Discord…». Нужна программа учёта версии 3.15 или новее.</div>
     </div>
-    <div class="card form" id="privCard">
+    <div class="card form" id="privCard" data-t="privacy">
       <h2 data-en="Privacy" data-fr="Confidentialité">Приватность</h2>
       <div class="h2s" data-en="What your friends and strangers can see" data-fr="Ce que vos amis et les inconnus peuvent voir">Что видят друзья и посторонние</div>
       <label class="check" for="setShare"><input id="setShare" type="checkbox"><span data-en="Show my statistics to friends<br><span class='muted'>If you turn this off, friends stay in your list but will not see your hours.</span>" data-fr="Montrer mes statistiques à mes amis<br><span class='muted'>Si vous désactivez cette option, vos amis restent dans votre liste mais ne voient pas vos heures.</span>">Показывать мою статистику друзьям<br><span class="muted">Если выключить, друзья останутся в списке, но ваших часов не увидят.</span></span></label>
@@ -652,7 +674,7 @@
       <div class="row" style="margin-top:16px"><button class="btn" type="button" id="pvSave" data-en="Save" data-fr="Enregistrer">Сохранить</button></div>
       <div class="msg" id="pvMsg" role="status"></div>
     </div>
-    <div class="card form" id="sessCard">
+    <div class="card form" id="sessCard" data-t="sessions">
       <h2 data-en="My sessions" data-fr="Mes sessions">Мои сеансы</h2>
       <div class="h2s" data-en="Devices and programs signed in to your account. If you do not recognise one — end it and change your password." data-fr="Appareils et programmes connectés à votre compte. Si vous n’en reconnaissez pas un — terminez-le et changez votre mot de passe.">Устройства и программы, на которых выполнен вход в ваш аккаунт. Если какое-то вам незнакомо — завершите его и смените пароль.</div>
       <div id="sessList"></div>
@@ -660,11 +682,11 @@
       <div class="h2s" style="margin:10px 0 0" data-en="An ended session loses access within a few minutes on the site and within an hour in the tracking program; that device will have to sign in again." data-fr="Une session terminée perd l’accès en quelques minutes sur le site et en moins d’une heure dans le programme de suivi ; il faudra se reconnecter sur cet appareil.">Завершённый сеанс теряет доступ в течение нескольких минут на сайте и в течение часа в программе учёта; на том устройстве придётся войти заново.</div>
       <div class="msg" id="sessMsg" role="status"></div>
     </div>
-    <div class="card">
+    <div class="card" data-t="look">
       <h2 data-en="Language" data-fr="Langue">Язык</h2>
       <div class="row" style="margin-top:10px"><button type="button" class="ghost" data-lang="ru">Русский</button><button type="button" class="ghost" data-lang="en">English</button><button type="button" class="ghost" data-lang="fr">Français</button></div>
     </div>
-    <div class="card">
+    <div class="card" data-t="look">
       <h2 data-en="Look" data-fr="Apparence">Оформление</h2>
       <div class="h2s" data-en="Theme and accent colour. The choice is saved to your account and follows you to other devices." data-fr="Thème et couleur d’accent. Le choix est enregistré dans votre compte et vous suit sur vos autres appareils.">Тема и цвет акцента. Выбор сохраняется в аккаунте и переходит на другие ваши устройства.</div>
       <div class="filters wrapf" id="themeRow"></div>
@@ -672,22 +694,26 @@
       <div class="filters wrapf" id="glassRow" style="margin-bottom:6px"></div>
       <div class="h2s" style="margin:0" data-en="Glass is a setting of this device. On a weak computer choose “No blur”; “Earlier look” brings back the flat design." data-fr="Le verre est un réglage de cet appareil. Sur un ordinateur peu puissant, choisissez « Sans flou » ; « Ancien aspect » rétablit le design plat.">Стекло — настройка этого устройства. На слабом компьютере выберите «Без размытия»; «Прежний вид» возвращает плоское оформление.</div>
     </div>
-    <div class="card">
+    <div class="card" data-t="tracker">
       <h2 data-en="Tracking program" data-fr="Programme de suivi">Программа учёта</h2>
       <div class="h2s" data-en="It counts the time you spend in games on your computer and sends it here." data-fr="Il compte le temps que vous passez dans les jeux sur votre ordinateur et l’envoie ici.">Она считает время в играх на вашем компьютере и отправляет его сюда.</div>
       <div class="row"><a class="btn" href="GameTime.exe" download style="text-decoration:none" data-en="Download for Windows" data-fr="Télécharger pour Windows">Скачать для Windows</a><span class="muted" data-en="GameTime.exe · a single file, no installation needed" data-fr="GameTime.exe · un seul fichier, aucune installation nécessaire">GameTime.exe · один файл, установка не нужна</span></div>
       <div class="h2s" id="perfNote" style="margin:12px 0 0;padding:9px 12px;border:1px solid var(--border);border-left:3px solid var(--good);border-radius:8px" data-en="The program barely loads your computer: in the background it takes about 50 MB of memory and less than 0.1% of the processor, and sends a few lines of text to the server no more than once a minute. It does not affect game speed (FPS) or the way your device works." data-fr="Le programme ne charge presque pas votre ordinateur : en arrière-plan, il occupe environ 50 Mo de mémoire et moins de 0,1 % du processeur, et n’envoie au serveur que quelques lignes de texte, au plus une fois par minute. Il n’a aucun effet sur la vitesse des jeux (FPS) ni sur le fonctionnement de votre appareil.">Программа почти не нагружает компьютер: в фоне она занимает около 50 МБ памяти и меньше 0,1 % процессора, а на сервер отправляет несколько строк текста не чаще раза в минуту. На скорость игр (FPS) и работу устройства она не влияет.</div>
-      <ol class="steps" style="margin-top:12px">
+      <details class="setfold"><summary><span class="link" data-en="How to install — 3 steps" data-fr="Comment l’installer — 3 étapes">Как установить — 3 шага</span></summary>
+      <ol class="steps" style="margin-top:8px">
         <li><span data-en="Run the downloaded file. Your browser and Windows may warn about an unknown publisher — the program is not signed yet. In the blue “Windows protected your PC” window the run button is hidden: first click “More info”, then “Run anyway”. (The picture shows the Russian version of Windows.)" data-fr="Lancez le fichier téléchargé. Votre navigateur et Windows peuvent vous avertir d’un éditeur inconnu — le programme n’est pas encore signé. Dans la fenêtre bleue « Windows a protégé votre ordinateur », le bouton de lancement est caché : cliquez d’abord sur « Informations complémentaires », puis sur « Exécuter quand même ». (L’image montre la version russe de Windows.)">Запустите скачанный файл. Браузер и Windows могут предупредить о неизвестном издателе — программа пока не подписана. В синем окне «Система Windows защитила ваш компьютер» кнопка запуска спрятана: сначала нажмите «Подробнее», затем «Выполнить в любом случае».</span>
           <a href="first-run.jpg" target="_blank" rel="noopener"><img class="shot" src="first-run.jpg" width="1096" height="498" loading="lazy" alt="Окно «Система Windows защитила ваш компьютер»: шаг 1 — ссылка «Подробнее», шаг 2 — кнопка «Выполнить в любом случае»" data-en-alt="The “Windows protected your PC” window: step 1 — the “More info” link, step 2 — the “Run anyway” button" data-fr-alt="La fenêtre « Windows a protégé votre ordinateur » : étape 1 — le lien « Informations complémentaires », étape 2 — le bouton « Exécuter quand même »"></a></li>
         <li data-en="In the window that appears, sign in with the same e-mail or user name and password as on this site. There are also two checkboxes: start the program together with Windows, and add an AGCOUNT shortcut to the desktop that opens your statistics." data-fr="Dans la fenêtre qui s’ouvre, connectez-vous avec le même e-mail ou nom d’utilisateur et le même mot de passe que sur ce site. Vous y trouverez aussi deux cases à cocher : lancer le programme au démarrage de Windows et ajouter sur le bureau un raccourci AGCOUNT qui ouvre vos statistiques.">В появившемся окне войдите с той же почтой или именем пользователя и паролем, что и на сайте. Там же две галочки: запускать программу вместе с Windows и добавить на рабочий стол ярлык AGCOUNT, который открывает вашу статистику.</li>
         <li data-en="Done. The program lives in the notification area (the icon near the clock) and starts together with Windows. The AGCOUNT shortcut and a double click on the icon open your statistics — in the browser or as an app, in a window of its own, whichever you pick. It finds Steam games by itself, and any other game can be added by hand: right-click the icon and choose “My games (added by hand)…”; statistics appear here about a minute after you start playing." data-fr="C’est prêt. Le programme se trouve dans la zone de notification (l’icône près de l’horloge) et démarre avec Windows. Le raccourci AGCOUNT et un double-clic sur l’icône ouvrent vos statistiques — au choix dans le navigateur ou comme une application, dans sa propre fenêtre. Le programme trouve lui-même les jeux Steam, et tout autre jeu peut être ajouté à la main : faites un clic droit sur l’icône et choisissez « Mes jeux (ajoutés à la main)… » ; les statistiques apparaissent ici environ une minute après le début de la partie.">Готово. Программа работает в области уведомлений (значок возле часов) и запускается вместе с Windows. Ярлык AGCOUNT и двойной щелчок по значку открывают статистику — на выбор в браузере или как приложение, в отдельном окне. Игры из Steam программа находит сама, а любые другие можно добавить вручную: щёлкните по значку правой кнопкой и выберите «Мои игры (не из Steam)…»; статистика появляется здесь примерно через минуту после начала игры.</li>
       </ol>
-      <div class="h2s" style="margin:12px 0 0" data-en="Only the game’s name, the start and end time of each session, the time in focus and the computer’s name are sent to the server. Programs that are not games are not tracked. The program does not store your password. Sessions shorter than a minute are not counted. A game that is not from Steam can also be added to the file games.txt in the folder %LOCALAPPDATA%\GameTime as a line like “program.exe=Game name”." data-fr="Seuls le nom du jeu, l’heure de début et de fin de chaque session, le temps au premier plan et le nom de l’ordinateur sont envoyés au serveur. Les programmes qui ne sont pas des jeux ne sont pas suivis. Le programme ne conserve pas votre mot de passe. Les sessions de moins d’une minute ne sont pas comptées. Un jeu hors Steam peut aussi être ajouté au fichier games.txt du dossier %LOCALAPPDATA%\GameTime, par une ligne du type « program.exe=Nom du jeu ».">На сервер уходит только название игры, время начала и конца сессии, время в фокусе и имя компьютера. Программы, которые не являются играми, не отслеживаются. Пароль программа не хранит. Сессии короче минуты не считаются. Игру не из Steam можно добавить в файл games.txt в папке %LOCALAPPDATA%\GameTime строкой вида «program.exe=Название игры».</div>
+      </details>
+      <details class="setfold"><summary><span class="link" data-en="What is sent and how updates work" data-fr="Ce qui est envoyé et comment se font les mises à jour">Что отправляется и как идут обновления</span></summary>
+      <div class="h2s" style="margin:8px 0 0" data-en="Only the game’s name, the start and end time of each session, the time in focus and the computer’s name are sent to the server. Programs that are not games are not tracked. The program does not store your password. Sessions shorter than a minute are not counted. A game that is not from Steam can also be added to the file games.txt in the folder %LOCALAPPDATA%\GameTime as a line like “program.exe=Game name”." data-fr="Seuls le nom du jeu, l’heure de début et de fin de chaque session, le temps au premier plan et le nom de l’ordinateur sont envoyés au serveur. Les programmes qui ne sont pas des jeux ne sont pas suivis. Le programme ne conserve pas votre mot de passe. Les sessions de moins d’une minute ne sont pas comptées. Un jeu hors Steam peut aussi être ajouté au fichier games.txt du dossier %LOCALAPPDATA%\GameTime, par une ligne du type « program.exe=Nom du jeu ».">На сервер уходит только название игры, время начала и конца сессии, время в фокусе и имя компьютера. Программы, которые не являются играми, не отслеживаются. Пароль программа не хранит. Сессии короче минуты не считаются. Игру не из Steam можно добавить в файл games.txt в папке %LOCALAPPDATA%\GameTime строкой вида «program.exe=Название игры».</div>
       <div class="h2s" style="margin:8px 0 0" data-en="From version 3.1 on the program updates itself: every hour it checks this site, downloads a newer version and restarts when you are not in a game. Only a file signed by the publisher is installed." data-fr="À partir de la version 3.1, le programme se met à jour tout seul : toutes les heures, il consulte ce site, télécharge la nouvelle version et redémarre quand vous n’êtes pas en jeu. Seul un fichier signé par l’éditeur est installé.">Начиная с версии 3.1 программа обновляется сама: раз в час проверяет этот сайт, скачивает новую версию и перезапускается, когда вы не в игре. Устанавливается только файл с подписью издателя.</div>
       <div class="h2s" style="margin:8px 0 0" data-en="This site also keeps itself up to date: an open tab or app window notices a new version within a few minutes and reloads by itself." data-fr="Ce site se met lui aussi à jour tout seul : un onglet ou une fenêtre d’application ouverts remarquent une nouvelle version en quelques minutes et se rechargent d’eux-mêmes.">Сайт тоже обновляется сам: открытая вкладка или окно приложения замечают новую версию в течение нескольких минут и перезагружаются.</div>
+      </details>
     </div>
-    <div class="card form" id="dataCard">
+    <div class="card form" id="dataCard" data-t="data">
       <h2 data-en="My data" data-fr="Mes données">Мои данные</h2>
       <div class="h2s" data-en="Everything the service keeps about you can be downloaded as a file — or deleted together with the account." data-fr="Tout ce que le service conserve sur vous peut être téléchargé dans un fichier — ou supprimé avec le compte.">Всё, что сервис хранит о вас, можно скачать файлом — или удалить вместе с аккаунтом.</div>
       <div class="row"><button class="ghost" type="button" id="expAll" data-en="Download everything (JSON)" data-fr="Tout télécharger (JSON)">Скачать всё (JSON)</button><button class="ghost" type="button" id="expCsv" data-en="Sessions as a table (CSV)" data-fr="Sessions en tableau (CSV)">Сессии таблицей (CSV)</button></div>
@@ -703,7 +729,7 @@
         </div>
       </div>
     </div>
-  </div></section>
+  </div></div></div></section>
   <section id="achWin" class="modal" hidden><div class="mbox"><div class="mhead"><h2 data-en="Badges" data-fr="Badges">Достижения</h2><button type="button" class="ghost" id="achClose" aria-label="Закрыть / Close / Fermer">&#10005;</button></div><div class="h2s" id="achSub" style="margin-bottom:12px"></div><div class="badges" id="achList"></div></div></section>
   <button type="button" class="fab left" id="fabL" hidden title="Чаты и группы / Chats and groups / Discussions et groupes" aria-label="Чаты и группы / Chats and groups / Discussions et groupes"><svg class="ic big" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.200-5.500 6.500-5.500s5.900 1.900 6.500 5.500M16 4.800a3.500 3.500 0 010 6.400M18.500 14.800c1.700.8 2.700 2.500 3 5.200"/></svg><i class="badge" id="fabLN" hidden></i></button>
   <div class="chat left" id="grpPanel" hidden></div>
@@ -1633,9 +1659,16 @@ var App = (function () {
   function openWin(w) {
     closeWin(); win = w; tipOff(); document.body.style.overflow = 'hidden';
     var el = $(w === 'set' ? 'v-settings' : w === 'add' ? 'addWin' : 'achWin'); el.hidden = false; el.scrollTop = 0;
-    if (w === 'set') fillSettings();
+    if (w === 'set') { setTab('profile'); fillSettings(); }
     else if (w === 'add') { var n = $('addName'); if (n) n.focus(); }
     else if (prefsOK && achNew()) { prefs.seenB = achIds.slice(); savePrefs(); achBadge(); }   /* opening the window counts as seeing them */
+  }
+  // settings are shown one section at a time: the buttons on the left switch them
+  function setTab(t) {
+    var p = $('setPane'); if (!p.querySelector('[data-t="' + t + '"]')) t = 'profile';
+    Array.prototype.forEach.call($('setTabs').querySelectorAll('button'), function (b) { b.className = b.getAttribute('data-t') === t ? 'on' : ''; });
+    Array.prototype.forEach.call(p.children, function (c) { if (c.getAttribute('data-t') === t) c.classList.add('on'); else c.classList.remove('on'); });
+    p.scrollTop = 0;
   }
   function closeWin() { if (!win) return; win = null; $('v-settings').hidden = true; $('achWin').hidden = true; $('addWin').hidden = true; document.body.style.overflow = ''; }
   function tipOff() { $('tip').style.display = 'none'; }
@@ -2159,6 +2192,13 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 54, d: '01.01.2027', t: ['Настройки по разделам', 'Settings in sections', 'Des paramètres par sections'], items: [
+      ['«Настройки» стали широким окном, которое целиком помещается на экране: слева разделы — «Профиль», «Оформление и язык», «Приватность», «Мои сеансы», Discord, «Программа учёта», «Мои данные», справа открыт один из них. Листать вниз больше не нужно.',
+       '“Settings” is now a wide window that fits the screen as a whole: the sections are on the left — “Profile”, “Look and language”, “Privacy”, “My sessions”, Discord, “Tracking program”, “My data” — and one of them is open on the right. No more scrolling down.',
+       '« Paramètres » est désormais une large fenêtre qui tient entièrement à l’écran : les sections sont à gauche — « Profil », « Apparence et langue », « Confidentialité », « Mes sessions », Discord, « Programme de suivi », « Mes données » — et l’une d’elles est ouverte à droite. Plus besoin de faire défiler vers le bas.'],
+      ['В «Программе учёта» длинная инструкция по установке и пояснения свёрнуты — раскрываются по нажатию. Палитра цвета аватара открывается рядом с иконками, а не под ними.',
+       'In “Tracking program” the long installation guide and the fine print are folded — they open on a click. The avatar’s colour palette opens beside the icons instead of under them.',
+       'Dans « Programme de suivi », le long guide d’installation et les explications sont repliés — ils s’ouvrent d’un clic. La palette de couleur de l’avatar s’ouvre à côté des icônes, et non en dessous.'] ] },
     { id: 53, d: '01.01.2027', t: ['Ответы на обратную связь', 'Replies to your feedback', 'Des réponses à vos avis'], items: [
       ['Автор сервиса теперь может ответить на ваше сообщение. Ответ появляется в чате обратной связи — круглая кнопка справа внизу.',
        'The author of the service can now reply to your message. The reply appears in the feedback chat — the round button in the bottom right corner.',
@@ -3103,6 +3143,7 @@ var App = (function () {
     $('addForm').addEventListener('submit', function (e) { e.preventDefault(); addFriend($('addName').value); });
     $('v-friends').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-act]'); if (b) friendAction(b.getAttribute('data-act'), b.getAttribute('data-id'), b); });
     $('setSave').addEventListener('click', saveSettings);
+    $('setTabs').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-t]'); if (b) setTab(b.getAttribute('data-t')); });
     $('ownFb').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-rep]'); if (b) ownReply(b); });
     $('fbSend').addEventListener('click', function () { sendFeedback(false); });
     $('chatSend').addEventListener('click', function () { sendFeedback(true); });
@@ -3212,7 +3253,7 @@ var App = (function () {
     $('tourSkip').addEventListener('click', closeTour);
     $('tourBack').addEventListener('click', function () { if (tourAt) { tourAt--; drawTour(); } });
     $('tourNext').addEventListener('click', function () { if (tourAt < tourSteps().length - 1) { tourAt++; drawTour(); } else closeTour(); });
-    function toCard(id) { go('settings'); var c = $(id); if (c.scrollIntoView) c.scrollIntoView(); }
+    function toCard(id) { go('settings'); setTab($(id).getAttribute('data-t')); }
     $('footNews').addEventListener('click', function () { go('news'); });
     $('footFb').addEventListener('click', function () { openChat(true); });
     // the saved copy of the page itself (sw.js): lets the site open with no connection; the network always goes first
