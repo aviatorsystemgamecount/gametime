@@ -194,7 +194,7 @@
   .empty { color: var(--ink2); padding: 28px 0; text-align: center; }
   /* Home: the day's card with the game's picture behind it, friends in a row, events */
   .card.hero { position: relative; overflow: hidden; padding: 0; min-height: 170px; }
-  .hero .herobg { position: absolute; left: -40px; top: -40px; width: calc(100% + 80px); height: calc(100% + 80px); object-fit: cover; filter: blur(28px) saturate(1.2); opacity: .36; pointer-events: none; }
+  .herobg { position: absolute; left: -40px; top: -40px; width: calc(100% + 80px); height: calc(100% + 80px); object-fit: cover; filter: blur(28px) saturate(1.2); opacity: .36; pointer-events: none; }
   .heroin { position: relative; display: flex; gap: 24px; align-items: center; padding: 22px; flex-wrap: wrap; }
   .heropic { width: 300px; max-width: 100%; aspect-ratio: 460 / 215; object-fit: cover; border-radius: 12px; flex: none; box-shadow: 0 10px 30px rgba(0,0,0,.45); background: var(--border); }
   .heropic.none { display: flex; align-items: center; justify-content: center; color: var(--gold); box-shadow: none; } .heropic.none svg { width: 64px; height: 64px; }
@@ -210,6 +210,15 @@
   .fnow:hover { background: var(--hover); } .fnow.live { border-color: var(--good); }
   .fnow .fn { font-weight: 650; margin-top: 6px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .fnow .fg, .fnow .ft { color: var(--ink2); font-size: 14px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .fnow.live .ft { color: var(--good); }
+  /* small pictures of games inside lines of text and chart hints; the game's page has its picture, blurred, behind the top; a profile's head takes the person's colour */
+  .cap.tc { width: 46px; height: 17px; margin: 0 6px 0 0; border-radius: 3px; vertical-align: -3px; }
+  .tip .cap.tc { margin-left: 2px; }
+  #libGame { position: relative; }
+  .gpagebg { position: absolute; left: 0; top: -10px; width: 100%; height: 470px; object-fit: cover; filter: blur(42px) saturate(1.25); opacity: .4; pointer-events: none; z-index: 0;
+             -webkit-mask-image: linear-gradient(#000 35%, transparent); mask-image: linear-gradient(#000 35%, transparent); }
+  #libGame > :not(.gpagebg) { position: relative; z-index: 1; }
+  html .card.phead { background-image: linear-gradient(115deg, color-mix(in srgb, var(--pc, var(--gold)) 46%, transparent), transparent 74%); position: relative; overflow: hidden; }
+  .phead > :not(.herobg) { position: relative; }
   .evi { flex: none; width: 34px; height: 34px; border-radius: 10px; background: var(--raise); color: var(--gold); display: flex; align-items: center; justify-content: center; }
   @media (max-width: 700px) { .heroin { gap: 14px; padding: 16px; } .heropic { width: 100%; } .herog { font-size: 24px; } .heronum b { font-size: 22px; } }
   /* the Screen time section: a ring of categories with its legend, four tiles, the day by hours, the programs */
@@ -1409,6 +1418,7 @@ var Report = (function () {
     Pics.ready.then(function () { im.src = capUrl(id) + '?c=1'; });                    // its own address, so the browser asks for a copy the page may read
   }
   function sw(g) { return '<i class="sw" style="background:' + COL[g] + '"></i>'; }
+  function tcap(g) { var id = parseInt(ART[g], 10); return id > 0 ? Pics.img(id, 'capsule', 'cap tc').replace(' loading="lazy"', '') : ''; }       // a small picture for a line of text
   // the game's Steam picture (the wide "capsule" the Steam shop and library show); nothing for games that are not from Steam
   function cap(g, big) {
     var id = parseInt(ART[g], 10);
@@ -1477,7 +1487,7 @@ var Report = (function () {
     var dw = $('daily').clientWidth || 600, every = Math.ceil(days.length / Math.max(3, Math.min(12, Math.floor((dw - 46) / 44))));
     chart($('daily'), days.map(function (d, i) {
       var k = byDay[dkey(d)], t = 0, rows = '', n = 0;
-      present.forEach(function (g) { if (k[g]) { t += k[g]; n++; rows += '<div><span><i style="background:' + COL[g] + '"></i>' + esc(g) + '</span><span>' + fmt(k[g]) + '</span></div>'; } });
+      present.forEach(function (g) { if (k[g]) { t += k[g]; n++; rows += '<div><span><i style="background:' + COL[g] + '"></i>' + tcap(g) + esc(g) + '</span><span>' + fmt(k[g]) + '</span></div>'; } });
       return { label: dm(d), show: (days.length - 1 - i) % every === 0, segs: present.map(function (g) { return { color: COL[g], v: k[g] || 0 }; }),
                tip: '<b>' + dm(d) + ', ' + WDL[(d.getDay() + 6) % 7] + '</b>' + (t ? rows + (n > 1 ? '<div class="tot"><span>' + L('Всего', 'Total', 'Total') + '</span><span>' + fmt(t) + '</span></div>' : '') : '<span class="muted">' + L('игр не было', 'no games', 'aucun jeu') + '</span>') };
     }));
@@ -1531,7 +1541,7 @@ var Report = (function () {
     }
     $('sessions').innerHTML = sh;
     $('sessS').innerHTML = list.length ? '<div class="isl-c">' + L('За период: ', 'In the period: ', 'Sur la période : ') + list.length + '</div>' + islRows(list, function (x, last) {
-      return '<div class="isl-r' + last + '"><span class="n">' + sw(x.g) + esc(x.g) + '<br><span class="muted">' + dm(x.s) + ', ' + hm(x.s) + '</span></span><span class="v">' + fmt((x.e - x.s) / 1000) + '</span></div>';
+      return '<div class="isl-r' + last + '">' + cap(x.g) + '<span class="n">' + sw(x.g) + esc(x.g) + '<br><span class="muted">' + dm(x.s) + ', ' + hm(x.s) + '</span></span><span class="v">' + fmt((x.e - x.s) / 1000) + '</span></div>';
     }) : noGames;
   }
 
@@ -1704,7 +1714,7 @@ var Report = (function () {
     });
     function full(d) { return dm(d) + '.' + d.getFullYear(); }
     function rec(k, v, d) { return '<div class="rec"><div class="k">' + k + '</div><div class="v">' + v + '</div><div class="d">' + d + '</div></div>'; }
-    function game(g) { return '<span style="color:var(--ink)">' + sw(g) + esc(g) + '</span>'; }
+    function game(g) { return '<span style="color:var(--ink)">' + tcap(g) + sw(g) + esc(g) + '</span>'; }
     // a flame next to a streak of a week or more: red from 7 days, blue from 14, violet from 30
     function flame(n) {
       if (n < 7) return '';
@@ -2088,7 +2098,7 @@ var App = (function () {
     $('homeNowSub').textContent = !fr.length ? '' : liveN ? L('В игре сейчас: ', 'Playing now: ', 'En jeu : ') + liveN : L('Сейчас никто не играет — вот кто во что играл последним', 'Nobody is playing right now — here is what each played last', 'Personne ne joue en ce moment — voici le dernier jeu de chacun');
     $('homeNow').innerHTML = fr.length ? '<div class="fstrip">' + fr.map(function (r) {
       var p = who(r.id), x = r.x, on = x && x.live;
-      return '<button type="button" class="fnow' + (on ? ' live' : '') + '" data-who="' + esc(r.id) + '">' + ava(p, 46) + '<span class="fn">' + esc(label(p)) + '</span><span class="fg">' + (x ? esc(x.g) : L('пока без игр', 'no games yet', 'pas encore de jeux')) + '</span>' +
+      return '<button type="button" class="fnow' + (on ? ' live' : '') + '" data-who="' + esc(r.id) + '">' + ava(p, 46) + '<span class="fn">' + esc(label(p)) + '</span><span class="fg">' + (x ? (appOf(r.id, x.g) ? Pics.img(appOf(r.id, x.g), 'capsule', 'cap tc') : '') + esc(x.g) : L('пока без игр', 'no games yet', 'pas encore de jeux')) + '</span>' +
              '<span class="ft">' + (on ? L('играет · ', 'playing · ', 'en jeu · ') + fmt(dur(x)) : x ? when(x.e) : '&nbsp;') + '</span></button>';
     }).join('') + '</div>' : '<div class="empty">' + L('Добавьте друзей — здесь будет видно, кто во что играет.', 'Add friends — you will see here who is playing what.', 'Ajoutez des amis — vous verrez ici qui joue à quoi.') + '<div style="margin-top:12px"><button type="button" class="btn" data-go="friends">' + L('Добавить друзей', 'Add friends', 'Ajouter des amis') + '</button></div></div>';
 
@@ -2276,6 +2286,7 @@ var App = (function () {
 
     // the programs
     scrList = list; scrGame = {}; list.forEach(function (n) { scrGame[n] = prog[n].game; });
+    var sArt = cacheGet('stats'); sArt = (sArt && sArt.v && sArt.v.art) || {};          // game -> Steam number, as Statistics saved it
     $('scrProgSub').textContent = perName + L(' · программ: ', ' · programs: ', ' · programmes : ') + list.length + L(' · категорию можно поменять', ' · the category can be changed', ' · la catégorie peut être modifiée');
     var h = '';
     if (!list.length) h = none;
@@ -2284,7 +2295,8 @@ var App = (function () {
       h = '<table><tr><th>' + L('Программа', 'Program', 'Programme') + '</th><th>' + L('Категория', 'Category', 'Catégorie') + '</th><th>' + L('Время', 'Time', 'Temps') + '</th><th class="m-hide">' + L('Доля', 'Share', 'Part') + '</th><th></th></tr>';
       list.slice(0, n).forEach(function (name, idx) {
         var p = prog[name], c = scat(p.c), q = sum ? p.t / sum : 0, ask = scrAsk === name;
-        h += '<tr><td class="gcell"><i class="sw" style="background:' + c[4] + '"></i>' + esc(name) + '</td>' +
+        var gid = p.game ? parseInt(sArt[name], 10) : 0;
+        h += '<tr><td class="gcell">' + (gid > 0 ? Pics.img(gid, 'capsule', 'cap') : '') + '<i class="sw" style="background:' + c[4] + '"></i>' + esc(name) + '</td>' +
              '<td><select class="field scrsel" data-i="' + idx + '" aria-label="' + L('Категория', 'Category', 'Catégorie') + '">' + SCATS.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === p.c ? ' selected' : '') + '>' + esc(scatName(o)) + '</option>'; }).join('') + '</select></td>' +
              '<td>' + fmt(p.t) + '</td><td class="m-hide"><span class="share" style="--p:' + q.toFixed(3) + ';background:' + c[4] + '"></span>' + pct(p.t) + '</td>' +
              '<td class="r"><button type="button" class="ghost scrdel' + (ask ? ' ask' : '') + '" data-i="' + idx + '" title="' + L('Удалить все записанные данные этой программы', 'Delete everything recorded for this program', 'Supprimer tout ce qui est enregistré pour ce programme') + '">' + (ask ? L('Удалить?', 'Delete?', 'Supprimer ?') : '✕') + '</button></td></tr>';
@@ -2368,6 +2380,7 @@ var App = (function () {
     var seq = ++loadSeq, id = watching || me.id, who = watching ? people[watching] : me;
     drawAmong();
     $('friendBar').hidden = !watching; $('addGuide').hidden = !!watching; if (watching) goalSet(null);       // the how-to is about one's own computer
+    $('friendBar').classList.toggle('phead', !!watching); $('friendBar').style.setProperty('--pc', watching && who && /^#[0-9a-fA-F]{6}$/.test(who.color || '') ? who.color : '');
     if (watching) { $('friendTitle').innerHTML = ava(who, 26) + esc(L('Статистика: ', 'Statistics: ', 'Statistiques : ') + label(who)); $('friendSub').textContent = (who && who.display_name ? '@' + who.username : '') + (who && who.bio ? (who.display_name ? ' · ' : '') + who.bio : ''); }
     // my own statistics open at once from what this browser saved last time; the fresh answer replaces it when it arrives
     var saved = watching ? null : cacheGet('stats'), shown = false;
@@ -2556,7 +2569,7 @@ var App = (function () {
     (libData || []).forEach(function (o) { o.S.forEach(function (x) { if (x.s < began) began = x.s; }); });     // when the tracking started, whatever the game
     var twoWeeks = addDays(today, -13) >= sod(began);
     function tile(k, v, d) { return '<div class="card tile"><div class="k">' + k + '</div><div class="v">' + v + '</div><div class="d">' + d + '</div></div>'; }
-    var h = '<div class="filters"><button type="button" id="gBack">&#8592; ' + L('Библиотека', 'Library', 'Bibliothèque') + '</button></div>' +
+    var h = (g.app ? Pics.img(g.app, 'header', 'gpagebg').replace(' loading="lazy"', '') : '') + '<div class="filters"><button type="button" id="gBack">&#8592; ' + L('Библиотека', 'Library', 'Bibliothèque') + '</button></div>' +
       '<div class="card ghead"><div class="gart">' + esc(letters(g.name)) + gamePic(g).replace(' loading="lazy"', '') + '</div><div style="min-width:0"><h2>' + esc(g.name) + (g.live ? ' <span class="muted" style="font-size:14.5px;font-weight:400">· ' + L('идёт сейчас', 'playing now', 'en cours') + '</span>' : '') + (isPriv(g.name) ? ' <span class="muted lockw" style="font-size:14.5px;font-weight:400">· ' + lockSvg(14) + lockText() + '</span>' : '') + '</h2>' +
       '<div class="h2s">' + (g.app ? L('Игра из Steam', 'A Steam game', 'Jeu Steam') : L('Игра не из Steam', 'Not a Steam game', 'Jeu hors Steam')) + L(' · учёт ведётся с ', ' · tracked since ', ' · suivi depuis le ') + dm(first) + '.' + first.getFullYear() + L(' · последний запуск ', ' · last launched ', ' · dernier lancement ') + when(g.last) + '</div>' +
       '<div class="row"><button type="button" class="ghost" id="gFav">' + (fav ? '&#9733; ' + L('В избранном', 'In favourites', 'Dans les favoris') : '&#9734; ' + L('В избранное', 'Add to favourites', 'Ajouter aux favoris')) + '</button>' +
@@ -2878,6 +2891,17 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 70, d: '01.01.2027', t: ['Больше обложек: подсказки графиков, страница игры, шапка профиля', 'More pictures: chart hints, the game’s page, the profile’s head', 'Plus d’images : infobulles des graphiques, page du jeu, en-tête du profil'], items: [
+      ['Обложки игр теперь и там, где раньше был только цветной квадратик: в подсказках графика «По дням», в островке сессий, в рекордах и сериях, в списке программ «Экранного времени» и в карточках друзей на «Главной».',
+       'Game pictures are now also where there was only a coloured square: in the hints of the “By day” chart, in the sessions island, in records and streaks, in the program list of “Screen time” and on the friends’ cards on “Home”.',
+       'Les images des jeux sont désormais aussi là où il n’y avait qu’un carré de couleur : dans les infobulles du graphique « Par jour », dans l’îlot des sessions, dans les records et séries, dans la liste des programmes du « Temps d’écran » et sur les cartes des amis de l’« Accueil ».'],
+      ['Страница игры в «Библиотеке»: за верхней частью — размытая обложка этой игры.',
+       'The game’s page in the “Library”: the game’s picture, blurred, is behind its top part.',
+       'La page du jeu dans la « Bibliothèque » : l’image du jeu, floutée, se trouve derrière sa partie haute.'],
+      ['Шапка профиля окрашена в цвет аватара: на открытой странице профиля (там ещё и обложка самой любимой игры) и в полосе над статистикой друга.',
+       'A profile’s head takes the colour of the avatar: on the public profile page (with the picture of the most played game as well) and in the bar above a friend’s statistics.',
+       'L’en-tête d’un profil prend la couleur de l’avatar : sur la page de profil publique (avec en plus l’image du jeu le plus joué) et dans la barre au-dessus des statistiques d’un ami.']
+    ] },
     { id: 69, d: '01.01.2027', t: ['Главная: сводка дня, друзья сейчас и события', 'Home: the day at a glance, friends now and events', 'Accueil : le résumé du jour, les amis en ce moment et les événements'], items: [
       ['Сайт теперь открывается на новом разделе «Главная». Наверху — большая карточка с обложкой игры, в которую вы играете сейчас или играли последней, и временем за сегодня и за 7 дней.',
        'The site now opens on a new section, “Home”. At the top is a large card with the picture of the game you are playing now or played last, and the time of today and of 7 days.',
@@ -3573,7 +3597,8 @@ var App = (function () {
       document.title = label(p) + ' — AGCOUNT';
       var joined = new Date(p.joined), games = p.games || [];
       function tile(k, v, d) { return '<div class="card tile"><div class="k">' + k + '</div><div class="v">' + v + '</div><div class="d">' + d + '</div></div>'; }
-      var h = '<div class="card ghead">' + ava(p, 84) + '<div style="min-width:0"><h2>' + esc(label(p)) + '</h2><div class="h2s">@' + esc(p.username) + (isNaN(joined) ? '' : L(' · в AGCOUNT с ', ' · on AGCOUNT since ', ' · sur AGCOUNT depuis le ') + dm(joined) + '.' + joined.getFullYear()) + '</div>' +
+      var pc = /^#[0-9a-fA-F]{6}$/.test(p.color || '') ? p.color : '', topApp = games.length ? parseInt(games[0].steam_app, 10) : 0;
+      var h = '<div class="card ghead phead"' + (pc ? ' style="--pc:' + pc + '"' : '') + '>' + (topApp > 0 ? Pics.img(topApp, 'header', 'herobg') : '') + ava(p, 84) + '<div style="min-width:0"><h2>' + esc(label(p)) + '</h2><div class="h2s">@' + esc(p.username) + (isNaN(joined) ? '' : L(' · в AGCOUNT с ', ' · on AGCOUNT since ', ' · sur AGCOUNT depuis le ') + dm(joined) + '.' + joined.getFullYear()) + '</div>' +
         (p.bio ? '<div>' + esc(p.bio) + '</div>' : '') + badgeIcons(p.badges) + '</div></div>' +
         (p.playing ? '<div class="card now" style="margin:12px 0 0"><div class="l"><span class="dot" style="background:var(--good)"></span><div><b>' + L('Сейчас в игре: ', 'Playing now: ', 'En jeu : ') + esc(p.playing) + '</b></div></div></div>' : '') +
         '<div class="tiles" style="margin-top:12px">' + tile(L('Всего наиграно', 'Total time played', 'Temps de jeu total'), fmt(p.total), p.sessions + L(' сессий', p.sessions === 1 ? ' session' : ' sessions', p.sessions === 1 ? ' session' : ' sessions')) +
