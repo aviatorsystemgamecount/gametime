@@ -2056,16 +2056,17 @@ var App = (function () {
     return got.length ? '<div class="bdgs">' + got.map(function (b) { return '<span title="' + esc(T3(b.n) + ' — ' + T3(b.d)) + '">' + hx(b.i, 1) + '</span>'; }).join('') + '</div>' : '';
   }
   // the badges card under the statistics: mine with progress, a friend's as their profile lists them
-  function drawBadges(S, who) {
+  function drawBadges(S, who, saved) {                       // saved: drawn from this browser's copy - the profile is not touched
     var card = $('badgeCard'), own = !who, sub = $(own ? 'achSub' : 'badgeSub'), box = $(own ? 'achList' : 'badges'), st = own ? badgeState(S) : null, ids = own ? BADGES.filter(function (b) { return st[b.id][0]; }).map(function (b) { return b.id; }) : (who.badges || []);
     var list = own ? BADGES : BADGES.filter(function (b) { return ids.indexOf(b.id) >= 0; });
-    card.hidden = own || !list.length; if (own) { achIds = ids; achBadge(); } if (!list.length) return;
+    if (!own || !watching) card.hidden = own || !list.length; if (own) { achIds = ids; achBadge(); } if (!list.length) return;
     sub.textContent = own ? L('Получено ' + ids.length + ' из ' + BADGES.length + ' · считаются по записанным сессиям', 'Earned ' + ids.length + ' of ' + BADGES.length + ' · counted from the recorded sessions', ids.length + ' obtenus sur ' + BADGES.length + ' · comptés d’après les sessions enregistrées') : L('Получено: ', 'Earned: ', 'Obtenus : ') + ids.length;
-    box.innerHTML = list.map(function (b) {
+    var h = list.map(function (b) {
       var got = ids.indexOf(b.id) >= 0, prog = own && !got && st[b.id][1] ? ' · ' + st[b.id][1] : '';
       return '<div class="bdg' + (got ? '' : ' no') + '"><span class="i">' + hx(b.i, 1) + '</span><div style="min-width:0"><b>' + esc(T3(b.n)) + '</b><span>' + esc(T3(b.d)) + prog + '</span></div></div>';
     }).join('');
-    if (own && me) {                                         // the profile keeps the earned list, so friends and the public page can show it
+    if (box._h !== h || !box.firstChild) box.innerHTML = box._h = h;      // the same list is not drawn (and does not fly in) twice
+    if (own && me && !saved) {                                         // the profile keeps the earned list, so friends and the public page can show it
       var old = (me.badges || []).slice().sort().join(','), now = ids.slice().sort().join(',');
       if (old !== now) { var fresh = ids.filter(function (i) { return (me.badges || []).indexOf(i) < 0; }); me.badges = ids; Api.patch('profiles?id=eq.' + me.id, { badges: ids }).then(null, function () {}); if (typeof noteBadges === 'function') noteBadges(fresh); }
     }
@@ -2222,7 +2223,18 @@ var App = (function () {
     Array.prototype.forEach.call($('setTabs').querySelectorAll('button'), function (b) { b.className = b.getAttribute('data-t') === t ? 'on' : ''; });
     Array.prototype.forEach.call(p.children, function (c) { if (c.getAttribute('data-t') === t) c.classList.add('on'); else c.classList.remove('on'); });
     p.scrollTop = 0;
-    if (t === 'ach' && prefsOK && achNew()) { prefs.seenB = achIds.slice(); savePrefs(); achBadge(); }   /* opening the section counts as seeing them */
+    if (t === 'ach') loadBadges();
+  }
+  // the badges section fills itself, whatever page the settings were opened from: at once from this browser's copy, then from the server
+  function loadBadges() {
+    var id = me && me.id, c, shown = !!$('achList').firstChild; if (!id) return;
+    function seen() { if (prefsOK && achNew()) { prefs.seenB = achIds.slice(); savePrefs(); achBadge(); } }      // opening the section counts as seeing them
+    function here() { return me && me.id === id && win === 'set' && $('achBtn').classList.contains('on'); }
+    c = cacheGet('stats');
+    if (c && c.v && c.v.rows && c.v.rows.length) { drawBadges(toSessions(c.v.rows), null, true); shown = true; }
+    if (!shown) $('achSub').textContent = L('Загрузка…', 'Loading…', 'Chargement…');
+    Api.sessions([id]).then(function (rows) { if (!here()) return; drawBadges(toSessions(rows), null); seen(); },
+      function () { if (here() && !shown) $('achSub').textContent = L('Не удалось загрузить достижения. Проверьте интернет и откройте раздел ещё раз.', 'Could not load the badges. Check the connection and open the section again.', 'Impossible de charger les badges. Vérifiez la connexion et rouvrez la section.'); });
   }
   // a window is closed softly: it gets the class "out", fades away and is hidden a moment later (at once when another window opens, or without the glass look)
   var winT = 0, WINS = ['v-settings', 'addWin'];
