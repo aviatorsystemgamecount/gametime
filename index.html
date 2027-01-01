@@ -241,8 +241,10 @@
   .spark { display: block; width: 100%; height: 30px; margin-top: auto; padding-top: 8px; box-sizing: content-box; overflow: visible; }
   .spark path { vector-effect: non-scaling-stroke; } .spark .ln { fill: none; stroke: var(--gold); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; } .spark .ar { fill: var(--gold); opacity: .14; }
   .tick { font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 650; }
-  .calwrap { overflow-x: auto; scrollbar-width: thin; padding-bottom: 4px; }
-  .cal { display: grid; grid-template-columns: 26px repeat(var(--w), minmax(11px, 1fr)); grid-template-rows: 18px repeat(7, auto); gap: 3px; min-width: 760px; font-size: 12px; color: var(--ink2); }
+  .calwrap { container-type: inline-size; padding-bottom: 4px; }          /* the year always fits the card: it shrinks with it, and on a phone it lies in two halves, one under the other */
+  .cal { display: grid; grid-template-columns: 26px repeat(var(--w), minmax(0, 1fr)); grid-template-rows: 18px repeat(7, auto); gap: clamp(2px, .4cqw, 3px); font-size: 12px; color: var(--ink2); }
+  .cal > * { grid-row: var(--r); grid-column: var(--c); min-width: 0; } .cal > .wd2 { display: none; }
+  @container (max-width: 540px) { .cal { grid-template-columns: 24px repeat(27, minmax(0, 1fr)); grid-template-rows: 18px repeat(7, auto) 4px 18px repeat(7, auto); } .cal > .h2 { grid-row: calc(var(--r) + 9); grid-column: calc(var(--c) - var(--j)); } .cal > .wd2 { display: block; grid-row: calc(var(--r) + 9); } }
   .cal span { white-space: nowrap; line-height: 1; align-self: center; }
   .cal i { aspect-ratio: 1; border-radius: 3px; background: var(--hover); }
   .cal i.no { background: none; box-shadow: inset 0 0 0 1px var(--hover); }
@@ -1626,23 +1628,25 @@ var Report = (function () {
         o.t += sec; o.g[x.g] = (o.g[x.g] || 0) + sec;
       }
     });
-    for (i = 0; i < 7; i += 2) h += '<span style="grid-row:' + (i + 2) + ';grid-column:1">' + WD[i] + '</span>';
+    for (i = 0; i < 7; i += 2) h += '<span style="--r:' + (i + 2) + ';--c:1">' + WD[i] + '</span><span class="wd2" style="--r:' + (i + 2) + ';--c:1">' + WD[i] + '</span>';
+    var jul = Math.floor((Math.round((new Date(Y, 6, 1) - start) / 864e5)) / 7);      // the week of July 1: the second half starts with it
     for (w = 0; w < W; w++) {
       var mon = addDays(start, w * 7);
       for (i = 0; i < 7; i++) {
         var day = addDays(mon, i); if (day < jan || day > dec) continue;
-        if (day.getDate() === 1) h += '<span style="grid-row:1;grid-column:' + (w + 2) + '">' + day.toLocaleDateString(LANG, { month: 'short' }).replace('.', '') + '</span>';
-        if (day > today) { h += '<i class="fut" style="grid-row:' + (i + 2) + ';grid-column:' + (w + 2) + '"></i>'; continue; }
+        var half = day.getMonth() > 5 ? 'h2' : '', at = ';--c:' + (w + 2) + '"';
+        if (day.getDate() === 1) h += '<span class="' + half + '" style="--r:1' + at + '>' + day.toLocaleDateString(LANG, { month: 'short' }).replace('.', '') + '</span>';
+        if (day > today) { h += '<i class="fut ' + half + '" style="--r:' + (i + 2) + at + '></i>'; continue; }
         var o = per[dkey(day)], t = o ? o.t : 0, no = day < d0, rows = '';
         if (!no) { known++; sum += t; if (t > 0) played++; }
         if (o) { var gs = Object.keys(o.g).sort(function (a, b) { return o.g[b] - o.g[a]; });
           gs.slice(0, 5).forEach(function (g) { rows += '<div><span><i style="background:' + COL[g] + '"></i>' + tcap(g) + esc(g) + '</span><span>' + fmt(o.g[g]) + '</span></div>'; });
           if (gs.length > 1) rows += '<div class="tot"><span>' + L('Всего', 'Total', 'Total') + '</span><span>' + fmt(t) + '</span></div>'; }
-        h += '<i class="' + (no ? 'no' : t <= 0 ? '' : t < 3600 ? 'c1' : t < 7200 ? 'c2' : t < 14400 ? 'c3' : 'c4') + '" data-i="' + tips.length + '" style="grid-row:' + (i + 2) + ';grid-column:' + (w + 2) + '"></i>';
+        h += '<i class="' + (no ? 'no' : t <= 0 ? '' : t < 3600 ? 'c1' : t < 7200 ? 'c2' : t < 14400 ? 'c3' : 'c4') + ' ' + half + '" data-i="' + tips.length + '" style="--r:' + (i + 2) + at + '></i>';
         tips.push('<b>' + dm(day) + '.' + day.getFullYear() + ', ' + WDL[i] + '</b>' + (rows || '<span class="muted">' + (no ? L('учёт ещё не вёлся', 'not tracked yet', 'pas encore suivi') : L('игр не было', 'no games', 'aucun jeu')) + '</span>'));
       }
     }
-    var box = $('calBox'); box.innerHTML = '<div class="cal" style="--w:' + W + '">' + h + '</div>'; box.scrollLeft = Y < nowY ? box.scrollWidth : box.scrollWidth * (today - jan) / (dec - jan) - box.clientWidth / 2;
+    var box = $('calBox'); box.innerHTML = '<div class="cal" style="--w:' + W + ';--j:' + jul + '">' + h + '</div>';
     bindTips(box, tips, 'i');
     $('calSub').textContent = L(Y + ' год · дней с играми: ' + played + ' из ' + known + ' · всего ', Y + ' · days with games: ' + played + ' of ' + known + ' · total ', Y + ' · jours avec jeux : ' + played + ' sur ' + known + ' · total ') + fmt(sum);
     $('calLeg').innerHTML = [['', L('не играли', 'not played', 'pas joué')], ['c1', L('до 1 ч', 'under 1 h', 'moins de 1 h')], ['c2', L('1–2 ч', '1–2 h', '1–2 h')], ['c3', L('2–4 ч', '2–4 h', '2–4 h')], ['c4', L('от 4 ч', '4 h or more', '4 h et plus')]].map(function (c) { return '<span><i class="' + c[0] + '"></i>' + c[1] + '</span>'; }).join('');
