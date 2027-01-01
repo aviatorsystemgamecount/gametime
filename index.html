@@ -253,7 +253,7 @@
   .scrtiles .tile .v { font-size: 25px; overflow: hidden; text-overflow: ellipsis; }
   .filters .scrstep { min-width: 36px; padding-left: 0; padding-right: 0; } .filters .scrstep:disabled { opacity: .35; cursor: default; }
   .filters .scrdate { min-width: 78px; text-align: center; }
-  #scrSet h3 { font-size: 17px; margin: 18px 0 2px; } #scrSet .sethead { display: flex; justify-content: space-between; align-items: center; gap: 12px; } #scrSet .filters { margin: 14px 0 0; flex-wrap: wrap; }
+  #scrSet { margin-bottom: 12px; } #scrSet h3 { font-size: 17px; margin: 18px 0 2px; } #scrSet .sethead { display: flex; justify-content: space-between; align-items: center; gap: 12px; } #scrSet .filters { margin: 14px 0 0; flex-wrap: wrap; }
   .pkl { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; margin-top: 10px; }
   .pk { display: flex; align-items: center; gap: 10px; min-width: 0; font: inherit; color: var(--ink2); background: transparent; border: 1px solid var(--border); border-radius: 12px; padding: 9px 12px; cursor: pointer; text-align: left; }
   .pk:hover { background: var(--hover); } .pk[aria-checked=true] { color: var(--ink); border-color: var(--gold); }
@@ -841,7 +841,7 @@
     </div>
   </section>
   <section id="v-screen" hidden>
-    <div class="card gap" id="scrSet" hidden></div>
+    <div class="card" id="scrSet" hidden></div>
     <div class="card" id="scrOff" hidden>
       <h2 data-en="Screen time" data-fr="Temps d’écran">Экранное время</h2>
       <div class="h2s" data-en="All your time at the computer: by category, by program and by hour of the day" data-fr="Tout votre temps sur l’ordinateur : par catégorie, par programme et par heure de la journée">Всё время за компьютером: по категориям, программам и часам дня</div>
@@ -2312,7 +2312,8 @@ var App = (function () {
     drawSet();
   });
   function scrTalk(m) { clearTimeout(scrWait); scrWait = setTimeout(function () { scrOld = true; drawSet(); }, 4000); agw.postMessage(m); }
-  function scrPull() { if (agw) scrTalk({ ag: 'screen.get' }); drawSet(); }
+  var agv = (/AGCOUNT\/(\d+)\.(\d+)/.exec(navigator.userAgent) || []), agOld = !!agv[0] && +agv[1] * 1000 + +agv[2] < 3027;      // the version of the program this window belongs to
+  function scrPull() { if (agOld) scrOld = true; else if (agw) scrTalk({ ag: 'screen.get' }); drawSet(); }
   function scrPut() { scrTalk({ ag: 'screen.set', on: scrSt.on, mode: scrSt.mode, pick: scrSt.pick, skip: scrSt.skip, sites: scrSt.sites }); drawSet(); }
   function scrHas(list, n) { n = n.toLowerCase(); return list.some(function (x) { return x.toLowerCase() === n; }); }
   function scrDrop(list, n) { n = n.toLowerCase(); return list.filter(function (x) { return x.toLowerCase() !== n; }); }
@@ -2324,7 +2325,8 @@ var App = (function () {
         '<div class="row" style="margin-top:12px"><a class="btn" href="agcount://screen" style="text-decoration:none">' + L('Открыть в приложении', 'Open in the app', 'Ouvrir dans l’application') + '</a></div>'; return;
     }
     if (scrOld) {
-      box.innerHTML = title + '<div>' + L('Программа не ответила. Выбор прямо в этом окне работает с версии 3.27: программа обновится сама в течение часа, потом откройте это окно заново.', 'The program did not answer. Choosing right in this window works from version 3.27: the program updates by itself within an hour, then open this window again.', 'Le programme n’a pas répondu. Le choix dans cette fenêtre fonctionne à partir de la version 3.27 : le programme se met à jour tout seul en moins d’une heure, rouvrez ensuite cette fenêtre.') + '</div>'; return;
+      box.innerHTML = title + '<div>' + (agOld ? L('У вас работает программа версии ' + agv[1] + '.' + agv[2] + ', а выбор в этом окне появился в 3.27. Она установится сама в течение часа, после этого откройте окно заново.', 'Your program is version ' + agv[1] + '.' + agv[2] + ', and choosing in this window came with 3.27. It installs by itself within an hour; open the window again after that.', 'Votre programme est en version ' + agv[1] + '.' + agv[2] + ', et le choix dans cette fenêtre est arrivé avec la 3.27. Elle s’installe toute seule en moins d’une heure ; rouvrez ensuite la fenêtre.')
+        : L('Программа не ответила. Закройте это окно и откройте его заново.', 'The program did not answer. Close this window and open it again.', 'Le programme n’a pas répondu. Fermez cette fenêtre et rouvrez-la.')) + '</div>'; return;
     }
     if (!st) { box.innerHTML = title + '<div class="h2s" style="margin:0">' + L('Загрузка…', 'Loading…', 'Chargement…') + '</div>'; return; }
     var open = st.on && (scrOpen === null ? !(scrRows && scrRows.length) : scrOpen), typed = $('scrSite') ? $('scrSite').value : '', foc = document.activeElement && document.activeElement.id === 'scrSite';
@@ -2347,7 +2349,7 @@ var App = (function () {
         '<form class="pkrow" id="scrAdd"><input class="field" id="scrSite" autocomplete="off" spellcheck="false" maxlength="200" placeholder="' + L('Адрес сайта, например youtube.com', 'Site address, for example youtube.com', 'Adresse du site, par exemple youtube.com') + '"><button class="btn">' + L('Добавить', 'Add', 'Ajouter') + '</button></form>' +
         '<div class="pkrow">' + SITES.filter(function (x) { return !scrHas(st.sites, x[0]); }).map(function (x) { return '<button type="button" class="ghost" data-add="' + x[0] + '">+ ' + x[1] + '</button>'; }).join('') + '</div>';
     }
-    box.innerHTML = h + '<div class="msg bad" role="status">' + esc(scrSay) + '</div>'; scrSay = '';
+    box.innerHTML = h + (scrSay ? '<div class="msg bad" role="status">' + esc(scrSay) + '</div>' : ''); scrSay = '';
     if ($('scrSite')) { $('scrSite').value = typed; if (foc) $('scrSite').focus(); }
   }
   function setClick(e) {
@@ -4711,7 +4713,7 @@ var App = (function () {
 App.init();
 // The current version, small, in the top left corner at all times: the newest version of the program (version.txt)
 // and the moment the site itself was last published (what the server says about this page). Read again every 10 minutes;
-// with no connection the last known value stays.
+// with no connection the last known value stays. In the program's own window it is the version of that program, and, when a newer one is out, an arrow to it.
 (function () {
   var el = document.getElementById('ver'), KEY = 'gametime-ver';
   function two(n) { return (n < 10 ? '0' : '') + n; }
@@ -4723,7 +4725,7 @@ App.init();
       fetch('./?t=' + Date.now(), { method: 'HEAD', cache: 'no-store' }).then(function (r) { return r.headers.get('last-modified') || ''; }, function () { return ''; })
     ]).then(function (a) {
       var v = (a[0].split('\n')[0] || '').trim(); if (!/^\d+(\.\d+)+$/.test(v)) return;
-      var d = a[1] ? new Date(a[1]) : null, t = 'v' + v;
+      var own = (/AGCOUNT\/(\d+(?:\.\d+)+)/.exec(navigator.userAgent) || [])[1], d = a[1] ? new Date(a[1]) : null, t = 'v' + (own && own !== v ? own + ' → ' + v : v);
       if (d && !isNaN(d.getTime())) t += ' · ' + two(d.getDate()) + '.' + two(d.getMonth() + 1) + ' ' + two(d.getHours()) + ':' + two(d.getMinutes());
       el.textContent = t; try { localStorage.setItem(KEY, t); } catch (e) {}
     }).catch(function () {});
