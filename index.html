@@ -311,7 +311,7 @@
   .chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); border-radius: 999px; padding: 3px 6px 3px 12px; font-size: 14.5px; }
   .chip button { border: 0; background: transparent; color: var(--ink2); cursor: pointer; font-size: 16.5px; line-height: 1; padding: 2px 5px; border-radius: 50%; } .chip button:hover { color: var(--ink); background: var(--hover); }
   .badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
-  #achList { grid-template-columns: repeat(3, minmax(0, 1fr)); } @media (max-width: 760px) { #achList { grid-template-columns: repeat(2, minmax(0, 1fr)); } #achList .bdg:last-child:nth-child(odd) { grid-column: 1 / -1; } }   /* full rows: no hole at the end */
+  #achList { grid-template-columns: repeat(3, minmax(0, 1fr)); } @media (max-width: 960px) { #achList { grid-template-columns: repeat(2, minmax(0, 1fr)); } #achList .bdg:last-child:nth-child(odd) { grid-column: 1 / -1; } }   /* full rows: no hole at the end */
   .bdg { display: flex; gap: 10px; align-items: center; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; min-width: 0; }
   .bdg .i { font-size: 24px; line-height: 1; flex: none; } .bdg b { display: block; font-weight: 600; } .bdg span { display: block; color: var(--ink2); font-size: 13px; }
   .bdg.no { opacity: .5; } .bdg.no .i { filter: grayscale(1); }
@@ -654,6 +654,7 @@
   .setpane > .card > h2:first-child + .h2s { margin-top: 0; } .setpane .msg:empty { min-height: 0; margin-top: 0; }
   /* the palette inside the settings is lower: the strip of hues and the code share one line */
   :is(#avaPal, #accPal):not([hidden]) { display: grid; grid-template-columns: 1fr 96px; gap: 10px; align-items: center; } :is(#avaPal, #accPal) :is(#palSV, #accSV) { grid-column: 1 / -1; height: 132px; } :is(#avaPal, #accPal) :is(#palHue, #accHue) { margin: 0; } :is(#avaPal, #accPal) :is(#palHexT, #accHexT) { width: 96px; box-sizing: border-box; padding-top: 6px; padding-bottom: 6px; }
+  .achpane { display: none; } .achpane.on { display: block; }
   .setpane > .card { display: none; margin-top: 0; } .setpane > .card.on:not([hidden]) { display: block; } .setpane > .card.on + .card.on { margin-top: 12px; }
   details.setfold { margin-top: 10px; } details.setfold > summary { cursor: pointer; user-select: none; padding: 2px 0; }
   /* Steam accounts: the main one is picked in the settings, another account's hours of a game are ticked */
@@ -893,7 +894,8 @@
     </div>
   </section>
   <section id="v-settings" class="modal" hidden><div class="mbox"><div class="mhead"><h2 data-en="Settings" data-fr="Paramètres">Настройки</h2><button type="button" class="ghost" id="setClose" aria-label="Закрыть / Close / Fermer">&#10005;</button></div>
-    <div class="setwrap"><div class="settabs" id="setTabs"><button type="button" data-t="profile" class="on" data-en="Profile" data-fr="Profil">Профиль</button><button type="button" data-t="look" data-en="Look and language" data-fr="Apparence et langue">Оформление и язык</button><button type="button" data-t="privacy" data-en="Privacy" data-fr="Confidentialité">Приватность</button><button type="button" data-t="sessions" data-en="My sessions" data-fr="Mes sessions">Мои сеансы</button><button type="button" data-t="discord">Discord</button><button type="button" data-t="telegram">Telegram</button><button type="button" data-t="tracker" data-en="Tracking program" data-fr="Programme de suivi">Программа учёта</button><button type="button" data-t="steam" hidden>Steam</button><button type="button" data-t="data" data-en="My data" data-fr="Mes données">Мои данные</button><button type="button" id="achBtn"><span data-en="Badges" data-fr="Badges">Достижения</span> <i class="badge" id="achN" hidden></i></button></div><div class="setpane" id="setPane">
+    <div class="setwrap"><div class="settabs" id="setTabs"><button type="button" data-t="profile" class="on" data-en="Profile" data-fr="Profil">Профиль</button><button type="button" data-t="look" data-en="Look and language" data-fr="Apparence et langue">Оформление и язык</button><button type="button" data-t="privacy" data-en="Privacy" data-fr="Confidentialité">Приватность</button><button type="button" data-t="sessions" data-en="My sessions" data-fr="Mes sessions">Мои сеансы</button><button type="button" data-t="discord">Discord</button><button type="button" data-t="telegram">Telegram</button><button type="button" data-t="tracker" data-en="Tracking program" data-fr="Programme de suivi">Программа учёта</button><button type="button" data-t="steam" hidden>Steam</button><button type="button" data-t="data" data-en="My data" data-fr="Mes données">Мои данные</button><button type="button" id="achBtn" data-t="ach"><span data-en="Badges" data-fr="Badges">Достижения</span> <i class="badge" id="achN" hidden></i></button></div><div class="setpane" id="setPane">
+    <div class="achpane" data-t="ach"><div class="h2s" id="achSub" style="margin:0 0 12px"></div><div class="badges" id="achList"></div></div>
     <div class="card form on" data-t="profile">
       <h2 data-en="Profile" data-fr="Profil">Профиль</h2>
       <div class="h2s" id="setUser"></div>
@@ -1003,7 +1005,6 @@
       </div>
     </div>
   </div></div></div></section>
-  <section id="achWin" class="modal" hidden><div class="mbox"><div class="mhead"><h2 data-en="Badges" data-fr="Badges">Достижения</h2><button type="button" class="ghost" id="achClose" aria-label="Закрыть / Close / Fermer">&#10005;</button></div><div class="h2s" id="achSub" style="margin-bottom:12px"></div><div class="badges" id="achList"></div></div></section>
   <button type="button" class="fab left" id="fabL" hidden title="Чаты и группы / Chats and groups / Discussions et groupes" aria-label="Чаты и группы / Chats and groups / Discussions et groupes"><svg class="ic big" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.200-5.500 6.500-5.500s5.900 1.900 6.500 5.500M16 4.800a3.500 3.500 0 010 6.400M18.500 14.800c1.700.8 2.700 2.500 3 5.200"/></svg><i class="badge" id="fabLN" hidden></i></button>
   <div class="chat left" id="grpPanel" hidden></div>
   <button type="button" class="fab re" id="reload" title="Обновить страницу / Reload / Actualiser" aria-label="Обновить страницу / Reload / Actualiser"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 4v5h-5M4 20v-5h5M19.4 9A8 8 0 006.3 6.4L4 9M4.6 15a8 8 0 0013.1 2.6L20 15"/></svg></button>
@@ -2208,13 +2209,12 @@ var App = (function () {
   var achIds = [];                                         /* my earned badges; the cup counts those not seen yet */
   function achNew() { var seen = prefs && prefs.seenB || []; return prefsOK ? achIds.filter(function (i) { return seen.indexOf(i) < 0; }).length : 0; }
   function achBadge() { var n = achNew(), b = $('achN'); b.hidden = !n; b.textContent = n; }
-  var win = null;                                            /* the open window: 'set' (settings) or 'ach' (badges) */
+  var win = null;                                            /* the open window: 'set' (settings; the badges are a section of it) or 'add' */
   function openWin(w) {
     closeWin(true); winsOff(); win = w; tipOff(); document.body.style.overflow = 'hidden';
-    var el = $(w === 'set' ? 'v-settings' : w === 'add' ? 'addWin' : 'achWin'); el.hidden = false; el.scrollTop = 0;
+    var el = $(w === 'set' ? 'v-settings' : 'addWin'); el.hidden = false; el.scrollTop = 0;
     if (w === 'set') { setTab('profile'); fillSettings(); }
     else if (w === 'add') { var n = $('addName'); if (n) n.focus(); }
-    else if (prefsOK && achNew()) { prefs.seenB = achIds.slice(); savePrefs(); achBadge(); }   /* opening the window counts as seeing them */
   }
   // settings are shown one section at a time: the buttons on the left switch them
   function setTab(t) {
@@ -2222,9 +2222,10 @@ var App = (function () {
     Array.prototype.forEach.call($('setTabs').querySelectorAll('button'), function (b) { b.className = b.getAttribute('data-t') === t ? 'on' : ''; });
     Array.prototype.forEach.call(p.children, function (c) { if (c.getAttribute('data-t') === t) c.classList.add('on'); else c.classList.remove('on'); });
     p.scrollTop = 0;
+    if (t === 'ach' && prefsOK && achNew()) { prefs.seenB = achIds.slice(); savePrefs(); achBadge(); }   /* opening the section counts as seeing them */
   }
   // a window is closed softly: it gets the class "out", fades away and is hidden a moment later (at once when another window opens, or without the glass look)
-  var winT = 0, WINS = ['v-settings', 'achWin', 'addWin'];
+  var winT = 0, WINS = ['v-settings', 'addWin'];
   function winsOff() { clearTimeout(winT); winT = 0; WINS.forEach(function (id) { var el = $(id); if (el.classList.contains('out')) { el.classList.remove('out'); el.hidden = true; } }); }
   function closeWin(now) {
     if (!win) return; win = null; document.body.style.overflow = ''; winsOff();
@@ -4649,7 +4650,7 @@ var App = (function () {
   // Links that leave the site, and the program's file, open in the phone's browser: Telegram's window cannot save files.
   function tgInit() {
     TG.then(function (W) {
-      var B = W.BackButton, ids = ['v-settings', 'achWin', 'addWin', 'chat', 'grpPanel', 'notes'];
+      var B = W.BackButton, ids = ['v-settings', 'addWin', 'chat', 'grpPanel', 'notes'];
       function open() { return ids.filter(function (id) { return !$(id).hidden; })[0] || (document.querySelector('.fduo > .zoom') ? 'isl' : view === 'library' && libGame ? 'game' : view === 'stats' && watching ? 'friend' : ''); }
       function sync() { try { if (me && open()) B.show(); else B.hide(); } catch (e) {} }
       function back() {
@@ -4689,10 +4690,10 @@ var App = (function () {
     // an open drop-down closes on a click anywhere else and on Esc
     document.addEventListener('click', function (e) { var p = e.composedPath ? e.composedPath() : []; if (!p.some(function (n) { return n.classList && n.classList.contains('drop'); })) libClose(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (win) closeWin(); else if (!$('chat').hidden) openChat(false); else libClose(); } });
-    $('gear').addEventListener('click', function () { openWin('set'); }); $('gear2').addEventListener('click', function () { openWin('set'); }); $('amongGo').addEventListener('click', function () { go('friends'); }); $('libQ').addEventListener('input', function () { libFind = this.value; drawLibrary(); }); $('achBtn').addEventListener('click', function () { openWin('ach'); });
-    $('setClose').addEventListener('click', closeWin); $('achClose').addEventListener('click', closeWin);
+    $('gear').addEventListener('click', function () { openWin('set'); }); $('gear2').addEventListener('click', function () { openWin('set'); }); $('amongGo').addEventListener('click', function () { go('friends'); }); $('libQ').addEventListener('input', function () { libFind = this.value; drawLibrary(); });
+    $('setClose').addEventListener('click', closeWin);
     $('addOpen').addEventListener('click', function () { openWin('add'); }); $('addClose').addEventListener('click', closeWin);
-    ['v-settings', 'achWin', 'addWin'].forEach(function (id) { $(id).addEventListener('mousedown', function (e) { if (e.target === this) closeWin(); }); });
+    ['v-settings', 'addWin'].forEach(function (id) { $(id).addEventListener('mousedown', function (e) { if (e.target === this) closeWin(); }); });
     $('backMine').addEventListener('click', function () { watching = null; go('stats'); });
     $('addForm').addEventListener('submit', function (e) { e.preventDefault(); addFriend($('addName').value); });
     $('v-friends').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-act]'); if (b) friendAction(b.getAttribute('data-act'), b.getAttribute('data-id'), b); });
