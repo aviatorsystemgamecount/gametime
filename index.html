@@ -266,7 +266,7 @@
   .scrleg { flex: 1; min-width: 0; display: grid; gap: 7px; font-size: 15px; }
   .scrl { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; padding-left: 18px; }
   .scrl i { position: absolute; left: 0; top: 7px; width: 10px; height: 10px; border-radius: 3px; }
-  .scrl .n { white-space: nowrap; } .scrl .vq { margin-left: auto; display: flex; gap: 8px; } .scrl .q { min-width: 36px; }
+  .scrl .n, .scrl .v { white-space: nowrap; } .scrl > .v { margin-left: auto; } .scrl .vq { margin-left: auto; display: flex; gap: 8px; } .scrl .q { min-width: 36px; }
   .scrl .v { font-variant-numeric: tabular-nums; white-space: nowrap; } .scrl .q { color: var(--ink2); text-align: right; font-variant-numeric: tabular-nums; }
   .tiles.scrtiles { grid-template-columns: 1fr 1fr; margin-bottom: 0; }
   .scrtiles .tile .v { font-size: 25px; overflow: hidden; text-overflow: ellipsis; }
@@ -281,6 +281,8 @@
   .pk .bx { flex: none; width: 20px; height: 20px; border-radius: 7px; border: 2px solid var(--axis); display: grid; place-items: center; } .pk .bx svg { width: 12px; height: 12px; display: none; }
   .pk[aria-checked=true] .bx { background: var(--gold); border-color: var(--gold); color: var(--ongold); } .pk[aria-checked=true] .bx svg { display: block; }
   .pk .nm { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; } .pk small { flex: none; color: var(--ink2); font-size: 13.5px; }
+  .pkfold { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding: 8px 10px 8px 4px; border: 0; background: transparent; color: var(--ink2); font: inherit; font-weight: 600; cursor: pointer; border-radius: 10px; } .pkfold:hover { color: var(--ink); }
+  .pkfold svg { width: 12px; height: 12px; transition: transform .2s; } .pkfold[aria-expanded=true] svg { transform: rotate(90deg); } #scrSet .setnone { color: var(--ink2); margin-top: 10px; } #scrSet .hintt { margin-top: 14px; } .pkrow .ghost small { color: var(--ink2); font-size: 13px; margin-left: 4px; }
   .pkrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; } .pkrow .field { flex: 1 1 200px; max-width: 360px; }
   select.scrsel { font-size: 14.5px; padding: 4px 8px; max-width: 190px; }
   .scrdel { padding: 3px 9px; font-size: 13.5px; } .scrdel.ask { color: var(--bad); border-color: var(--bad); }
@@ -2478,7 +2480,7 @@ var App = (function () {
   // What is counted is chosen right here, in the program's own window: the page talks to the program (WebView2 messages "screen.get" / "screen.set",
   // tracker 3.27 and later). In a browser there is nobody to talk to - a button opens this section in the program's window instead.
   var agw = window.chrome && window.chrome.webview && window.chrome.webview.postMessage ? window.chrome.webview : null;
-  var scrSt = null, scrProgs = [], scrOpen = null, scrOld = false, scrWait = 0, scrEvery = false, scrSay = '', scrShown = false, scrTyped = '', scrDown = null;
+  var scrSt = null, scrProgs = [], scrOpen = null, scrOld = false, scrWait = 0, scrEvery = false, scrSay = '', scrShown = false, scrTyped = '', scrDown = null, scrFold = null;      // scrFold: the list of the programs without a tick is open; null = only when nothing is ticked
   var SITES = [['youtube.com', 'YouTube'], ['vk.com', 'VK'], ['twitch.tv', 'Twitch'], ['web.telegram.org', 'Telegram'], ['discord.com', 'Discord'], ['wikipedia.org', 'Wikipedia']];
   if (agw) agw.addEventListener('message', function (e) {
     var d = e.data; if (!d || typeof d !== 'object') return;
@@ -2495,7 +2497,12 @@ var App = (function () {
   function scrTalk(m) { clearTimeout(scrWait); scrWait = setTimeout(function () { scrOld = true; drawSet(); }, 4000); agw.postMessage(m); }
   var agv = (/AGCOUNT\/(\d+)\.(\d+)/.exec(navigator.userAgent) || []), agOld = !!agv[0] && +agv[1] * 1000 + +agv[2] < 3027;      // the version of the program this window belongs to
   function scrPull() { if (agOld) scrOld = true; else if (agw) scrTalk({ ag: 'screen.get' }); drawSet(); }
-  function scrPut() { scrTalk({ ag: 'screen.set', on: scrSt.on, mode: scrSt.mode, pick: scrSt.pick, skip: scrSt.skip, sites: scrSt.sites }); drawSet(); }
+  function scrPut() { scrTalk({ ag: 'screen.set', on: scrSt.on, mode: scrSt.mode, pick: scrSt.pick, skip: scrSt.skip, sites: scrSt.sites, hints: scrSt.hints }); drawSet(); }
+  function scrTile(p) {
+    return '<button type="button" class="pk" role="checkbox" aria-checked="' + scrCounted(p.n) + '" data-p="' + scrProgs.indexOf(p) + '"><span class="bx"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.5 5 9.2 10 3"/></svg></span><span class="nm">' + esc(scrNick(p.n)) + '</span>' +
+      (p.s >= 60 ? '<small>' + fmt(p.s) + '</small>' : p.now ? '<small>' + L('открыта', 'open', 'ouvert') + '</small>' : '') + '</button>';
+  }
+  function scrIn(host) { return scrSt.sites.some(function (x) { return host === x || host.slice(-x.length - 1) === '.' + x; }); }
   function scrHas(list, n) { n = n.toLowerCase(); return list.some(function (x) { return x.toLowerCase() === n; }); }
   function scrDrop(list, n) { n = n.toLowerCase(); return list.filter(function (x) { return x.toLowerCase() !== n; }); }
   function scrCounted(n) { return scrSt.mode === 'pick' ? scrHas(scrSt.pick, n) && !scrHas(scrSt.skip, n) : !scrHas(scrSt.skip, n); }
@@ -2519,18 +2526,24 @@ var App = (function () {
         : st.mode === 'pick' ? L('Считаются игры, выбранных программ: ' + st.pick.length + ', сайтов: ' + st.sites.length, 'Counted: games, chosen programs: ' + st.pick.length + ', sites: ' + st.sites.length, 'Comptés : les jeux, programmes choisis : ' + st.pick.length + ', sites : ' + st.sites.length)
         : L('Считаются все программы, кроме снятых: ' + st.skip.length + '; отдельно сайтов: ' + st.sites.length, 'Every program is counted, except switched off: ' + st.skip.length + '; separate sites: ' + st.sites.length, 'Tous les programmes sont comptés, sauf désactivés : ' + st.skip.length + ' ; sites à part : ' + st.sites.length)) + '</div>';
     if (open) {
+      var on = scrProgs.filter(function (p) { return scrCounted(p.n); }), off = scrProgs.filter(function (p) { return !scrCounted(p.n); }), fold = scrFold === null ? !on.length : scrFold;
+      var hintable = typeof st.hints === 'boolean', seen = hintable && st.hints ? (st.seen || []).filter(function (x) { return !scrIn(x.h); }).slice(0, 8) : [];      // the program knows about hints since 3.31
       h += '<div' + (fresh ? ' class="setin"' : '') + '><div class="filters"><button type="button" data-s="all"' + (st.mode === 'all' ? ' class="on"' : '') + '>' + L('Все программы', 'Every program', 'Tous les programmes') + '</button><button type="button" data-s="pick"' + (st.mode === 'pick' ? ' class="on"' : '') + '>' + L('Только выбранные', 'Only chosen', 'Seulement choisis') + '</button></div>' +
         '<h3>' + L('Программы', 'Programs', 'Programmes') + '</h3><div class="h2s" style="margin:0">' + (st.mode === 'pick' ? L('Нажмите на программу, чтобы считать её. Игры считаются всегда.', 'Press a program to count it. Games are always counted.', 'Appuyez sur un programme pour le compter. Les jeux sont toujours comptés.')
           : L('Нажмите на программу, чтобы больше не считать её. Игры считаются всегда.', 'Press a program to stop counting it. Games are always counted.', 'Appuyez sur un programme pour ne plus le compter. Les jeux sont toujours comptés.')) + '</div><div class="pkl">' +
-        scrProgs.slice(0, scrEvery ? scrProgs.length : 18).map(function (p, i) {
-          return '<button type="button" class="pk" role="checkbox" aria-checked="' + scrCounted(p.n) + '" data-p="' + i + '"><span class="bx"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.5 5 9.2 10 3"/></svg></span><span class="nm">' + esc(scrNick(p.n)) + '</span>' +
-            (p.s >= 60 ? '<small>' + fmt(p.s) + '</small>' : p.now ? '<small>' + L('открыта', 'open', 'ouvert') + '</small>' : '') + '</button>';
-        }).join('') + '</div><div class="pkrow">' + (scrProgs.length > 18 ? '<button type="button" class="ghost" data-s="every">' + (scrEvery ? L('Показать меньше', 'Show fewer', 'Afficher moins') : L('Показать все: ', 'Show all: ', 'Tout afficher : ') + scrProgs.length) + '</button>' : '') +
+        on.slice(0, scrEvery ? on.length : 18).map(scrTile).join('') + '</div>' + (on.length ? '' : '<div class="setnone">' + L('Пока не выбрано ни одной программы.', 'No program is chosen yet.', 'Aucun programme n’est encore choisi.') + '</div>') +
+        (off.length ? '<button type="button" class="pkfold" data-s="fold" aria-expanded="' + fold + '"><svg viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2l4 4-4 4"/></svg>' + (st.mode === 'pick' ? L('Не выбраны: ', 'Not chosen: ', 'Non choisis : ') : L('Не считаются: ', 'Not counted: ', 'Non comptés : ')) + off.length + '</button>' + (fold ? '<div class="pkl">' + off.map(scrTile).join('') + '</div>' : '') : '') +
+        '<div class="pkrow">' + (on.length > 18 ? '<button type="button" class="ghost" data-s="every">' + (scrEvery ? L('Показать меньше', 'Show fewer', 'Afficher moins') : L('Показать все: ', 'Show all: ', 'Tout afficher : ') + on.length) + '</button>' : '') +
         '<button type="button" class="ghost" data-s="again">' + L('Обновить список', 'Refresh the list', 'Actualiser la liste') + '</button><span class="muted">' + L('Нужной программы нет? Откройте её и обновите список.', 'A program is missing? Open it and refresh the list.', 'Il manque un programme ? Ouvrez-le et actualisez la liste.') + '</span></div>' +
-        '<h3>' + L('Сайты', 'Sites', 'Sites') + '</h3><div class="h2s" style="margin:0">' + L('Время на этих сайтах считается отдельно. Запоминаются только сайты из этого списка.', 'Time on these sites is counted separately. Only the sites on this list are remembered.', 'Le temps sur ces sites est compté à part. Seuls les sites de cette liste sont retenus.') + '</div>' +
+        '<h3>' + L('Сайты', 'Sites', 'Sites') + '</h3><div class="h2s" style="margin:0">' + L('Время на этих сайтах считается отдельно. В статистику попадают только сайты из этого списка.', 'Time on these sites is counted separately. Only the sites on this list get into the statistics.', 'Le temps sur ces sites est compté à part. Seuls les sites de cette liste entrent dans les statistiques.') + '</div>' +
         (st.sites.length ? '<div class="pkrow">' + st.sites.map(function (x, i) { return '<span class="chip">' + esc(x) + '<button type="button" data-x="' + i + '" aria-label="' + L('Убрать', 'Remove', 'Retirer') + '">✕</button></span>'; }).join('') + '</div>' : '') +
         '<form class="pkrow" id="scrAdd"><input class="field" id="scrSite" autocomplete="off" spellcheck="false" maxlength="200" placeholder="' + L('Адрес сайта, например youtube.com', 'Site address, for example youtube.com', 'Adresse du site, par exemple youtube.com') + '"><button class="btn">' + L('Добавить', 'Add', 'Ajouter') + '</button></form>' +
-        '<div class="pkrow">' + SITES.filter(function (x) { return !scrHas(st.sites, x[0]); }).map(function (x) { return '<button type="button" class="ghost" data-add="' + x[0] + '">+ ' + x[1] + '</button>'; }).join('') + '</div></div>';
+        (hintable ? '<label class="check hintt"><input type="checkbox" id="scrHints"' + (st.hints ? ' checked' : '') + '><span>' + L('Подсказывать сайты, которыми я часто пользуюсь', 'Suggest the sites I use often', 'Suggérer les sites que j’utilise souvent') + '</span></label><div class="setnow">' +
+          (!st.hints ? L('Программа будет замечать открытые сайты и предлагать частые. Список хранится только на этом компьютере и никуда не отправляется.', 'The program will notice the sites you open and suggest the frequent ones. The list stays on this computer and is sent nowhere.', 'Le programme remarquera les sites ouverts et proposera les plus fréquents. La liste reste sur cet ordinateur et n’est envoyée nulle part.')
+            : seen.length ? L('Нажмите, чтобы добавить. Показано время за 14 дней.', 'Press to add. The time is for the last 14 days.', 'Appuyez pour ajouter. Le temps porte sur les 14 derniers jours.')
+            : L('Подсказок пока нет: сайт появится здесь, когда пробудет открытым 5 минут.', 'No suggestions yet: a site appears here after it has been open for 5 minutes.', 'Pas encore de suggestions : un site apparaît ici après 5 minutes d’ouverture.')) + '</div>' +
+          (seen.length ? '<div class="pkrow">' + seen.map(function (x) { return '<button type="button" class="ghost" data-add="' + esc(x.h) + '">+ ' + esc(x.h) + ' <small>' + fmt(x.s) + '</small></button>'; }).join('') + '</div>' : '') : '') +
+        '<div class="pkrow">' + SITES.filter(function (x) { return !scrIn(x[0]) && !seen.some(function (y) { return y.h === x[0]; }); }).map(function (x) { return '<button type="button" class="ghost" data-add="' + x[0] + '">+ ' + x[1] + '</button>'; }).join('') + '</div></div>';
     }
     box.innerHTML = h + (scrSay ? '<div class="msg bad" role="status">' + esc(scrSay) + '</div>' : ''); scrSay = '';
     if ($('scrSite')) { $('scrSite').value = typed; if (foc) $('scrSite').focus(); }
@@ -2542,6 +2555,7 @@ var App = (function () {
     if (this.classList.contains('shut') && e.target.closest && !e.target.closest('button, a, label, input')) { if (agw) { scrOpen = true; drawSet(); } else { var go1 = this.querySelector('a[href]'); if (go1) go1.click(); } return; }
     var t = e.target.closest ? e.target.closest('button') : null, st = scrSt, a; if (!t || !st) return;
     if (t.hasAttribute('data-p')) {
+      scrFold = !!this.querySelector('.pkfold[aria-expanded=true]');      // several are ticked in a row: the open list stays open
       var n = scrProgs[+t.getAttribute('data-p')].n, was = scrCounted(n);
       if (was) { if (st.mode === 'pick') st.pick = scrDrop(st.pick, n); else st.skip = st.skip.concat(n); }
       else { st.skip = scrDrop(st.skip, n); if (st.mode === 'pick' && !scrHas(st.pick, n)) st.pick = st.pick.concat(n); }
@@ -2550,14 +2564,15 @@ var App = (function () {
     if (t.hasAttribute('data-x')) { st.sites = st.sites.filter(function (x, i) { return i !== +t.getAttribute('data-x'); }); scrPut(); return; }
     if (t.hasAttribute('data-add')) { st.sites = st.sites.concat(t.getAttribute('data-add')); scrPut(); return; }
     a = t.getAttribute('data-s');
-    if (a === 'open') { scrOpen = !scrShown; drawSet(); }
+    if (a === 'open') { scrOpen = !scrShown; scrFold = null; drawSet(); }
     else if (a === 'all' || a === 'pick') { st.mode = a; scrPut(); }
     else if (a === 'every') { scrEvery = !scrEvery; drawSet(); }
+    else if (a === 'fold') { scrFold = t.getAttribute('aria-expanded') !== 'true'; drawSet(); }
     else if (a === 'again') scrTalk({ ag: 'screen.get' });
   }
   function scrShut() {                                     // not while an address is being selected with the mouse
     if (scrDown && scrDown.id === 'scrSite' || String(window.getSelection ? window.getSelection() : '')) return;
-    scrOpen = false; drawSet();
+    scrOpen = false; scrFold = null; drawSet();
   }
   function setReady() {
     document.addEventListener('pointerdown', function (e) { scrDown = e.target; }, true);
@@ -2566,7 +2581,7 @@ var App = (function () {
       scrShut();
     });
     $('scrSet').addEventListener('click', setClick);
-    $('scrSet').addEventListener('change', function (e) { if (e.target.id === 'scrOn' && scrSt) { scrSt.on = e.target.checked; if (scrSt.on) scrOpen = true; scrPut(); } });
+    $('scrSet').addEventListener('change', function (e) { if (e.target.id === 'scrOn' && scrSt) { scrSt.on = e.target.checked; if (scrSt.on) scrOpen = true; scrPut(); } if (e.target.id === 'scrHints' && scrSt) { scrSt.hints = e.target.checked; if (!scrSt.hints) scrSt.seen = []; scrPut(); } });
     $('scrSet').addEventListener('submit', function (e) { e.preventDefault(); var v = $('scrSite').value.trim(); if (!v || !scrSt) return; $('scrSite').value = ''; if (!scrHas(scrSt.sites, v)) scrSt.sites = scrSt.sites.concat(v); scrPut(); });
     document.addEventListener('click', function (e) {      // in the program's window the links to this setting open it in place
       var a = agw && e.target.closest ? e.target.closest('a[href="agcount://screen"]') : null; if (!a) return;
@@ -3438,6 +3453,14 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 95, d: '01.01.2027', t: ['Экранное время: подсказки сайтов и короткий список', 'Screen time: site suggestions and a shorter list', 'Temps d’écran : suggestions de sites et liste plus courte'], items: [
+      ['Версия 3.31. В «Что считать» можно включить «Подсказывать сайты, которыми я часто пользуюсь»: частые сайты появятся там кнопками, и любой добавляется одним нажатием. Список хранится только на вашем компьютере, на сервер уходят лишь добавленные вами сайты.',
+       'Version 3.31. In “What is counted” you can switch on “Suggest the sites I use often”: frequent sites appear there as buttons, and any of them is added with one press. The list stays on your computer; only the sites you add go to the server.',
+       'Version 3.31. Dans « Ce qui est compté », vous pouvez activer « Suggérer les sites que j’utilise souvent » : les sites fréquents y apparaissent sous forme de boutons et s’ajoutent d’une pression. La liste reste sur votre ordinateur ; seuls les sites ajoutés sont envoyés au serveur.'],
+      ['Программы без галочки больше не занимают место: они убраны в сворачиваемый список под остальными.',
+       'Programs without a tick no longer take up space: they are in a folded list under the others.',
+       'Les programmes non cochés ne prennent plus de place : ils sont dans une liste repliée sous les autres.']
+    ] },
     { id: 94, d: '01.01.2027', t: ['Пример раздела, пока в нём пусто', 'An example while a section is empty', 'Un exemple tant qu’une section est vide'], items: [
       ['Пока своих данных нет, «Статистика», «Экранное время», «Библиотека» и сравнение с друзьями показывают полупрозрачный пример с выдуманными цифрами. Он исчезает, как только появятся настоящие.',
        'While there is no data of your own, “Statistics”, “Screen time”, “Library” and the comparison with friends show a see-through example with made-up figures. It goes as soon as there are real ones.',
