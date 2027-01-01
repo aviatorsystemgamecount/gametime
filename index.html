@@ -1159,7 +1159,7 @@ function softShow(el) { clearTimeout(el._out); el.classList.remove('out'); el.hi
   }
   function enter(el) {
     var anew = cur && !cur.isConnected, v = at(el); leave(); cur = el;             // the same card drawn anew under a still cursor is large at once
-    an = el.animate([{ scale: v }, { scale: (1 + Math.min(0.03, 8 / Math.max(el.offsetWidth, el.offsetHeight, 1))).toFixed(4) }], { duration: anew ? 0 : 260, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'forwards' });
+    an = el.animate([{ scale: v }, { scale: (1 + Math.min(0.05, 18 / Math.max(el.offsetWidth, el.offsetHeight, 1))).toFixed(4) }], { duration: anew ? 0 : 260, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'forwards' });
   }
   document.addEventListener('pointerover', function (e) {
     if (e.pointerType !== 'mouse' || !document.documentElement.hasAttribute('data-glass') || (calm && calm.matches)) return;
