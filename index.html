@@ -238,7 +238,7 @@
   .evi { flex: none; width: 34px; height: 34px; border-radius: 10px; background: var(--raise); color: var(--gold); display: flex; align-items: center; justify-content: center; }
   @media (max-width: 700px) { .heroin { gap: 14px; padding: 16px; } .heropic { width: 100%; } .herog { font-size: 24px; } .heronum b { font-size: 22px; } }
   /* the Screen time section: a ring of categories with its legend, four tiles, the day by hours, the programs */
-  .scrtop { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 12px; margin-bottom: 12px; }
+  .scrtop { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-bottom: 12px; }
   .scrtop > .card { margin-top: 0; }
   .scrring { display: flex; align-items: center; gap: 22px; }
   .scrdon { position: relative; flex: none; width: 168px; height: 168px; }
@@ -246,9 +246,9 @@
   .scrmid { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; }
   .scrmid b { font-size: 17.5px; white-space: nowrap; } .scrmid span { color: var(--ink2); font-size: 13px; }
   .scrleg { flex: 1; min-width: 0; display: grid; gap: 7px; font-size: 15px; }
-  .scrl { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto 44px; align-items: center; }
-  .scrl i { width: 10px; height: 10px; border-radius: 3px; }
-  .scrl .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 10px; }
+  .scrl { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; padding-left: 18px; }
+  .scrl i { position: absolute; left: 0; top: 7px; width: 10px; height: 10px; border-radius: 3px; }
+  .scrl .n { white-space: nowrap; } .scrl .vq { margin-left: auto; display: flex; gap: 8px; } .scrl .q { min-width: 36px; }
   .scrl .v { font-variant-numeric: tabular-nums; white-space: nowrap; } .scrl .q { color: var(--ink2); text-align: right; font-variant-numeric: tabular-nums; }
   .tiles.scrtiles { grid-template-columns: 1fr 1fr; margin-bottom: 0; }
   .scrtiles .tile .v { font-size: 25px; overflow: hidden; text-overflow: ellipsis; }
@@ -2360,16 +2360,24 @@ var App = (function () {
     ['study', /anki|duolingo|moodle|quizlet|wolfram|geogebra|matlab|учебник/i],
     ['media', /vlc|spotify|media player|медиаплеер|кино и тв|films|movies|музыка|music|netflix|youtube|itunes|foobar|aimp|kmplayer|mpc-|twitch|фотографии|photos|kinopoisk|кинопоиск/i],
     ['work', /visual studio|\bcode\b|word|excel|powerpoint|onenote|notepad|блокнот|terminal|терминал|powershell|командная строка|command prompt|photoshop|figma|blender|illustrator|premiere|after effects|davinci|obs studio|unity|unreal|intellij|pycharm|rider|webstorm|android studio|\bgit|notion|obsidian|acrobat|1с|libreoffice|writer|calc|paint|autocad|компас|sublime|postman|docker|claude|chatgpt/i],
-    ['system', /проводник|меню «пуск»|параметры|settings|диспетчер задач|task manager|agcount|приложение windows|установ|install|setup|панель управления|control panel|защитник|security|обновлен|update|калькулятор|calculator|ножницы|snipping|winrar|7-zip/i]
+    ['system', /проводник|меню «пуск»|параметры|settings|диспетчер задач|task manager|agcount|приложение windows|установ|install|setup|панель управления|control panel|защитник|security|обновлен|update|калькулятор|calculator|ножницы|snipping|microsoft store|winrar|7-zip/i]
   ];
   function scat(id) { for (var i = 0; i < SCATS.length; i++) if (SCATS[i][0] === id) return SCATS[i]; return SCATS[SCATS.length - 1]; }
   function scatName(c) { return L(c[1], c[2], c[3]); }
-  function scatAuto(p, game) { if (game) return 'games'; for (var i = 0; i < SCRULES.length; i++) if (SCRULES[i][1].test(p)) return SCRULES[i][0]; return 'other'; }
+  function scatAuto(p, game) { if (game) return 'games'; for (var i = 0; i < SCRULES.length; i++) if (SCRULES[i][1].test(p) || SCRULES[i][1].test(scrNick(p))) return SCRULES[i][0]; return 'other'; }
   function scatOf(p, game) { var o = prefs.cats && typeof prefs.cats === 'object' ? prefs.cats[p] : ''; return o && scat(o)[0] === o ? o : scatAuto(p, game); }
   var scrRows = null, scrPer = 1, scrBack = 0, scrSeq = 0, scrAll = false, scrAsk = '', scrList = [], scrGame = {};
+  // Windows programs that call themselves by a file name or a service name are shown by the name people know; the rows, the categories and
+  // deleting go on by the recorded name. A part of Windows itself that draws the desktop is not a program anybody uses: it is left out.
+  var SCNICK = [[/^notepad(\.exe)?$/i, 'Блокнот', 'Notepad', 'Bloc-notes'], [/^snippingtool(\.exe)?$/i, 'Ножницы', 'Snipping Tool', 'Outil Capture'], [/^winstore\.app(\.exe)?$/i, 'Microsoft Store', 'Microsoft Store', 'Microsoft Store'],
+                [/^(обработчик команд windows|windows command processor|interpréteur de commandes windows)$/i, 'Командная строка', 'Command Prompt', 'Invite de commandes']];
+  var SCHIDE = /^(диспетчер окон рабочего стола|desktop window manager|gestionnaire de fenêtres du bureau|dwm(\.exe)?)$/i;
+  function scrNick(n) { for (var i = 0; i < SCNICK.length; i++) if (SCNICK[i][0].test(n)) return L(SCNICK[i][1], SCNICK[i][2], SCNICK[i][3]); return n; }
+  function scrFmt(t) { return t > 0 && t < 60 ? L('< 1 мин', '< 1 min', '< 1 min') : fmt(t); }
   function scrTidy(rows) {
     var m = {}, out = [];
     (rows || []).forEach(function (r) {
+      if (SCHIDE.test(r.program)) return;
       var k = r.day + '\t' + r.program, x = m[k]; if (!x) { x = m[k] = { day: r.day, p: r.program, sec: 0, game: false, h: null }; out.push(x); }
       x.sec += r.seconds || 0; if (r.is_game) x.game = true;
       if (Array.isArray(r.hours) && r.hours.length === 24) { if (!x.h) x.h = r.hours.slice(); else for (var i = 0; i < 24; i++) x.h[i] += r.hours[i]; }
@@ -2387,7 +2395,7 @@ var App = (function () {
     if (d.ag !== 'screen') return;
     clearTimeout(scrWait); scrOld = false; scrSt = d;
     if (d.progs) {                                        // the order is set here once; ticking moves nothing
-      scrProgs = d.progs.sort(function (a, b) { return (b.now - a.now) || (b.s - a.s) || a.n.localeCompare(b.n); });
+      scrProgs = d.progs.filter(function (p) { return !SCHIDE.test(p.n); }).sort(function (a, b) { return (b.now - a.now) || (b.s - a.s) || a.n.localeCompare(b.n); });
       d.pick.concat(d.skip).forEach(function (n) { if (!scrProgs.some(function (p) { return p.n.toLowerCase() === n.toLowerCase(); })) scrProgs.push({ n: n, s: 0, now: false }); });
     }
     if (d.bad && d.bad.length) scrSay = L('Не похоже на адрес сайта: ', 'This is not a site address: ', 'Ce n’est pas une adresse de site : ') + d.bad.join(', ');
@@ -2424,7 +2432,7 @@ var App = (function () {
         '<h3>' + L('Программы', 'Programs', 'Programmes') + '</h3><div class="h2s" style="margin:0">' + (st.mode === 'pick' ? L('Нажмите на программу, чтобы считать её. Игры считаются всегда.', 'Press a program to count it. Games are always counted.', 'Appuyez sur un programme pour le compter. Les jeux sont toujours comptés.')
           : L('Нажмите на программу, чтобы больше не считать её. Игры считаются всегда.', 'Press a program to stop counting it. Games are always counted.', 'Appuyez sur un programme pour ne plus le compter. Les jeux sont toujours comptés.')) + '</div><div class="pkl">' +
         scrProgs.slice(0, scrEvery ? scrProgs.length : 18).map(function (p, i) {
-          return '<button type="button" class="pk" role="checkbox" aria-checked="' + scrCounted(p.n) + '" data-p="' + i + '"><span class="bx"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.5 5 9.2 10 3"/></svg></span><span class="nm">' + esc(p.n) + '</span>' +
+          return '<button type="button" class="pk" role="checkbox" aria-checked="' + scrCounted(p.n) + '" data-p="' + i + '"><span class="bx"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.5 5 9.2 10 3"/></svg></span><span class="nm">' + esc(scrNick(p.n)) + '</span>' +
             (p.s >= 60 ? '<small>' + fmt(p.s) + '</small>' : p.now ? '<small>' + L('открыта', 'open', 'ouvert') + '</small>' : '') + '</button>';
         }).join('') + '</div><div class="pkrow">' + (scrProgs.length > 18 ? '<button type="button" class="ghost" data-s="every">' + (scrEvery ? L('Показать меньше', 'Show fewer', 'Afficher moins') : L('Показать все: ', 'Show all: ', 'Tout afficher : ') + scrProgs.length) + '</button>' : '') +
         '<button type="button" class="ghost" data-s="again">' + L('Обновить список', 'Refresh the list', 'Actualiser la liste') + '</button><span class="muted">' + L('Нужной программы нет? Откройте её и обновите список.', 'A program is missing? Open it and refresh the list.', 'Il manque un programme ? Ouvrez-le et actualisez la liste.') + '</span></div>' +
@@ -2532,7 +2540,7 @@ var App = (function () {
       off += len;
     });
     $('scrRing').innerHTML = svg + '</svg><div class="scrmid"><b>' + fmt(sum) + '</b><span>' + esc(perName.toLowerCase()) + '</span></div>';
-    $('scrLeg').innerHTML = order.length ? order.map(function (c) { return '<div class="scrl"><i style="background:' + c[4] + '"></i><span class="n">' + esc(scatName(c)) + '</span><span class="v">' + fmt(cat[c[0]]) + '</span><span class="q">' + pct(cat[c[0]]) + '</span></div>'; }).join('')
+    $('scrLeg').innerHTML = order.length ? order.map(function (c) { return '<div class="scrl"><i style="background:' + c[4] + '"></i><span class="n">' + esc(scatName(c)) + '</span><span class="vq"><span class="v">' + scrFmt(cat[c[0]]) + '</span><span class="q">' + pct(cat[c[0]]) + '</span></span></div>'; }).join('')
                                          : '<span class="muted">' + (one ? L('За этот день данных нет', 'No data for this day', 'Pas de données pour ce jour') : L('За этот период данных нет', 'No data for this period', 'Pas de données pour cette période')) + '</span>';
 
     // the tiles
@@ -2542,7 +2550,7 @@ var App = (function () {
     $('scrTiles').innerHTML =
       tile(esc(perName), fmt(sum), one ? (prev ? L('днём раньше ', 'the day before ', 'la veille ') + fmt(prev) : '&nbsp;') : L('в среднем ' + fmt(sum / scrPer) + ' в день', fmt(sum / scrPer) + ' a day on average', fmt(sum / scrPer) + ' par jour en moyenne')) +
       tile(L('Больше всего', 'Most of all', 'Le plus'), order.length ? esc(scatName(order[0])) : '—', order.length ? fmt(cat[order[0][0]]) + ' · ' + pct(cat[order[0][0]]) : '&nbsp;') +
-      tile(L('Главная программа', 'Top program', 'Programme principal'), list.length ? esc(list[0]) : '—', list.length ? fmt(prog[list[0]].t) + ' · ' + pct(prog[list[0]].t) : '&nbsp;') +
+      tile(L('Главная программа', 'Top program', 'Programme principal'), list.length ? esc(scrNick(list[0])) : '—', list.length ? scrFmt(prog[list[0]].t) + ' · ' + pct(prog[list[0]].t) : '&nbsp;') +
       tile(L('Игры', 'Games', 'Jeux'), fmt(cat.games || 0), pct(cat.games || 0) + L(' всего времени', ' of all the time', ' du temps total'));
 
     // the hours of the day
@@ -2570,18 +2578,18 @@ var App = (function () {
     var h = '';
     if (!list.length) h = none;
     else {
-      var n = scrAll ? list.length : Math.min(12, list.length);
+      var some = list.filter(function (x) { return prog[x].t >= 60; }).length, n = scrAll ? list.length : Math.min(12, list.length, Math.max(5, some));      // the ones under a minute wait behind "Show all"
       h = '<table><tr><th>' + L('Программа', 'Program', 'Programme') + '</th><th>' + L('Категория', 'Category', 'Catégorie') + '</th><th>' + L('Время', 'Time', 'Temps') + '</th><th class="m-hide">' + L('Доля', 'Share', 'Part') + '</th><th></th></tr>';
       list.slice(0, n).forEach(function (name, idx) {
         var p = prog[name], c = scat(p.c), q = sum ? p.t / sum : 0, ask = scrAsk === name;
         var gid = p.game ? parseInt(sArt[name], 10) : 0;
-        h += '<tr><td class="gcell">' + (gid > 0 ? Pics.img(gid, 'capsule', 'cap') : '') + '<i class="sw" style="background:' + c[4] + '"></i>' + esc(name) + '</td>' +
+        h += '<tr><td class="gcell">' + (gid > 0 ? Pics.img(gid, 'capsule', 'cap') : '') + '<i class="sw" style="background:' + c[4] + '"></i>' + esc(scrNick(name)) + '</td>' +
              '<td><select class="field scrsel" data-i="' + idx + '" aria-label="' + L('Категория', 'Category', 'Catégorie') + '">' + SCATS.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === p.c ? ' selected' : '') + '>' + esc(scatName(o)) + '</option>'; }).join('') + '</select></td>' +
-             '<td>' + fmt(p.t) + '</td><td class="m-hide"><span class="share" style="--p:' + q.toFixed(3) + ';background:' + c[4] + '"></span>' + pct(p.t) + '</td>' +
+             '<td>' + scrFmt(p.t) + '</td><td class="m-hide"><span class="share" style="--p:' + q.toFixed(3) + ';background:' + c[4] + '"></span>' + pct(p.t) + '</td>' +
              '<td class="r"><button type="button" class="ghost scrdel' + (ask ? ' ask' : '') + '" data-i="' + idx + '" title="' + L('Удалить все записанные данные этой программы', 'Delete everything recorded for this program', 'Supprimer tout ce qui est enregistré pour ce programme') + '">' + (ask ? L('Удалить?', 'Delete?', 'Supprimer ?') : '✕') + '</button></td></tr>';
       });
       h += '</table>';
-      if (list.length > 12) h += '<div style="margin-top:10px"><button type="button" class="ghost" id="scrMore">' + (scrAll ? L('Свернуть', 'Show fewer', 'Réduire') : L('Показать все: ', 'Show all: ', 'Tout afficher : ') + list.length) + '</button></div>';
+      if (scrAll ? list.length > 5 : list.length > n) h += '<div style="margin-top:10px"><button type="button" class="ghost" id="scrMore">' + (scrAll ? L('Свернуть', 'Show fewer', 'Réduire') : L('Показать все: ', 'Show all: ', 'Tout afficher : ') + list.length) + '</button></div>';
     }
     $('scrProgs').innerHTML = h;
     Array.prototype.forEach.call($('scrProgs').querySelectorAll('select'), function (s) {
@@ -2611,7 +2619,7 @@ var App = (function () {
         scrRows = (scrRows || []).filter(function (r) { return r.p !== name; });
         var c = cacheGet('screen'); if (c && c.v) cachePut('screen', c.v.filter(function (r) { return r.program !== name; }));
         drawScr(); msg.className = 'msg good';
-        msg.innerHTML = esc(L('Данные «' + name + '» удалены. Чтобы программа больше не считалась, снимите с неё галочку в «Что считать»: ', 'The data of “' + name + '” is deleted. To stop counting this program, take its tick off in “What is counted”: ', 'Les données de « ' + name + ' » sont supprimées. Pour ne plus compter ce programme, décochez-le dans « Ce qui est compté » : ')) +
+        msg.innerHTML = esc(L('Данные «' + scrNick(name) + '» удалены. Чтобы программа больше не считалась, снимите с неё галочку в «Что считать»: ', 'The data of “' + scrNick(name) + '” is deleted. To stop counting this program, take its tick off in “What is counted”: ', 'Les données de « ' + scrNick(name) + ' » sont supprimées. Pour ne plus compter ce programme, décochez-le dans « Ce qui est compté » : ')) +
           '<a class="link" href="agcount://screen">' + L('открыть список', 'open the list', 'ouvrir la liste') + '</a>';
       }, function (er) { drawScr(); msg.className = 'msg bad'; msg.textContent = L('Не удалось удалить: ', 'Could not delete: ', 'Suppression impossible : ') + (er && er.message || ''); });
     }
