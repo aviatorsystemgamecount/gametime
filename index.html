@@ -383,13 +383,18 @@
   html[data-glass] .libq { border-radius: 13px; min-height: 38px; box-sizing: border-box; }
   html[data-glass] .game { padding: 8px; } html[data-glass] .game .art { border-radius: 12px; overflow: hidden; } html[data-glass] .game .gi { padding: 10px 6px 4px; }
   @media (max-width: 899px) { #libList .drops { flex-wrap: wrap; } .libq { flex: 1 1 100%; } }
-  /* friends: four islands. The one that was pressed is large, takes the whole width and stands first; the others are small and show a short summary that fits whole */
+  /* friends: the comparison is large, the other islands are small tiles with a short summary that fits whole; a pressed tile grows into a large window over the page, nothing moves */
   .fduo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; align-items: start; }
-  .fduo > .card { margin-top: 0; position: relative; } .fduo > .card.big { grid-column: 1 / -1; order: -1; }
-  .fduo > .card.big .isl-s, .fduo > .card:not(.big) .isl-f { display: none; }
-  .fduo > .card:not(.big) { cursor: pointer; overflow: hidden; transition: border-color .16s, transform .16s; } .fduo > .card:not(.big):hover { border-color: var(--axis); } html[data-glass] .fduo > .card:not(.big):hover { transform: translateY(-2px); }
-  .fduo > .card:not(.big):focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; } .fduo > .card:not(.big) h2 { padding-right: 30px; }
-  .isl-x { position: absolute; top: 16px; right: 16px; color: var(--ink2); display: none; } .fduo > .card:not(.big) .isl-x { display: block; }
+  .fduo > .card { margin-top: 0; position: relative; } .fduo > .card.big { grid-column: 1 / -1; }
+  .fduo > .card.big .isl-s, .fduo > .card.zoom .isl-s, .fduo > .card:not(.big):not(.zoom) .isl-f { display: none; }
+  .fduo > .card.zoom { position: fixed; z-index: 81; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(920px, calc(100vw - 24px)); max-height: calc(100vh - 48px); max-height: calc(100dvh - 48px); overflow: auto; box-sizing: border-box; box-shadow: 0 24px 80px rgba(0, 0, 0, .6); }
+  .fduo > .card.zoom h2 { padding-right: 44px; }
+  .isl-q { position: absolute; top: 10px; right: 10px; display: none; } .fduo > .card.zoom .isl-q { display: inline-flex; }
+  #islBack { position: fixed; inset: 0; z-index: 80; background: rgba(0, 0, 0, .6); } #islBack[hidden] { display: none; }
+  .isl-ph { border-radius: 18px; border: 1px dashed var(--border); opacity: .5; }
+  .fduo > .card:not(.big):not(.zoom) { cursor: pointer; overflow: hidden; transition: border-color .16s, transform .16s; } .fduo > .card:not(.big):not(.zoom):hover { border-color: var(--axis); } html[data-glass] .fduo > .card:not(.big):not(.zoom):hover { transform: translateY(-2px); }
+  .fduo > .card:not(.big):not(.zoom):focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; } .fduo > .card:not(.big):not(.zoom) h2 { padding-right: 30px; }
+  .isl-x { position: absolute; top: 16px; right: 16px; color: var(--ink2); display: none; } .fduo > .card:not(.big):not(.zoom) .isl-x { display: block; }
   .isl-c { color: var(--ink2); font-size: 14px; margin: 2px 0 4px; }
   .isl-r { display: flex; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--grid); min-width: 0; } .isl-r.last { border-bottom: 0; }
   .isl-r .n { min-width: 0; overflow-wrap: anywhere; } .isl-r .v { margin-left: auto; padding-left: 8px; white-space: nowrap; color: var(--ink2); } .isl-r .cap { flex: none; margin: 0; } .isl-r .place { flex: none; } .isl-r .on { color: var(--good); }
@@ -708,11 +713,11 @@
     <div class="card gap" id="inCard" hidden><h2 data-en="Requests to you" data-fr="Demandes reçues">Заявки вам</h2><div class="people" id="inList"></div></div>
     <div class="card gap" id="outCard" hidden><h2 data-en="Your requests" data-fr="Vos demandes">Ваши заявки</h2><div class="h2s" data-en="Waiting for an answer" data-fr="En attente de réponse">Ждут ответа</div><div class="people" id="outList"></div></div>
     <div class="filters wrapf" id="grpRow" hidden></div>
-    <div class="fduo" id="fIsl">
+    <div class="fduo" id="fIsl"><div id="islBack" hidden></div>
     <div class="card big" id="cmpCard"><svg class="isl-x" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg><h2 data-en="Comparison" data-fr="Comparaison">Сравнение</h2><div class="h2s isl-f" id="cmpSub" data-en="You and your friends · click a name to open that friend’s statistics" data-fr="Vous et vos amis · cliquez sur un nom pour ouvrir les statistiques de cet ami">Вы и ваши друзья · нажмите на имя, чтобы открыть статистику друга</div><div id="cmp" class="isl-f"></div><div class="isl-s" id="cmpS"></div></div>
-    <div class="card" id="weekCard" hidden><svg class="isl-x" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg><h2 data-en="Leaderboard of the week" data-fr="Classement de la semaine">Таблица недели</h2><div class="h2s isl-f" id="weekSub"></div><div id="weekTbl" class="isl-f"></div><div class="isl-s" id="weekS"></div></div>
-    <div class="card" id="feedCard" hidden><svg class="isl-x" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg><h2 data-en="Feed" data-fr="Fil d’activité">Лента</h2><div class="h2s isl-f" data-en="Who is playing now and what your friends played lately" data-fr="Qui joue en ce moment et à quoi vos amis ont joué récemment">Кто играет сейчас и во что друзья играли недавно</div><div class="people isl-f" id="feed"></div><div class="isl-s" id="feedS"></div></div>
-    <div class="card" id="commonCard" hidden><svg class="isl-x" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg><h2 data-en="Games in common" data-fr="Jeux en commun">Общие игры</h2><div class="h2s isl-f" data-en="Games both you and your friends play · all the recorded time" data-fr="Jeux auxquels vous et vos amis jouez · sur toute la durée enregistrée">Игры, в которые играете и вы, и друзья · за всё записанное время</div><div id="common" class="isl-f"></div><div class="isl-s" id="commonS"></div></div>
+    <div class="card" id="weekCard" hidden><button type="button" class="ghost isl-q" aria-label="Закрыть / Close / Fermer">&#10005;</button><svg class="isl-x" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg><h2 data-en="Leaderboard of the week" data-fr="Classement de la semaine">Таблица недели</h2><div class="h2s isl-f" id="weekSub"></div><div id="weekTbl" class="isl-f"></div><div class="isl-s" id="weekS"></div></div>
+    <div class="card" id="feedCard" hidden><button type="button" class="ghost isl-q" aria-label="Закрыть / Close / Fermer">&#10005;</button><svg class="isl-x" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg><h2 data-en="Feed" data-fr="Fil d’activité">Лента</h2><div class="h2s isl-f" data-en="Who is playing now and what your friends played lately" data-fr="Qui joue en ce moment et à quoi vos amis ont joué récemment">Кто играет сейчас и во что друзья играли недавно</div><div class="people isl-f" id="feed"></div><div class="isl-s" id="feedS"></div></div>
+    <div class="card" id="commonCard" hidden><button type="button" class="ghost isl-q" aria-label="Закрыть / Close / Fermer">&#10005;</button><svg class="isl-x" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg><h2 data-en="Games in common" data-fr="Jeux en commun">Общие игры</h2><div class="h2s isl-f" data-en="Games both you and your friends play · all the recorded time" data-fr="Jeux auxquels vous et vos amis jouez · sur toute la durée enregistrée">Игры, в которые играете и вы, и друзья · за всё записанное время</div><div id="common" class="isl-f"></div><div class="isl-s" id="commonS"></div></div>
     </div>
   </section>
 
@@ -2213,24 +2218,37 @@ var App = (function () {
     return cut.map(function (x, i) { return row(x, i === cut.length - 1 ? ' last' : ''); }).join('') + (n > cut.length ? '<div class="isl-m">' + L('и ещё ' + (n - cut.length), 'and ' + (n - cut.length) + ' more', 'et ' + (n - cut.length) + ' de plus') + '</div>' : '');
   }
   function islFix() {
-    var box = $('fIsl'), all = [].slice.call(box.children), seen = all.filter(function (c) { return !c.hidden; }), want = '';
-    try { want = localStorage.getItem('gametime-fisl') || ''; } catch (e) {}
-    var big = seen.filter(function (c) { return c.id === want; })[0] || seen[0];
-    all.forEach(function (c) {
-      var on = c === big; c.classList.toggle('big', on);
-      if (on) { c.removeAttribute('role'); c.removeAttribute('tabindex'); c.removeAttribute('aria-label'); }
-      else { c.setAttribute('role', 'button'); c.tabIndex = 0; c.setAttribute('aria-label', c.querySelector('h2').textContent + L(' — раскрыть', ' — expand', ' — agrandir')); }
+    [].forEach.call($('fIsl').querySelectorAll('.card'), function (c) {
+      var on = c.id === 'cmpCard'; c.classList.toggle('big', on);
+      if (on || c.classList.contains('zoom')) { c.removeAttribute('role'); c.removeAttribute('tabindex'); c.removeAttribute('aria-label'); }
+      else { c.setAttribute('role', 'button'); c.tabIndex = 0; c.setAttribute('aria-label', c.querySelector('h2').textContent + L(' — увеличить', ' — enlarge', ' — agrandir')); }
     });
   }
-  function islOpen(c) {
-    if (!c || c.classList.contains('big')) return;
-    try { localStorage.setItem('gametime-fisl', c.id); } catch (e) {}
+  function islMove(go) {
     var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    function go() { islFix(); if ($('fIsl').getBoundingClientRect().top < 0) $('fIsl').scrollIntoView({ block: 'start' }); }
     if (document.startViewTransition && !calm) document.startViewTransition(go); else go();
   }
-  $('fIsl').addEventListener('click', function (e) { islOpen(e.target.closest && e.target.closest('#fIsl > .card')); });
-  $('fIsl').addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.parentNode === this && !e.target.classList.contains('big')) { e.preventDefault(); islOpen(e.target); } });
+  function islOpen(c) {                            // the tile grows into a large window; an empty frame keeps its place, so nothing moves
+    if (!c || c.classList.contains('big') || c.classList.contains('zoom') || $('fIsl').querySelector('.zoom')) return;
+    islMove(function () {
+      var ph = document.createElement('div'); ph.className = 'isl-ph'; ph.style.height = c.offsetHeight + 'px'; c.parentNode.insertBefore(ph, c.nextSibling);
+      c.classList.add('zoom'); $('islBack').hidden = false; islFix(); c.scrollTop = 0;
+      var q = c.querySelector('.isl-q'); if (q) q.focus();
+    });
+  }
+  function islClose() {
+    var c = $('fIsl').querySelector('.zoom'); if (!c) return;
+    islMove(function () {
+      var ph = $('fIsl').querySelector('.isl-ph'); if (ph) ph.parentNode.removeChild(ph);
+      c.classList.remove('zoom'); $('islBack').hidden = true; islFix(); c.focus();
+    });
+  }
+  $('fIsl').addEventListener('click', function (e) {
+    if (e.target.id === 'islBack' || (e.target.closest && e.target.closest('.isl-q'))) { islClose(); return; }
+    islOpen(e.target.closest && e.target.closest('#fIsl > .card'));
+  });
+  $('fIsl').addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.parentNode === this && e.target.getAttribute('role') === 'button') { e.preventDefault(); islOpen(e.target); } });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('fIsl').querySelector('.zoom')) { e.stopPropagation(); islClose(); } }, true);
   function drawCompare(S, art) {
     $('cmpS').innerHTML = '';
     // the Steam picture of a person's game, if their tracker told which Steam game it is
@@ -2449,13 +2467,13 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
-    { id: 64, d: '01.01.2027', t: ['Островки в «Друзьях» раскрываются', 'Islands in “Friends” open up', 'Les îlots des « Amis » s’ouvrent'], items: [
-      ['В «Друзьях» нажмите на любой островок — «Сравнение», «Таблица недели», «Лента» или «Общие игры»: он станет большим и встанет первым. Сайт запомнит, какой вы выбрали.',
-       'In “Friends” press any island — “Comparison”, “Leaderboard of the week”, “Feed” or “Games in common”: it becomes large and moves to the first place. The site remembers your choice.',
-       'Dans « Amis », appuyez sur un îlot — « Comparaison », « Classement de la semaine », « Fil d’activité » ou « Jeux en commun » : il s’agrandit et passe en premier. Le site retient votre choix.'],
-      ['Остальные островки стали компактными: в них короткая сводка, которая помещается целиком, без обрезанных и переломанных строк.',
-       'The other islands are compact now: a short summary that fits whole, with no cut or broken lines.',
-       'Les autres îlots sont désormais compacts : un court résumé qui tient en entier, sans lignes coupées.']] },
+    { id: 64, d: '01.01.2027', t: ['Островки в «Друзьях» увеличиваются', 'Islands in “Friends” grow', 'Les îlots des « Amis » s’agrandissent'], items: [
+      ['В «Друзьях» «Таблица недели», «Лента» и «Общие игры» стали компактными плитками: в них короткая сводка, которая помещается целиком, без обрезанных и переломанных строк.',
+       'In “Friends” the “Leaderboard of the week”, “Feed” and “Games in common” are compact tiles now: a short summary that fits whole, with no cut or broken lines.',
+       'Dans « Amis », « Classement de la semaine », « Fil d’activité » et « Jeux en commun » sont désormais des tuiles compactes : un court résumé qui tient en entier, sans lignes coupées.'],
+      ['Нажмите на плитку — она увеличится и покажет всё полностью, а остальные останутся на своих местах. Закрыть — крестик, клавиша Esc или нажатие мимо.',
+       'Press a tile — it grows and shows everything, while the others stay in their places. To close it, use the cross, the Esc key or press outside.',
+       'Appuyez sur une tuile — elle s’agrandit et montre tout, les autres restent à leur place. Pour la fermer : la croix, la touche Échap ou un appui à côté.']] },
     { id: 63, d: '01.01.2027', t: ['Рейтинг недели в группах', 'A leaderboard of the week in groups', 'Un classement de la semaine dans les groupes'], items: [
       ['В каждой группе («Друзья» → круглая кнопка слева внизу → группа) появилась кнопка «Рейтинг недели»: кто из участников сколько наиграл с понедельника и за прошлую неделю.',
        'Every group (“Friends” → the round button in the bottom left corner → a group) has a “Leaderboard of the week” button: how much each member has played since Monday and in the week before.',
