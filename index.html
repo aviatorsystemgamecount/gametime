@@ -1190,7 +1190,29 @@ function fancySel(s) {
   d.innerHTML = '<button type="button" class="dropbtn" aria-haspopup="listbox" aria-expanded="false"><b></b><i>&#9660;</i></button><div class="droppanel" role="listbox" hidden></div>';
   var b = d.firstChild, p = d.lastChild; b.setAttribute('aria-label', s.getAttribute('aria-label') || '');
   s.style.display = 'none'; s.parentNode.insertBefore(d, s.nextSibling);
-  function shut() { p.hidden = true; b.setAttribute('aria-expanded', 'false'); }
+  function shut() {
+    if (p.hidden) return;
+    p.hidden = true; b.setAttribute('aria-expanded', 'false');
+    window.removeEventListener('scroll', moved, true); window.removeEventListener('resize', shut);
+    if (p.hidePopover && p.hasAttribute('popover')) { try { p.hidePopover(); } catch (e) {} p.removeAttribute('popover'); }
+  }
+  var at = null;
+  function moved() { var r = b.getBoundingClientRect(); if (!at || Math.abs(r.top - at.top) > 3 || Math.abs(r.left - at.left) > 3) shut(); }      // the page under the list was scrolled: the list would hang away from its button
+  // the list lies above everything (the browser's top layer), so no card cuts it; it opens upwards when there is more room there, and is never taller than the screen
+  function place() {
+    p.style.cssText = '';
+    // out of the card first, measured after that: inside it the list gives the card a scrollbar for a moment, and the button moves aside
+    if (p.showPopover) { try { p.setAttribute('popover', 'manual'); p.showPopover(); p.style.position = 'fixed'; } catch (e) { p.removeAttribute('popover'); } }
+    var r = b.getBoundingClientRect(); at = r;
+    var vh = window.innerHeight, vw = document.documentElement.clientWidth, nav = document.getElementById('nav'), nr = nav && nav.getBoundingClientRect();
+    var end = nr && nr.width && nr.top > vh / 2 ? nr.top : vh;      // the phone's menu lies at the bottom of the screen
+    var below = end - r.bottom - 14, above = r.top - 14, need = Math.min(340, p.scrollHeight + 2), up = below < need && above > below;
+    p.style.maxHeight = Math.max(80, Math.min(340, up ? above : below)) + 'px';
+    if (!p.hasAttribute('popover')) { if (up) { p.style.top = 'auto'; p.style.bottom = 'calc(100% + 6px)'; } return; }
+    p.style.margin = '0'; p.style.right = 'auto'; p.style.bottom = 'auto'; p.style.minWidth = r.width + 'px'; p.style.maxWidth = (vw - 16) + 'px';
+    p.style.left = Math.max(8, Math.min(d.classList.contains('toright') ? r.right - p.offsetWidth : r.left, vw - p.offsetWidth - 8)) + 'px';
+    p.style.top = (up ? r.top - 6 - p.offsetHeight : r.bottom + 6) + 'px';
+  }
   s._sync = function () { var o = s.options[s.selectedIndex]; b.firstChild.textContent = o ? o.textContent : ''; };
   b.addEventListener('click', function () {
     if (!p.hidden) { shut(); return; }
@@ -1200,7 +1222,9 @@ function fancySel(s) {
       x.addEventListener('click', function () { shut(); if (s.selectedIndex !== i) { s.selectedIndex = i; s._sync(); s.dispatchEvent(new Event('change', { bubbles: true })); } b.focus(); });
       p.appendChild(x);
     });
-    p.hidden = false; b.setAttribute('aria-expanded', 'true');
+    p.hidden = false; b.setAttribute('aria-expanded', 'true'); place();
+    var on = p.querySelector('.on'); if (on) p.scrollTop = on.offsetTop - p.clientHeight / 2;
+    window.addEventListener('scroll', moved, true); window.addEventListener('resize', shut);
   });
   document.addEventListener('click', function (e) { if (!d.contains(e.target)) shut(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') shut(); });
@@ -3171,6 +3195,11 @@ var App = (function () {
   }
   // ----- what's new: newest first; the account remembers the last entry seen -----
   var NEWS = [
+    { id: 81, d: '01.01.2027', t: ['Список категорий больше не уходит за экран', 'The category list stays on the screen', 'La liste des catégories reste à l’écran'], items: [
+      ['В «Экранном времени» список, где выбирается категория программы, открывается поверх карточки целиком. Если снизу мало места, он раскрывается вверх — прокручивать карточку больше не нужно.',
+       'In “Screen time” the list where a program’s category is chosen now opens in full above the card. When there is little room below, it opens upwards, so the card no longer has to be scrolled.',
+       'Dans le « Temps d’écran », la liste où l’on choisit la catégorie d’un programme s’ouvre désormais entièrement au-dessus de la carte. S’il y a peu de place en bas, elle s’ouvre vers le haut : plus besoin de faire défiler la carte.']
+    ] },
     { id: 80, d: '01.01.2027', t: ['Уведомления в Telegram', 'Notifications in Telegram', 'Notifications dans Telegram'], items: [
       ['Бот @agcount_bot напишет, когда друг начал играть или прислал заявку, а по понедельникам — итоги недели. Включается в «Настройки → Telegram».', 'The bot @agcount_bot writes when a friend starts playing or sends a request, and on Mondays it sends the week’s totals. Switch it on in “Settings → Telegram”.', 'Le bot @agcount_bot vous écrit quand un ami commence à jouer ou envoie une demande, et le lundi il envoie le bilan de la semaine. À activer dans « Paramètres → Telegram ».'],
       ['Скрытые игры и выключенный показ «играет сейчас» действуют и здесь: друзьям о них не сообщается.', 'Hidden games and a switched-off “playing now” count here too: friends are not told about them.', 'Les jeux masqués et le statut « en jeu » désactivé comptent ici aussi : vos amis n’en sont pas informés.']] },
